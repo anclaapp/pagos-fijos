@@ -1167,7 +1167,7 @@ function trackHTML(list,sel){const t=today();let h='';
   for(let i=-30;i<=90;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),bs=dayBills(d,list),isT=+d===+t,lt=bs.some(x=>x.st.k==='late');
     const owe=owedTxt(bs),allOk=bs.length&&bs.every(x=>x.st.k==='ok'||x.st.k==='skip');
     let sum=bs.length?`${bs.length} ${bs.length===1?'pago':'pagos'} · ${allOk?'todo pagado':owe}`:'Nada vence este día';
-    if(isT&&!bs.length){const nx=list.map(b=>{for(let k=0;k<2;k++){const mm=addMonth(curMonth(),k);if(!dueIn(b,mm))continue;const dd=dueDate(b,mm),p=recOf(b,ym(mm));if(dd>t&&!isPaid(b,p))return{b,dd}}return null}).filter(Boolean).sort((x,y)=>x.dd-y.dd)[0];if(nx)sum+=` · próximo: ${nx.b.name} el ${nx.dd.getDate()}`}
+    if(isT&&!bs.length){const nx=list.map(b=>{for(let k=0;k<2;k++){const mm=addMonth(curMonth(),k);if(!dueIn(b,mm))continue;const dd=dueDate(b,mm),p=recOf(b,ym(mm));if(dd>t&&!isPaid(b,p))return{b,dd}}return null}).filter(Boolean).sort((x,y)=>x.dd-y.dd)[0];if(nx)sum+=` · próximo: ${nx.b.name} el ${nx.dd.getDate()}${nx.dd.getMonth()!==t.getMonth()?' de '+MES[nx.dd.getMonth()]:''}`}
     const late=isT?list.filter(b=>debtOf(b,curMonth()).owe>0).length:0;
     const dots=bs.slice(0,4).map(x=>`<i class="d-${x.st.k}"></i>`).join('');
     const lab=`${isT?'Hoy, ':''}${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}. ${sum}`;
