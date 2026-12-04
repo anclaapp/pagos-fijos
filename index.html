@@ -28,6 +28,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root.rm *,:root.rm *::before,:root.rm *::after{animation:none!important;transition:none!important}
+body{zoom:var(--z,1)}
+.warn{border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.4;background:var(--due-bg);color:var(--due);display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
 <body>
@@ -40,7 +43,7 @@ button{cursor:pointer}
 .top h1{margin:0;font-size:28px;line-height:1.1}
 .addr{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:26px;line-height:1;flex:none;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
 .pills{display:flex;gap:6px;padding:10px 20px 0}
-.pills button{height:40px;padding:0 15px;border-radius:20px;border:0;background:transparent;color:var(--mute);font-weight:600;font-size:14px;transition:background .25s,color .25s}
+.pills button{height:44px;padding:0 15px;border-radius:20px;border:0;background:transparent;color:var(--mute);font-weight:600;font-size:14px;transition:background .25s,color .25s}
 .pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .seg{display:flex;background:var(--seg);border-radius:14px;padding:4px;margin:12px 20px 0}
 .seg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--mute)}
@@ -48,7 +51,7 @@ button{cursor:pointer}
 .view{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .hero{background:var(--deep);color:var(--on-deep);border-radius:24px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
 .hero .row{display:flex;justify-content:space-between;font-size:14px;color:#B9C7C2}
-.hrowb{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.hleft{font-size:15px;color:#B9C7C2;white-space:nowrap}.hleft b{color:var(--on-deep);font-weight:700}
+.hrowb{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.hleft{font-size:15px;color:#B9C7C2;white-space:nowrap}.hleft b{color:var(--on-deep);font-weight:700}
 .hero .big{font-size:clamp(34px,10vw,44px);font-weight:700;margin:0;line-height:1}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc-ink);border-radius:4px;transition:width .4s}
 .lbl{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
@@ -155,6 +158,13 @@ button{cursor:pointer}
 <h3 style="margin:0">Tu foto para Personal</h3>
 <div style="display:flex;align-items:center;gap:14px"><img id="mePrev" class="avatar" alt="Tu foto" hidden><span class="note">Sale arriba cuando estás en Personal. Sin foto, ese espacio queda en blanco.</span></div>
 <div class="row2"><label class="btn" style="cursor:pointer">Elegir foto<input id="meFile" type="file" accept="image/*" hidden></label><button class="btn" id="meDel" hidden>Quitar foto</button></div>
+</div>
+<div class="card">
+<h3 style="margin:0">Facilidad de uso</h3>
+<span class="note" style="font-weight:600;color:var(--ink)">Tamaño de letra</span>
+<div class="pills" style="padding:0" role="group" aria-label="Tamaño de letra"><button data-tz="1">Normal</button><button data-tz="1.12">Grande</button><button data-tz="1.25">Muy grande</button></div>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Reducir movimiento<input type="checkbox" id="rmToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+<p class="note">Quita las animaciones y el confeti. También se activa solo si lo tienes activado en el iPhone.</p>
 </div>
 <div class="card">
 <h3 style="margin:0">Voz</h3>
@@ -281,13 +291,13 @@ const LS='pagosfijos-v1';
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('pagosfijos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const st=t.objectStore('kv');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
-const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||''});
+const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null});
 function persist(){
   idb.set('state',snapshot()).catch(()=>{});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
   try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bizLogo:S.bizLogo&&S.bizLogo!=='none'?'':S.bizLogo,bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
-function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||''}
+function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null}
 // Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
 // Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
 function migrate(){
@@ -412,6 +422,7 @@ function render(){
   $('#brandLogo').hidden=pers||!biz;$('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
   $('#brand').hidden=!top||(pers?!S.photo:!biz);
   $('#addBtn').hidden=S.view!=='home';
+  document.documentElement.style.setProperty('--z',S.tz||1);document.documentElement.classList.toggle('rm',!!S.rm);
   document.documentElement.classList.toggle('personal',top&&pers);
   {const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=top&&pers?'#1C2D44':'#14231F'}
   $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
@@ -510,9 +521,12 @@ function renderSum(){
   const owed=billsOf('all').map(b=>({b,v:leftOf(b)})).filter(x=>x.v>0);
   if(owed.length)al+=`<div class="banner s-late" style="flex-direction:column;gap:2px"><b>Falta por pagar: ${esc(money(owed.reduce((s,x)=>s+x.v,0)))}</b><span>${esc(owed.map(x=>x.b.name+' '+money(x.v)).join(' · '))}</span></div>`;
   billsOf('all').forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&dueAmt(b,p)>0);if(h.length<3)return;const last=dueAmt(b,h[h.length-1]),prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+dueAmt(b,p),0)/prev.length;const pct=Math.round((last-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
+  const dups=savedDuplicates();
+  if(dups.length)al=`<div class="warn"><b>Posibles duplicados (${dups.length})</b>${dups.slice(0,5).map(d=>`<span>${esc(payLabel(d.a))} y ${esc(payLabel(d.b))} tienen ${esc(d.t)}.</span>`).join('')}<span>Revísalos; la app no borra nada sola.</span></div>`+al;
   $('#sAlerts').innerHTML=al;
 }
-function renderSet(){$('#speakToggle').checked=S.speak;
+function renderSet(){$('#speakToggle').checked=S.speak;$('#rmToggle').checked=!!S.rm;
+  document.querySelectorAll('[data-tz]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tz===+(S.tz||1))));
   {const biz=S.bizLogo==='none'?'':(S.bizLogo||'logo.webp');$('#bizPrev').innerHTML=biz?`<img src="${esc(biz)}" alt="Logo del negocio" style="max-width:100%;max-height:100%">`:'<span class="note">En blanco</span>';$('#bizDel').hidden=!biz}$('#ver').textContent='Versión '+APP_VERSION;
   $('#mePrev').hidden=!S.photo;if(S.photo)$('#mePrev').src=S.photo;$('#meDel').hidden=!S.photo;
   const ar=S.bills.filter(b=>b.archived);$('#archCard').hidden=!ar.length;
@@ -646,11 +660,15 @@ function openPaid(id,monthStr){
   <div class="row2"><label class="field">Monto que pagas<input name="amount" inputmode="decimal" value="${esc(suggest||'')}" required></label>
   <label class="field">Fecha<input name="date" type="date" value="${esc(dflt)}" required></label></div>
   <p class="note">Puedes pagar menos: queda como pago parcial y se ve lo que falta.</p>
-  <button class="btn pri" type="submit">Guardar pago</button></form>`);
+  <div class="warn" id="pfWarn" hidden></div>
+  <button class="btn pri" type="submit" id="pfSave">Guardar pago</button></form>`);
+  let confirmed=false;$('#paidForm').addEventListener('input',()=>{confirmed=false;$('#pfWarn').hidden=true;$('#pfSave').textContent='Guardar pago'});
   $('#paidForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
     const amt=parseFloat(String(f.get('amount')).replace(/[^\d.]/g,''));if(isNaN(amt)||amt<=0)return;
     const rd=f.get('realDue')!=null&&String(f.get('realDue')).trim()!==''?parseFloat(String(f.get('realDue')).replace(/[^\d.]/g,'')):null;
-    const t=applyPayment(b,amt,f.get('date'),monthStr,rd);
+    const ws=payWarnings(b,amt,f.get('date'),monthStr,rd);
+    if(ws.length&&!confirmed){confirmed=true;const w=$('#pfWarn');w.hidden=false;w.innerHTML='<b>Revisa antes de guardar</b>'+ws.map(x=>`<span>${esc(x)}</span>`).join('');$('#pfSave').textContent='Guardar de todos modos';return}
+    const t=applyPayment(b,amt,f.get('date'),monthStr,rd);celebrate(b);
     toast('Aplicado: '+touchedTxt(b,t));
     openReceipt(b.id,t.touched[0].m);};
 }
@@ -660,7 +678,7 @@ function quickPay(id,m){
   if(isVar(b)||need<=0||dueAmt(b,p)==null){openPaid(id,m);return}
   payMonth(b,m,need,m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);
   if(!$('#sheet').hidden)openBill(id,m);
-  toast('Pagado ✓ '+b.name+' · '+money(need)+'. Toca el nombre para guardar el comprobante.');
+  celebrate(b);toast('Pagado ✓ '+b.name+' · '+money(need)+'. Toca el nombre para guardar el comprobante.');
 }
 function quickUndo(id,m){
   const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b||!p)return;
@@ -677,15 +695,41 @@ function openReceipt(id,month){
   <button type="button" class="btn" id="rcScan" ${p.photo?'':'hidden'}>Leer el número de la foto</button>
   <div id="rcCands" style="display:flex;flex-wrap:wrap;gap:6px"></div>
   <label class="field">Número de confirmación o referencia<input id="rcRef" value="${esc(p.ref||'')}" autocomplete="off" placeholder="Ej. 4F8K-29XL"></label>
+  <label class="field">Número de factura (opcional)<input id="rcInv" value="${esc(p.inv||'')}" autocomplete="off" placeholder="Viene en el bill"></label>
+  <div class="warn" id="rcWarn" hidden></div>
   <p class="note" id="rcNote"></p>
   <button class="btn pri" data-act="saveReceipt" data-id="${esc(p.id)}">Guardar</button>
   <button class="btn" data-act="close">Ahora no</button>`);
+  pendingHash='';
   $('#rcFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;$('#rcNote').textContent='Procesando foto…';
+    pendingHash=await fileHash(file);const twin=pendingHash&&S.pays.find(x=>x.photoHash===pendingHash&&x.id!==p.id);
+    $('#rcWarn').hidden=!twin;if(twin)$('#rcWarn').innerHTML=`<b>Posible duplicado</b><span>Esta misma foto ya está guardada como comprobante de ${esc(payLabel(twin))}. Revisa que no sea el mismo pago.</span>`;
     try{const blob=await shrink(file);const img=$('#rcImg');img.hidden=false;img.src=URL.createObjectURL(blob);pendingBlob=blob;$('#rcScan').hidden=false;$('#rcNote').textContent='Foto lista. Toca "Leer el número de la foto" o escríbelo.'}
     catch(err){$('#rcNote').textContent='No se pudo abrir esa foto.'}};
   $('#rcScan').onclick=()=>scanRef(pendingBlob||p.photo);
 }
-let pendingBlob=null;
+let pendingBlob=null,pendingHash='';
+// ---------- duplicados (sin IA): solo avisa, nunca borra ni marca nada solo ----------
+const normRef=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function fileHash(file){try{const buf=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+const payLabel=p=>{const b=S.bills.find(x=>x.id===p.billId);return (b?b.name:'otro pago')+' · '+mesTxt(p.month)+' '+p.month.slice(0,4)};
+// Avisos al registrar un pago: mes ya pagado, mismo monto pocos días antes, monto distinto al habitual
+function payWarnings(b,amount,date,target,realDue){
+  const w=[],p=recOf(b,target),older=debtOf(b,addMonth(parseYmd(target+'-01'),-1));
+  if(isPaid(b,p)&&older.owe<=0)w.push(`${mesTxt(target)[0].toUpperCase()+mesTxt(target).slice(1)} ya está pagado (${money(paidAmt(p))} el ${fmtShort(parseYmd(p.date))}). Si lo registras otra vez, puede ser un pago duplicado.`);
+  const d0=parseYmd(date);S.pays.filter(x=>x.billId===b.id&&!x.skipped).forEach(x=>(x.parts||[]).forEach(q=>{if(Math.abs(Number(q.amt)-amount)<0.01&&Math.abs(parseYmd(q.date)-d0)/864e5<=5)w.push(`Ya registraste ${money(amount)} de ${b.name} el ${fmtShort(parseYmd(q.date))}. ¿Es el mismo pago?`)}));
+  const hist=histOf(b).filter(x=>!x.skipped&&dueAmt(b,x)>0&&x.month!==target).slice(-6).map(x=>dueAmt(b,x));
+  const v=realDue!=null?realDue:(isVar(b)?null:amount);
+  if(v!=null&&hist.length>=2){const avg=hist.reduce((s,x)=>s+x,0)/hist.length,pct=Math.round((v-avg)/avg*100);if(Math.abs(pct)>=20)w.push(`El monto (${money(v)}) es ${Math.abs(pct)}% ${pct>0?'más alto':'más bajo'} que lo habitual (${money(avg)}). Revisa que sea correcto.`)}
+  return [...new Set(w)];
+}
+// Posibles duplicados ya guardados: misma foto o mismo número de confirmación o factura
+function savedDuplicates(){
+  const out=[],seen={};
+  S.pays.forEach(p=>{[['photoHash',p.photoHash,'la misma foto de comprobante'],['ref',normRef(p.ref),'el mismo número de confirmación'],['inv',normRef(p.inv),'el mismo número de factura']].forEach(([k,v,t])=>{if(!v||v.length<4)return;const key=k+':'+v;if(seen[key]&&seen[key].id!==p.id)out.push({a:seen[key],b:p,t});else seen[key]=p})});
+  return out;
+}
+function celebrate(b){if(typeof dynCelebrate==='function')dynCelebrate(b)}
 // Leer el número de confirmación: lector de texto que corre en el teléfono (se descarga la primera vez)
 const scripts={};
 const loadScript=u=>scripts[u]||(scripts[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete scripts[u];rej()};document.head.appendChild(s)}));
@@ -712,9 +756,13 @@ async function scanRef(src){
 }
 function shrink(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.65)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
-async function saveReceipt(pid){
-  const p=S.pays.find(x=>x.id===pid);if(!p)return;const np={...p,ref:$('#rcRef').value.trim().slice(0,60)};
-  if(pendingBlob){np.photo=await blobToData(pendingBlob);pendingBlob=null}
+async function saveReceipt(pid,btn){
+  const p=S.pays.find(x=>x.id===pid);if(!p)return;const np={...p,ref:$('#rcRef').value.trim().slice(0,60),inv:$('#rcInv').value.trim().slice(0,60)};
+  // Mismo número de confirmación o de factura en otro pago: avisa y pide tocar otra vez
+  const r=normRef(np.ref),iv=normRef(np.inv);
+  const twin=S.pays.find(x=>x.id!==p.id&&((r.length>=4&&normRef(x.ref)===r)||(iv.length>=4&&normRef(x.inv)===iv)));
+  if(twin&&!(btn&&btn.dataset.confirm)){const w=$('#rcWarn');w.hidden=false;w.innerHTML=`<b>Posible duplicado</b><span>Ese número ya está guardado en ${esc(payLabel(twin))}. Si es otro pago, toca Guardar otra vez.</span>`;if(btn){btn.dataset.confirm='1';btn.textContent='Guardar de todos modos'}return}
+  if(pendingBlob){np.photo=await blobToData(pendingBlob);np.photoHash=pendingHash||'';pendingBlob=null;pendingHash=''}
   saveDoc('pays',np);closeSheet();toast('Comprobante guardado');
 }
 
@@ -762,6 +810,7 @@ function handleText(text){
   addMsg('me',text);
   const x=localParse(text);
   let reply='';
+  if(x.action==='pay'&&x.bill&&isPaid(x.bill,recOf(x.bill,ym(today())))&&leftOf(x.bill)<=0){reply=x.en?`${x.bill.name} is already paid this month. If it's another payment, add it from the app so it's not a duplicate.`:`${x.bill.name} ya está pagado este mes. Si es otro pago, regístralo desde la app para revisar que no sea un duplicado.`;addMsg('ai',reply);speak(reply,x.en);return}
   if(x.action==='pay'&&x.bill){const b=x.bill,amt=x.amount??(leftOf(b)||b.amount);
     if(amt==null||!(amt>0)){reply=x.en?`How much did you pay for ${b.name}?`:`¿Cuánto pagaste de ${b.name}?`;addMsg('ai',reply);speak(reply,x.en);return}
     const t=applyPayment(b,amt,x.date||ymd(today()),ym(today()),isVar(b)&&x.amount!=null&&debtOf(b,addMonth(curMonth(),-1)).owe<=0?x.amount:null);
@@ -847,6 +896,7 @@ async function exportCSV(all){
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const k=e.target.closest('[data-kind]');if(k&&k.closest('#pills')){if(S.view==='cal'){S.calKind=k.dataset.kind}else S.kind=k.dataset.kind;persist();render();return}
+  const tz=e.target.closest('[data-tz]');if(tz){S.tz=+tz.dataset.tz;persist();render();return}
   const per=e.target.closest('[data-per]');if(per){S.per=per.dataset.per;render();return}
   const tab=e.target.closest('.tab');if(tab){S.view=tab.dataset.view;render();window.scrollTo(0,0);return}
   const day=e.target.closest('.day');if(day){S.calSel=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth(),+day.dataset.day);renderCal();return}
@@ -870,7 +920,7 @@ document.addEventListener('click',e=>{
       if(!p.skipped&&(p.photo||p.ref)&&!a.dataset.confirm){a.dataset.confirm='1';a.textContent='Toca otra vez para confirmar';return}
       delDoc('pays',p.id);openBill(id);toast('Marcado como no pagado','due')},
     mSkip:()=>{saveDoc('pays',{id:id+'_'+m,billId:id,month:m,skipped:true,amount:0,date:ymd(today()),at:new Date().toISOString()});openBill(id)},
-    paid:()=>openPaid(id,m),receipt:()=>openReceipt(id,m),saveReceipt:()=>saveReceipt(id),
+    paid:()=>openPaid(id,m),receipt:()=>openReceipt(id,m),saveReceipt:()=>saveReceipt(id,a),
     skip:()=>{saveDoc('pays',{id:id+'_'+m,billId:id,month:m,skipped:true,amount:0,date:ymd(today()),at:new Date().toISOString()});openBill(id,m)},
     undo:()=>{const p=S.pays.find(x=>x.id===id);delDoc('pays',id);p&&openBill(p.billId,p.month)},
     delBill:()=>{if(a.dataset.confirm){S.pays=S.pays.filter(p=>p.billId!==id);delDoc('bills',id);closeSheet();toast('Eliminado','due')}else{a.dataset.confirm='1';a.textContent='Toca otra vez: se borra también su historial'}}
@@ -976,6 +1026,7 @@ $('#meFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('#bizFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const cv=await trimImage(f);openCropper(cv,'wide',d=>{S.bizLogo=d;persist();render();toast('Logo guardado')})}catch(err){toast('No se pudo abrir esa imagen','due')}};
 $('#bizDel').onclick=()=>{S.bizLogo='none';persist();render();toast('Logo quitado','due')};
 $('#meDel').onclick=()=>{S.photo='';persist();render();toast('Foto quitada','due')};
+$('#rmToggle').onchange=e=>{S.rm=e.target.checked;persist();render()};
 $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
 $('#exportBtn').onclick=()=>exportCSV(false);
 $('#exportAll').onclick=()=>exportCSV(true);
