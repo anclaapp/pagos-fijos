@@ -86,6 +86,16 @@ body{zoom:var(--z,1)}
 @keyframes drift{from{transform:translateX(-5px)}to{transform:translateX(6px)}}
 @keyframes fall{from{transform:translateY(-6px);opacity:0}20%{opacity:.9}to{transform:translateY(30px);opacity:0}}
 @keyframes flash{0%,86%,100%{opacity:0}88%,92%{opacity:1}}
+.dtrack{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none;scroll-padding:0 20px}
+.dtrack::-webkit-scrollbar{display:none}
+.dtrack .dayc{flex:0 0 calc(100% - 28px);scroll-snap-align:center;cursor:pointer;border:1.5px solid transparent;transition:opacity .25s,transform .25s}
+.dtrack .dayc:not(.on){opacity:.55;transform:scale(.97)}
+.dtrack .dayc.late{border-color:var(--late)}
+.dtrack .dayc.is-today .dc-wd{color:var(--acc-ink)}
+.dc-cnt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;gap:6px}
+.dc-cnt b{font:700 34px/1 'Space Grotesk',sans-serif}.dc-cnt span{font-size:12px;color:var(--mute);font-weight:600}
+.dc-cnt .dots{display:flex;gap:4px}.dc-cnt .dots i{width:8px;height:8px;border-radius:4px}
+:root.rm .dtrack .dayc{transition:none}
 .carr{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;margin:0 -20px;padding-left:20px;padding-right:20px;scrollbar-width:none}
 .carr::-webkit-scrollbar{display:none}
 .cd{flex:none;scroll-snap-align:center;width:56px;height:78px;border-radius:18px;border:1.5px solid transparent;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);transition:transform .2s,background .2s}
@@ -109,7 +119,8 @@ body{zoom:var(--z,1)}
 @keyframes orbBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes ripple{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
 @keyframes talk{from{transform:scale(.96)}to{transform:scale(1.1)}}
-.avb{position:fixed;z-index:6;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9BE8D2,var(--acc) 60%,#1D7A63);box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:none;animation:orbBreath 3.4s ease-in-out infinite}
+.avb.drag,:root.rm .avb{transition:none}
+.avb{position:fixed;z-index:6;transition:left .25s ease,top .25s ease;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9BE8D2,var(--acc) 60%,#1D7A63);box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:none;animation:orbBreath 3.4s ease-in-out infinite}
 .avb[hidden]{display:none}
 .confetti{position:fixed;inset:0;z-index:40;pointer-events:none}
 .picker{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;flex-direction:column;gap:16px;padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));overflow:auto}
@@ -154,8 +165,7 @@ body{zoom:var(--z,1)}
 
 <section class="view" id="v-home">
 <div id="dyn" hidden style="display:flex;flex-direction:column;gap:12px">
-<div class="dayc" id="dayCard"></div>
-<div class="carr" id="carr" aria-label="Días"></div>
+<div class="dtrack" id="dayTrack" role="group" aria-label="Días. Desliza a los lados para cambiar de día."></div>
 <div class="dpanel" id="dayPanel"></div>
 </div>
 <div class="hero">
@@ -181,7 +191,9 @@ body{zoom:var(--z,1)}
 .d-ok{background:var(--ok)}.d-due,.d-part,.d-confirm{background:var(--due)}.d-late{background:var(--late)}.d-wait,.d-auth,.d-off,.d-skip{background:var(--mute)}
 </style>
 <section class="view" id="v-cal" hidden>
-<div class="cal">
+<div class="pills" id="calViews" style="padding:0;align-self:flex-start" role="group" aria-label="Vista del calendario"><button data-calv="month">Mes</button><button data-calv="days">Días</button></div>
+<div id="calDays" hidden style="display:flex;flex-direction:column;gap:12px"><div class="dtrack" id="calTrack" role="group" aria-label="Días. Desliza a los lados para cambiar de día."></div><div class="dpanel" id="calPanel"></div></div>
+<div class="cal" id="calMonthBox">
 <div class="head"><button id="calPrev" aria-label="Mes anterior">‹</button><b id="calTitle" class="num"></b><button id="calNext" aria-label="Mes siguiente">›</button></div>
 <div class="grid" id="calGrid"></div>
 </div>
@@ -252,7 +264,7 @@ body{zoom:var(--z,1)}
 <span class="note" style="font-weight:600;color:var(--ink)">Asistente</span>
 <div class="pills" style="padding:0;flex-wrap:wrap" role="group" aria-label="Asistente"><button data-av="bubble">Burbuja</button><button data-av="none">Sin asistente</button></div>
 <div class="pills" style="padding:0;flex-wrap:wrap" role="group" aria-label="Tamaño del asistente"><button data-avs="s">Chico</button><button data-avs="m">Mediano</button><button data-avs="l">Grande</button></div>
-<p class="note">Arrastra la burbuja a donde no estorbe; la app recuerda el lugar. Tócala para hablar o escribir.</p>
+<p class="note">La burbuja se queda medio escondida en el borde para no tapar nada. Arrástrala hacia arriba, hacia abajo o al otro lado; la app recuerda el lugar. Tócala para hablar o escribir.</p>
 <button class="btn" id="wxForget">Quitar mi ubicación del clima</button>
 <p class="note">Clima: datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo.com</a>. La ubicación se usa solo para pedir el clima y se guarda en este teléfono.</p>
 </div>
@@ -444,7 +456,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.04 · etapa 2';
+const APP_VERSION='2026.12.04 · etapa 2.1';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return ''})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -644,7 +656,8 @@ function renderHome(){
   const ids=new Set(bills.map(b=>b.id)),mm=ym(today());
   $('#hTotal').textContent=money(partsIn(ids,d=>d.startsWith(mm)).reduce((s,x)=>s+x.amount,0));
   $('#hBar').style.width=(active.length?paid.length/active.length*100:0)+'%';
-  $('#hLeft').textContent=money(rows.reduce((s,r)=>s+r.left,0));
+  {const nm=rows.filter(r=>!['ok','skip','off'].includes(r.st.k)&&dueAmt(r.b,payOf(r.b,curMonth()))==null).length;
+   $('#hLeft').textContent=money(rows.reduce((s,r)=>s+r.left,0))+(nm?' + '+nm+' sin monto':'')}
   // Sin avisos repetidos: el color de cada tarjeta ya dice su estado
   let a='';
   // Recordatorio de copia: si hay pagos y hace más de 30 días sin copia
@@ -670,6 +683,7 @@ function renderCal(){
   const list=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===sel.getDate());
   $('#calList').innerHTML=list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):'<div class="empty">Nada vence este día.</div>';
   $('#calAdd').textContent=list.length?'+ Agregar otro pago este día':'+ Agregar pago para este día';
+  renderCalDays();
 }
 function paysInPeriod(){
   const t=today(),ids=new Set(billsOf('all').map(b=>b.id)),key=S.per==='month'?ym(t):String(t.getFullYear());
@@ -1142,36 +1156,63 @@ function openVoice(){
 
 /* ---------- modo Dinámico ---------- */
 const dyn=()=>S.mode==='dynamic';
+// Lo que falta pagar de una lista de pagos: suma lo que tiene monto y cuenta aparte los que no lo tienen
+function owedTxt(items){let t=0,u=0;items.forEach(x=>{if(x.st.k==='ok'||x.st.k==='skip')return;const d=dueAmt(x.b,x.st.p);if(d==null)u++;else t+=needOf(x.b,x.st.p)});
+  if(!t&&!u)return '';const sm=u===1?'1 sin monto':u+' sin monto';return t?money(r2(t))+(u?' + '+sm:''):(u===1&&items.length===1?'monto por definir':sm)}
 const reduced=()=>!!S.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Pagos de un día concreto (de la categoría que estás viendo)
-function dayBills(d){const m=new Date(d.getFullYear(),d.getMonth(),1);return kindBills().filter(b=>dueIn(b,m)&&+dueDate(b,m)===+d).map(b=>({b,st:status(b,m),m}))}
-let carrDone=false;
+function dayBills(d,list){const m=new Date(d.getFullYear(),d.getMonth(),1);return (list||kindBills()).filter(b=>dueIn(b,m)&&+dueDate(b,m)===+d).map(b=>({b,st:status(b,m),m}))}
+// Una tarjeta por día, de 30 días atrás a 90 adelante. La que queda en el centro es el día elegido.
+function trackHTML(list,sel){const t=today();let h='';
+  for(let i=-30;i<=90;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),bs=dayBills(d,list),isT=+d===+t,lt=bs.some(x=>x.st.k==='late');
+    const owe=owedTxt(bs),allOk=bs.length&&bs.every(x=>x.st.k==='ok'||x.st.k==='skip');
+    let sum=bs.length?`${bs.length} ${bs.length===1?'pago':'pagos'} · ${allOk?'todo pagado':owe}`:'Nada vence este día';
+    if(isT&&!bs.length){const nx=list.map(b=>{for(let k=0;k<2;k++){const mm=addMonth(curMonth(),k);if(!dueIn(b,mm))continue;const dd=dueDate(b,mm),p=recOf(b,ym(mm));if(dd>t&&!isPaid(b,p))return{b,dd}}return null}).filter(Boolean).sort((x,y)=>x.dd-y.dd)[0];if(nx)sum+=` · próximo: ${nx.b.name} el ${nx.dd.getDate()}`}
+    const late=isT?list.filter(b=>debtOf(b,curMonth()).owe>0).length:0;
+    const dots=bs.slice(0,4).map(x=>`<i class="d-${x.st.k}"></i>`).join('');
+    const lab=`${isT?'Hoy, ':''}${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}. ${sum}`;
+    h+=`<div class="dayc${isT?' is-today':''}${lt?' late':''}${+d===+sel?' on':''}" data-dt="${ymd(d)}" role="button" tabindex="0" aria-label="${esc(lab)}" aria-current="${+d===+sel?'date':'false'}">
+    <div class="dc-l"><span class="dc-wd">${isT?'Hoy · ':''}${DIA[d.getDay()]}</span><span class="dc-n">${d.getDate()}</span><span class="dc-m">${MES[d.getMonth()]} ${d.getFullYear()}</span></div>
+    ${isT?`<div class="wx" id="wx">${wxHTML()}</div>`:`<div class="dc-cnt" aria-hidden="true">${bs.length?`<b>${bs.length}</b><span>${bs.length===1?'pago':'pagos'}</span><span class="dots">${dots}</span>`:'<span>—</span>'}</div>`}
+    <div class="dc-b"><span>${esc(sum)}</span>${late?`<span class="tag t-late">${late} con atraso</span>`:''}</div>${isT&&wxData()?'<span class="src">Open-Meteo</span>':''}</div>`}
+  return h}
+function panelHTML(list,sel,addAct,more){const t=today(),bs=dayBills(sel,list),st=k=>bs.filter(x=>x.st.k===k).length,owe=owedTxt(bs);
+  const title=(+sel===+t?'Hoy · ':'')+DIA[sel.getDay()]+' '+sel.getDate()+' de '+MES[sel.getMonth()];
+  return `<h3>${esc(title[0].toUpperCase()+title.slice(1))}</h3>`+(bs.length?`<p class="note">${bs.length} ${bs.length===1?'pago':'pagos'}${owe?' · por pagar: '+esc(owe):''} · ${st('ok')} pagado · ${st('late')} vencido · ${bs.length-st('ok')-st('late')-st('skip')} pendiente</p>`+bs.map(x=>itemHTML(x.b,x.st,x.m)).join(''):'<div class="empty" style="padding:14px">Nada vence este día.</div>')
+    +`<button class="btn acc" data-act="${addAct}">+ Agregar pago para este día</button>`+(more?`<button class="btn" data-act="goMonth">Ver el mes completo</button>`:'')}
+// Mueve la tarjeta elegida al centro; al deslizar, el día del centro pasa a ser el elegido
+const trackDone={};
+function mountTrack(el,key,sel,onPick){
+  const keep=el.scrollLeft,first=!trackDone[el.id];
+  if(!first)el.scrollLeft=keep;
+  if(first||el.dataset.want){trackDone[el.id]=true;delete el.dataset.want;requestAnimationFrame(()=>{const c=el.querySelector('.dayc.on');if(c)el.scrollLeft=c.offsetLeft-(el.clientWidth-c.offsetWidth)/2})}
+  if(el.dataset.bound)return;el.dataset.bound='1';let tm=null;
+  el.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const mid=el.scrollLeft+el.clientWidth/2;let best=null,bd=1e9;
+    el.querySelectorAll('.dayc').forEach(c=>{const dd=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(dd<bd){bd=dd;best=c}});
+    if(best&&!best.classList.contains('on')){el.querySelectorAll('.dayc.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-current','false')});best.classList.add('on');best.setAttribute('aria-current','date');onPick(best.dataset.dt)}},110)},{passive:true});
+  el.addEventListener('click',e=>{if(e.target.closest('[data-act]'))return;const c=e.target.closest('.dayc');if(!c)return;c.scrollIntoView({inline:'center',block:'nearest',behavior:reduced()?'auto':'smooth'})});
+  el.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const c=el.querySelector('.dayc.on'),n=c&&(e.key==='ArrowRight'?c.nextElementSibling:c.previousElementSibling);if(n){e.preventDefault();n.focus();n.scrollIntoView({inline:'center',block:'nearest',behavior:reduced()?'auto':'smooth'})}});
+}
 function renderDyn(){
   const on=dyn()&&S.view==='home';$('#dyn').hidden=!on;
   $('#micBtn').classList.toggle('orb',dyn()&&!reduced());
   renderAvatar();
   if(!on)return;
-  const t=today(),sel=S.daySel?parseYmd(S.daySel):t;
-  // Tarjeta del día: día de la semana chico, número grande, clima y lo que hay que pagar hoy
-  const tb=dayBills(t),tot=tb.reduce((s,x)=>s+(x.st.k==='ok'?0:(needOf(x.b,x.st.p)||dueAmt(x.b,x.st.p)||0)),0);
-  const late=kindBills().filter(b=>debtOf(b,curMonth()).owe>0).length;
-  let sum=tb.length?`Hoy: ${tb.length} ${tb.length===1?'pago':'pagos'} · ${money(tot)}`:'Nada vence hoy';
-  if(!tb.length){const nx=kindBills().map(b=>{for(let i=0;i<2;i++){const mm=addMonth(curMonth(),i);if(!dueIn(b,mm))continue;const dd=dueDate(b,mm),p=recOf(b,ym(mm));if(dd>t&&!isPaid(b,p))return{b,dd}}return null}).filter(Boolean).sort((a,c)=>a.dd-c.dd)[0];if(nx)sum+=` · próximo: ${nx.b.name} el ${nx.dd.getDate()}`}
-  $('#dayCard').innerHTML=`<div class="dc-l"><span class="dc-wd">${DIA[t.getDay()]}</span><span class="dc-n">${t.getDate()}</span><span class="dc-m">${MES[t.getMonth()]} ${t.getFullYear()}</span></div>
-  <div class="wx" id="wx">${wxHTML()}</div>
-  <div class="dc-b"><span>${esc(sum)}</span>${late?`<span class="tag t-late">${late} con atraso</span>`:''}</div>${wxData()?'<span class="src">Open-Meteo</span>':''}`;
-  // Carrusel de días: 7 días atrás y 30 adelante
-  let h='';for(let i=-7;i<=30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),bs=dayBills(d);
-    const dots=bs.slice(0,3).map(x=>`<i class="d-${x.st.k}"></i>`).join(''),lt=bs.some(x=>x.st.k==='late');
-    const lab=`${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}${bs.length?', '+bs.length+(bs.length===1?' pago':' pagos'):''}${lt?', vencido':''}`;
-    h+=`<button class="cd${+d===+t?' today':''}${lt?' late':''}${+d===+sel?' sel':''}" data-cd="${ymd(d)}" aria-label="${esc(lab)}" aria-pressed="${+d===+sel}"><small>${DIA[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><span class="dots">${dots}</span></button>`}
-  const carr=$('#carr'),keep=carr.scrollLeft;carr.innerHTML=h;
-  if(!carrDone){carrDone=true;requestAnimationFrame(()=>{const el=carr.querySelector('.cd.today');if(el)el.scrollIntoView({inline:'center',block:'nearest',behavior:reduced()?'auto':'smooth'})})}else carr.scrollLeft=keep;
-  // Panel del día elegido
-  const bs=dayBills(sel),st=k=>bs.filter(x=>x.st.k===k).length;
-  const totSel=bs.reduce((s,x)=>s+(x.st.k==='ok'?paidAmt(x.st.p):(needOf(x.b,x.st.p)||dueAmt(x.b,x.st.p)||0)),0);
-  const title=(+sel===+t?'Hoy · ':'')+DIA[sel.getDay()]+' '+sel.getDate()+' de '+MES[sel.getMonth()];
-  $('#dayPanel').innerHTML=`<h3>${esc(title[0].toUpperCase()+title.slice(1))}</h3>`+(bs.length?`<p class="note">${bs.length} ${bs.length===1?'pago':'pagos'} · ${esc(money(totSel))} · ${st('ok')} pagado · ${st('late')} vencido · ${bs.length-st('ok')-st('late')} pendiente</p>`+bs.map(x=>itemHTML(x.b,x.st,x.m)).join(''):'<div class="empty" style="padding:14px">Nada vence este día.</div>')+`<button class="btn" data-act="addDay2">+ Agregar pago para este día</button>`;
+  const sel=S.daySel?parseYmd(S.daySel):today(),list=kindBills(),tr=$('#dayTrack');
+  tr.innerHTML=trackHTML(list,sel);
+  mountTrack(tr,'home',sel,dt=>{S.daySel=dt;$('#dayPanel').innerHTML=panelHTML(kindBills(),parseYmd(dt),'addDay2',true)});
+  $('#dayPanel').innerHTML=panelHTML(list,sel,'addDay2',true);
+}
+// Calendario: vista Mes (cuadrícula) o Días (tarjetas). Sigue el modo de la app, y el botón la cambia.
+const calView=()=>S.calView||(dyn()?'days':'month');
+function renderCalDays(){const v=calView();
+  document.querySelectorAll('[data-calv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.calv===v));
+  $('#calDays').hidden=v!=='days';['calMonthBox','calDayLbl','calList','calAdd'].forEach(id=>$('#'+id).hidden=v==='days');
+  if(v!=='days')return;
+  const sel=S.calDaySel?parseYmd(S.calDaySel):today(),list=billsOf(S.calKind),tr=$('#calTrack');
+  tr.innerHTML=trackHTML(list,sel);
+  mountTrack(tr,'cal',sel,dt=>{S.calDaySel=dt;$('#calPanel').innerHTML=panelHTML(billsOf(S.calKind),parseYmd(dt),'addDayCal',false)});
+  $('#calPanel').innerHTML=panelHTML(list,sel,'addDayCal',false);
 }
 // ---------- clima (Open-Meteo, sin clave; la ubicación se queda en el teléfono) ----------
 const WXK='pf-wx';
@@ -1202,12 +1243,13 @@ function dynCelebrate(b){
 // ---------- asistente: burbuja arrastrable ----------
 function renderAvatar(){const a=$('#avatar'),on=dyn()&&S.avatar!=='none'&&(S.view==='home'||S.view==='cal')&&$('#sheet').hidden;a.hidden=!on;if(!on)return;
   const sz={s:48,m:60,l:76}[S.avSize||'m'];a.style.width=a.style.height=sz+'px';
-  const pos=S.avPos||{x:.9,y:.8};a.style.left=Math.round(pos.x*(innerWidth-sz))+'px';a.style.top=Math.round(pos.y*(innerHeight-sz))+'px'}
+  const pos=S.avPos||{x:1,y:.72},side=pos.x<.5?0:1,y=Math.min(.8,Math.max(.12,pos.y));
+  a.style.left=(side?innerWidth-Math.round(sz*.62):-Math.round(sz*.38))+'px';a.classList.toggle('tuck-l',!side);a.classList.toggle('tuck-r',!!side);a.style.top=Math.round(y*(innerHeight-sz))+'px'}
 (()=>{const a=$('#avatar');let d=null;
-  a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,l:a.offsetLeft,t:a.offsetTop,moved:false}};
+  a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);a.classList.add('drag');d={x:e.clientX,y:e.clientY,l:a.offsetLeft,t:a.offsetTop,moved:false}};
   a.onpointermove=e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6)d.moved=true;if(!d.moved)return;
     const sz=a.offsetWidth;a.style.left=Math.min(innerWidth-sz,Math.max(0,d.l+dx))+'px';a.style.top=Math.min(innerHeight-sz-80,Math.max(0,d.t+dy))+'px'};
-  a.onpointerup=e=>{if(!d)return;const sz=a.offsetWidth;if(d.moved){S.avPos={x:a.offsetLeft/Math.max(1,innerWidth-sz),y:a.offsetTop/Math.max(1,innerHeight-sz)};persist()}else openVoice();d=null};
+  a.onpointerup=e=>{a.classList.remove('drag');if(!d)return;const sz=a.offsetWidth;if(d.moved){S.avPos={x:(a.offsetLeft+sz/2)<innerWidth/2?0:1,y:a.offsetTop/Math.max(1,innerHeight-sz)};persist();renderAvatar()}else openVoice();d=null};
   addEventListener('resize',()=>renderAvatar());})();
 // Estados del asistente en la ventana de voz: reposo, escucha, pensando, respondiendo
 function orbState(st){const o=$('#aorb');if(!o)return;o.dataset.st=st;const t=$('#aorbT');if(t)t.textContent={idle:'Lista para ayudarte',listen:'Escuchando…',think:'Pensando…',talk:'Respondiendo…'}[st]}
@@ -1263,11 +1305,11 @@ async function exportCSV(all){
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const k=e.target.closest('[data-kind]');if(k&&k.closest('#pills')){if(S.view==='cal'){S.calKind=k.dataset.kind}else S.kind=k.dataset.kind;persist();render();return}
-  const md=e.target.closest('[data-mode]');if(md){S.mode=md.dataset.mode;persist();render();return}
+  const md=e.target.closest('[data-mode]');if(md){S.mode=md.dataset.mode;S.calView='';persist();render();return}
   const pk=e.target.closest('[data-pick]');if(pk){S.mode=pk.dataset.pick;$('#picker').hidden=true;persist();render();toast(S.mode==='dynamic'?'Modo Dinámico. Puedes cambiarlo en Ajustes.':'Modo Clásico. Puedes cambiarlo en Ajustes.');return}
   const av=e.target.closest('[data-av]');if(av){S.avatar=av.dataset.av;persist();render();return}
   const avs=e.target.closest('[data-avs]');if(avs){S.avSize=avs.dataset.avs;persist();render();return}
-  const cd=e.target.closest('[data-cd]');if(cd){S.daySel=cd.dataset.cd;renderDyn();return}
+  const cv=e.target.closest('[data-calv]');if(cv){S.calView=cv.dataset.calv;const tr=$('#calTrack');if(tr)tr.dataset.want='1';render();return}
   const tz=e.target.closest('[data-tz]');if(tz){S.tz=+tz.dataset.tz;persist();render();return}
   const per=e.target.closest('[data-per]');if(per){S.per=per.dataset.per;render();return}
   const tab=e.target.closest('.tab');if(tab){S.view=tab.dataset.view;render();window.scrollTo(0,0);return}
@@ -1282,6 +1324,8 @@ document.addEventListener('click',e=>{
     mBack:()=>openBill(id),
     mPaid:()=>{const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b)return;if(isPaid(b,p)){openBill(id);return}
       if(isVar(b)||dueAmt(b,p)==null){openPaid(id,m);return}payMonth(b,m,needOf(b,p),m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);openBill(id);toast('Pagado ✓ '+mesTxt(m))},
+    goMonth:()=>{S.view='cal';S.calView='month';const d=parseYmd(S.daySel||ymd(today()));S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;render();window.scrollTo(0,0)},
+    addDayCal:()=>{const d=parseYmd(S.calDaySel||ymd(today()));openBillForm({kind:S.calKind==='all'?S.kind:S.calKind,remind:3,day:d.getDate(),start:ym(d)})},
     addDay2:()=>{const d=parseYmd(S.daySel||ymd(today()));openBillForm({kind:S.kind,remind:3,day:d.getDate(),start:ym(d)})},
     wx:()=>askWeather(),
     addDay:()=>{const d=S.calSel||today();openBillForm({kind:S.calKind==='all'?S.kind:S.calKind,remind:3,day:d.getDate(),start:ym(S.calMonth)})},
