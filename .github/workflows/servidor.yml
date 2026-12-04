@@ -1,0 +1,54 @@
+name: Publicar servidor
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/servidor.yml']
+  workflow_dispatch:
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas del servidor
+        run: node server/test/server.test.mjs
+      - name: Revisar las llaves de Cloudflare
+        id: llaves
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Faltan CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID en Settings > Secrets. No se publica."
+            echo "ok=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Base de datos (KV)
+        if: steps.llaves.outputs.ok == 'si'
+        working-directory: server
+        run: |
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces"
+          ID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API?per_page=100" | jq -r '.result[]? | select(.title=="pagos-fijos-datos") | .id')
+          if [ -z "$ID" ]; then
+            ID=$(curl -s -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" -d '{"title":"pagos-fijos-datos"}' "$API" | jq -r '.result.id')
+          fi
+          if [ -z "$ID" ] || [ "$ID" = "null" ]; then echo "::error::No se pudo crear la base de datos. Revisa que la llave tenga permiso de Workers KV."; exit 1; fi
+          echo "Base de datos: $ID"
+          sed -i "s/__KV_ID__/$ID/" wrangler.toml
+      - name: Publicar en Cloudflare
+        if: steps.llaves.outputs.ok == 'si'
+        working-directory: server
+        run: npx --yes wrangler@4 deploy 2>&1 | tee deploy.log
+      - name: Comprobar que responde
+        if: steps.llaves.outputs.ok == 'si'
+        working-directory: server
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "Dirección del servidor: $URL"
+          for i in 1 2 3 4 5 6; do curl -sf "$URL/api/ping" && exit 0; sleep 10; done
+          echo "::error::El servidor no respondió"; exit 1

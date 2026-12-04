@@ -1,0 +1,13 @@
+# Servidor de Pagos Fijos en Cloudflare Workers. Lo publica GitHub Actions (.github/workflows/servidor.yml).
+name = "pagos-fijos"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+# Cada hora, al minuto 2, manda los avisos que ya tocan
+[triggers]
+crons = ["2 * * * *"]
+
+[[kv_namespaces]]
+binding = "PF"
+id = "__KV_ID__"

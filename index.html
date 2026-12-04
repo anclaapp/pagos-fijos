@@ -212,9 +212,24 @@ body{zoom:var(--z,1)}
 </section>
 
 <section class="view" id="v-set" hidden>
+<div class="card" id="pushCard">
+<h3 style="margin:0">Avisos en el teléfono</h3>
+<p class="note" id="pushNote">Te avisa antes de cada vencimiento, aunque la app esté cerrada.</p>
+<button class="btn pri" id="pushOn">Activar avisos</button>
+<div id="pushOpts" style="display:flex;flex-direction:column;gap:12px" hidden>
+<label class="field">Hora de los avisos<select id="pushHour"></select></label>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Días antes (los que tiene cada pago)<input type="checkbox" id="pushBefore" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:12px">El día que vence<input type="checkbox" id="pushDay" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Si se pasa sin pagar (un día después)<input type="checkbox" id="pushLate" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Mostrar el monto en el aviso<input type="checkbox" id="pushAmt" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+<button class="btn" id="pushTest">Mandar un aviso de prueba</button>
+<button class="btn" id="pushOff">Desactivar avisos</button>
+<p class="note">Para mandar los avisos a tiempo, el servidor de la app guarda el nombre del pago, la fecha y, si lo activas, el monto. No guarda nada más.</p>
+</div>
+</div>
 <div class="card">
-<h3 style="margin:0">Avisos de vencimiento</h3>
-<p class="note">Agrega tus pagos al calendario del iPhone con una alarma antes de cada vencimiento. Así te avisa aunque la app esté cerrada.</p>
+<h3 style="margin:0">Avisos en el Calendario</h3>
+<p class="note">También puedes agregar tus pagos al calendario del iPhone, con una alarma antes de cada vencimiento.</p>
 <button class="btn pri" id="icsAll">Agregar todos al calendario</button>
 <p class="note" id="icsNote">Si cambias una fecha o agregas un pago, vuelve a tocar el botón. Si no aparece Calendario al compartir, escoge Guardar en Archivos y abre el archivo desde ahí.</p>
 </div>
@@ -279,8 +294,19 @@ body{zoom:var(--z,1)}
 <p class="note">Ya no salen en la lista, pero se guarda su historial.</p>
 <div id="archList" style="display:flex;flex-direction:column;gap:8px"></div>
 </div>
+<div class="card" id="vaultCard">
+<h3 style="margin:0">Respaldo automático</h3>
+<p class="note" id="vaultNote">Guarda una copia cifrada de tus pagos y comprobantes una vez al día. Solo tú la puedes abrir, con tu clave de recuperación.</p>
+<button class="btn pri" id="vaultOn">Activar respaldo automático</button>
+<div id="vaultOpts" style="display:flex;flex-direction:column;gap:10px" hidden>
+<button class="btn" id="vaultNow">Respaldar ahora</button>
+<button class="btn" id="vaultKey">Ver mi clave de recuperación</button>
+<button class="btn" id="vaultOff">Desactivar y borrar el respaldo del servidor</button>
+</div>
+<button class="btn" id="vaultGet">Recuperar con mi clave</button>
+</div>
 <div class="card">
-<h3 style="margin:0">Respaldo</h3>
+<h3 style="margin:0">Respaldo en un archivo</h3>
 <button class="btn" id="exportAll">Exportar pagos (CSV)</button>
 <button class="btn" id="backupBtn">Guardar copia completa</button>
 <label class="btn" style="cursor:pointer">Restaurar una copia<input id="restoreFile" type="file" accept=".json,application/json" hidden></label>
@@ -418,7 +444,9 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.04 · etapa 1';
+const APP_VERSION='2026.12.04 · etapa 2';
+// Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
+const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return ''})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
 const LS='pagosfijos-v1';
 // IndexedDB guarda mucho más que localStorage (las fotos de comprobantes ocupan espacio).
@@ -428,14 +456,14 @@ const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{cons
   return{get:k=>tx('kv','readonly',s=>s.get(k)),set:(k,v)=>tx('kv','readwrite',s=>s.put(v,k)),del:k=>tx('kv','readwrite',s=>s.delete(k)),
     fget:id=>tx('files','readonly',s=>s.get(id)),fput:r=>tx('files','readwrite',s=>s.put(r)),fdel:id=>tx('files','readwrite',s=>s.delete(id)),
     fall:()=>tx('files','readonly',s=>s.getAll()),fclear:()=>tx('files','readwrite',s=>s.clear())}})();
-const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null});
+const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',push:S.push||null,bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null});
 let persistWarned=false;
 function persist(){
-  idb.set('state',snapshot()).then(()=>{persistWarned=false}).catch(()=>{if(!persistWarned){persistWarned=true;toast('No se pudo guardar en este teléfono. Haz una copia completa en Ajustes.','late')}});
+  idb.set('state',snapshot()).then(()=>{persistWarned=false;if(typeof schedulePushSync==='function')schedulePushSync()}).catch(()=>{if(!persistWarned){persistWarned=true;toast('No se pudo guardar en este teléfono. Haz una copia completa en Ajustes.','late')}});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
   try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bizLogo:S.bizLogo&&S.bizLogo!=='none'?'':S.bizLogo,bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
-function applyState(l){S.dv=l.dv||0;S.bizName=l.bizName||'';S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null}
+function applyState(l){S.dv=l.dv||0;S.bizName=l.bizName||'';S.push=l.push||null;S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null}
 // Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
 // Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
 function migrate(){
@@ -708,6 +736,7 @@ function renderSet(){$('#speakToggle').checked=S.speak;
   {$('#bizName').value!==(S.bizName||'')&&document.activeElement!==$('#bizName')&&($('#bizName').value=S.bizName||'');const biz=bizLogoSrc();$('#bizPrev').innerHTML=biz?`<img src="${esc(biz)}" alt="Logo del negocio" style="max-width:100%;max-height:100%">`:'<span class="note">En blanco</span>';$('#bizDel').hidden=!biz}$('#ver').textContent='Versión '+APP_VERSION;
   {const c=lockCfg();$('#pinState').textContent=c?'Activado: la app pide tu código.':'Desactivado.';$('#pinSet').textContent=c?'Cambiar el código':'Poner un código';$('#pinOff').hidden=!c}
   $('#undoRestore').hidden=!S.hasUndo;
+  renderPush();renderVault();
   {let ready=false;try{ready=localStorage.getItem('pf-lib')==='1'}catch(e){}if(ready&&!$('#libGet').disabled){$('#libNote').textContent='Listo: lee tus fotos y PDF dentro del teléfono, también sin señal.';$('#libGet').hidden=true}}
   $('#mePrev').hidden=!S.photo;if(S.photo)$('#mePrev').src=S.photo;$('#meDel').hidden=!S.photo;
   const ar=S.bills.filter(b=>b.archived);$('#archCard').hidden=!ar.length;
@@ -1386,9 +1415,12 @@ const dataToBlob=async u=>(await fetch(u)).blob();
 // Restaurar: primero muestra qué trae la copia, pregunta, y guarda lo actual para poder deshacerlo
 $('#restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
   try{d=JSON.parse(await f.text());if(d.app!=='pagosfijos'||!Array.isArray(d.bills))throw 0}catch(err){toast('Ese archivo no es una copia de Pagos Fijos','due');return}
+  askRestore(d,async()=>{const out=[];for(const x of d.files||[])out.push({id:x.id,payId:x.payId,type:x.type,name:x.name,hash:x.hash||'',at:x.at||'',thumb:x.thumb||'',blob:await dataToBlob(x.data)});return out})};
+// Restaurar (de un archivo o del respaldo automático): muestra qué trae, pregunta y guarda lo actual para poder deshacerlo
+function askRestore(d,loadFiles){
   const nf=(d.files||[]).length+(d.pays||[]).filter(p=>p.photo).length,dt=d.savedAt?new Date(d.savedAt):null;
   openSheet(head('Restaurar una copia')+`<div class="card" style="padding:4px 18px;gap:0">
-  ${dt&&!isNaN(dt)?`<div class="kv"><span>Fecha de la copia</span><b>${esc(fmtShort(dt)+' de '+dt.getFullYear())}</b></div>`:''}
+  ${dt&&!isNaN(dt)?`<div class="kv"><span>Fecha de la copia</span><b>${esc(fmtShort(dt)+' de '+dt.getFullYear()+', '+dt.toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'}))}</b></div>`:''}
   <div class="kv"><span>Pagos fijos</span><b class="num">${d.bills.length}</b></div>
   <div class="kv"><span>Pagos registrados</span><b class="num">${(d.pays||[]).length}</b></div>
   <div class="kv"><span>Comprobantes</span><b class="num">${nf}</b></div></div>
@@ -1399,9 +1431,11 @@ $('#restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value=''
   $('#rsGo').onclick=async()=>{const btn=$('#rsGo'),note=$('#rsNote');btn.disabled=true;note.textContent='Guardando lo que tienes ahora…';
     try{await idb.set('copia-antes-de-restaurar',{at:new Date().toISOString(),state:JSON.parse(JSON.stringify(snapshot())),files:await idb.fall()})}
     catch(err){note.textContent='No se pudo guardar lo actual, así que no restauré nada. Libera espacio e inténtalo otra vez.';btn.disabled=false;return}
+    let recs;try{note.textContent='Preparando los comprobantes…';recs=await loadFiles(m=>{note.textContent=m})}
+    catch(err){note.textContent='No se pudieron descargar los comprobantes. Revisa la señal e inténtalo otra vez. No cambié nada.';btn.disabled=false;return}
     note.textContent='Restaurando…';
-    try{await idb.fclear();for(const x of d.files||[])await idb.fput({id:x.id,payId:x.payId,type:x.type,name:x.name,hash:x.hash||'',at:x.at||'',thumb:x.thumb||'',blob:await dataToBlob(x.data)});
-      applyState(d);upgrade();migrate();await migrateFiles();persist();S.hasUndo=true;closeSheet();render();toast('Copia restaurada. Si fue un error, puedes deshacerlo en Ajustes.')}
+    try{await idb.fclear();for(const r of recs)await idb.fput(r);
+      const keepPush=S.push;applyState(d);if(keepPush)S.push=keepPush;upgrade();migrate();await migrateFiles();persist();S.hasUndo=true;closeSheet();render();toast('Copia restaurada. Si fue un error, puedes deshacerlo en Ajustes.')}
     catch(err){note.textContent='Algo falló al restaurar. Vuelvo a dejar lo que tenías.';await undoRestore(true)}}};
 async function undoRestore(silent){let u=null;try{u=await idb.get('copia-antes-de-restaurar')}catch(e){}if(!u){toast('No hay nada que deshacer','due');return}
   try{await idb.fclear();for(const r of u.files||[])await idb.fput(r);applyState(u.state);upgrade();persist();await idb.del('copia-antes-de-restaurar');S.hasUndo=false;closeSheet();render();if(!silent)toast('Listo: volviste a lo que tenías antes de restaurar')}
@@ -1452,6 +1486,120 @@ function pinSheet(mode){const has=!!lockCfg();const pf=(id,label)=>`<label class
     await setPin(a);closeSheet();render();toast('Código guardado. La app lo pedirá al abrirla.')}}
 $('#pinSet').onclick=()=>pinSheet('set');
 $('#pinOff').onclick=()=>pinSheet('off');
+
+// ---------- servidor ----------
+const DEVK='pf-dev';
+function device(){let d=null;try{d=JSON.parse(localStorage.getItem(DEVK)||'null')}catch(e){}if(!d||!d.id){const h=n=>hexOf(crypto.getRandomValues(new Uint8Array(n)));d={id:h(16),token:h(24)};try{localStorage.setItem(DEVK,JSON.stringify(d))}catch(e){}}return d}
+async function api(method,path,body,headers={},ms=30000){const bin=body instanceof Uint8Array||body instanceof Blob;const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{return await fetch(API_BASE+path,{method,signal:c.signal,headers:{...headers,...(body==null?{}:{'Content-Type':bin?'application/octet-stream':'application/json'})},body:body==null?undefined:(bin?body:JSON.stringify(body))})}finally{clearTimeout(t)}}
+const unb64u=str=>{const s=atob(String(str).replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((String(str).length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0))};
+const pushCapable=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+
+// ---------- avisos en el teléfono ----------
+const dot=t=>/\.$/.test(t)?t:t+'.';
+const PUSH0={on:false,hour:9,before:true,day:true,late:true,amt:true};
+const pushCfg=()=>({...PUSH0,...(S.push||{})});
+// Lista de avisos de los próximos meses, calculada aquí: el servidor solo los manda a su hora
+function pushItems(){const c=pushCfg(),out=[],now=Date.now(),at=(d,days)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+days,c.hour,0,0).getTime();
+  for(const b of S.bills.filter(x=>!x.archived)){
+    for(let i=-1;i<=3;i++){const mo=addMonth(curMonth(),i);if(!dueIn(b,mo)||mo<startMonth(b))continue;
+      const p=payOf(b,mo),st=status(b,mo);if(['ok','skip','off'].includes(st.k))continue;
+      const due=dueDate(b,mo),owe=needOf(b,p),amt=c.amt&&!isVar(b)&&owe>0?' · '+money(owe):(c.amt&&isVar(b)?' · monto variable':''),tag=b.id+'_'+ym(mo),day=fmtShort(due);
+      if(c.before&&Number(b.remind)>0)out.push({at:at(due,-Number(b.remind)),title:b.auto?b.name+': se cobra en '+b.remind+' días':b.name+' vence en '+b.remind+' días',body:(b.auto?'Pago automático · ':'')+day+amt,tag:tag+'_a'});
+      if(c.day)out.push({at:at(due,0),title:b.auto?'Hoy se cobra '+b.name:b.name+' vence hoy',body:b.auto?'Pago automático'+amt+'. Confirma el cobro en la app.':'Toca para abrir Pagos Fijos'+amt,tag:tag+'_d'});
+      if(c.late)out.push({at:at(due,b.auto?GRACE+1:1),title:b.auto?'¿Se cobró '+b.name+'?':b.name+' está vencido',body:b.auto?'Confírmalo en la app'+amt:'Venció el '+day+amt,tag:tag+'_l'});}}
+  return out.filter(x=>x.at>now).sort((a,b)=>a.at-b.at).slice(0,300)}
+let pushTimer=null,pushLast='';
+function schedulePushSync(){if(!API_BASE||!pushCfg().on)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushSync(false),4000)}
+async function pushSync(force){if(!API_BASE||!pushCfg().on||!pushCapable())return false;
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(!sub){S.push={...pushCfg(),on:false};persist();render();return false}
+    const items=pushItems(),sig=JSON.stringify([sub.endpoint,items]);let last=0;try{last=Number(localStorage.getItem('pf-push-at')||0)}catch(e){}
+    if(!force&&sig===pushLast&&Date.now()-last<6*36e5)return true;
+    const d=device(),r=await api('POST','/api/push/save',{id:d.id,token:d.token,sub:sub.toJSON(),items});if(!r.ok)throw 0;
+    pushLast=sig;try{localStorage.setItem('pf-push-at',String(Date.now()))}catch(e){}return true}
+  catch(e){return false}}
+async function pushEnable(){const n=$('#pushNote'),b=$('#pushOn');b.disabled=true;
+  try{n.textContent='Pidiendo permiso…';const perm=await Notification.requestPermission();
+    if(perm!=='granted'){n.textContent='El iPhone no dio permiso. Puedes activarlo en Ajustes del iPhone → Notificaciones → Pagos Fijos.';return}
+    n.textContent='Conectando…';const kr=await api('GET','/api/vapid');const {key}=await kr.json();
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey&&hexOf(sub.options.applicationServerKey)!==hexOf(unb64u(key))){await sub.unsubscribe();sub=null}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(key)});
+    S.push={...pushCfg(),on:true};persist();
+    if(!(await pushSync(true)))throw 0;render();toast('Avisos activados')}
+  catch(e){n.textContent='No se pudieron activar los avisos. Revisa la señal e inténtalo otra vez.'}
+  finally{b.disabled=false}}
+async function pushDisable(){try{const d=device();await api('POST','/api/push/save',{id:d.id,token:d.token,off:true});const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+  S.push={...pushCfg(),on:false};persist();render();toast('Avisos desactivados','due')}
+$('#pushHour').innerHTML=Array.from({length:17},(_,i)=>i+6).map(h=>`<option value="${h}">${h%12||12}:00 ${h<12?'a. m.':'p. m.'}</option>`).join('');
+$('#pushOn').onclick=pushEnable;$('#pushOff').onclick=pushDisable;
+$('#pushHour').onchange=e=>{S.push={...pushCfg(),hour:+e.target.value};persist()};
+[['pushBefore','before'],['pushDay','day'],['pushLate','late'],['pushAmt','amt']].forEach(([id,k])=>{$('#'+id).onchange=e=>{S.push={...pushCfg(),[k]:e.target.checked};persist()}});
+$('#pushTest').onclick=async()=>{const b=$('#pushTest');b.disabled=true;try{await pushSync(true);const d=device(),r=await api('POST','/api/push/test',{id:d.id,token:d.token}),j=await r.json();toast(j.ok?'Aviso de prueba enviado':'No llegó el aviso de prueba. Desactiva y vuelve a activar los avisos.',j.ok?'ok':'due')}catch(e){toast('Sin conexión con el servidor','due')}finally{b.disabled=false}};
+function renderPush(){const c=pushCfg(),n=$('#pushNote');
+  if(!API_BASE){n.textContent='Muy pronto: el servidor de avisos se está preparando. Mientras tanto, usa los avisos en el Calendario.';$('#pushOn').hidden=true;$('#pushOpts').hidden=true;return}
+  if(!pushCapable()){n.textContent=isIOS&&!standalone?'Para recibir avisos, primero agrega la app a la pantalla de inicio (botón Compartir → Agregar a inicio) y ábrela desde ahí. Necesita iOS 16.4 o más nuevo.':'Este teléfono o navegador no permite avisos de apps web. Usa los avisos en el Calendario.';$('#pushOn').hidden=true;$('#pushOpts').hidden=true;return}
+  $('#pushOn').hidden=c.on;$('#pushOpts').hidden=!c.on;
+  if(c.on){const items=pushItems();n.textContent='Activados. '+(items.length?dot('Próximo aviso: '+new Date(items[0].at).toLocaleString('es-US',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})):'No hay avisos pendientes por ahora.')}
+  else n.textContent='Te avisa antes de cada vencimiento, aunque la app esté cerrada.';
+  $('#pushHour').value=String(c.hour);$('#pushBefore').checked=c.before;$('#pushDay').checked=c.day;$('#pushLate').checked=c.late;$('#pushAmt').checked=c.amt}
+
+// ---------- respaldo automático cifrado ----------
+// La clave de recuperación nace en el teléfono. De ella salen: el nombre del respaldo, el permiso para escribir
+// y la llave de cifrado (AES-GCM 256). El servidor solo recibe datos ya cifrados.
+const B32='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const keyNorm=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+function newRecoveryKey(){const r=crypto.getRandomValues(new Uint8Array(28));let s='';for(const x of r)s+=B32[x%B32.length];return s.match(/.{4}/g).join('-')}
+async function vaultKeys(key){const k=keyNorm(key),h=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t+k)));
+  return{id:hexOf(await h('pf-id:')).slice(0,32),token:hexOf(await h('pf-w:')),aes:await crypto.subtle.importKey('raw',await h('pf-enc:'),'AES-GCM',false,['encrypt','decrypt'])}}
+async function seal(aes,bytes){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+async function unseal(aes,buf){const b=new Uint8Array(buf);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},aes,b.slice(12)))}
+let vault=null,vaultBusy=false;
+async function vaultLoad(){try{vault=await idb.get('vault')||null}catch(e){vault=null}}
+async function vaultSave(){try{await idb.set('vault',vault)}catch(e){}}
+async function vaultRun(force){if(!API_BASE||!vault||!vault.on||vaultBusy||!navigator.onLine)return;if(!force&&Date.now()-(vault.at||0)<12*36e5)return;vaultBusy=true;
+  try{const K=await vaultKeys(vault.key),H={'X-Token':K.token};let have=new Set();
+    const ir=await api('GET','/api/vault/'+K.id+'/index');if(ir.ok)have=new Set((await ir.json()).files||[]);else if(ir.status!==404)throw 0;
+    const recs=await idb.fall();
+    for(const r of recs)if(!have.has(r.id)){const up=await api('PUT','/api/vault/'+K.id+'/file/'+encodeURIComponent(r.id),await seal(K.aes,new Uint8Array(await r.blob.arrayBuffer())),H,180000);if(!up.ok)throw 0}
+    const meta=recs.map(r=>({id:r.id,payId:r.payId,type:r.type,name:r.name,hash:r.hash||'',at:r.at||'',thumb:r.thumb||''}));
+    const st=await api('PUT','/api/vault/'+K.id+'/state',await seal(K.aes,new TextEncoder().encode(JSON.stringify({app:'pagosfijos',v:3,savedAt:new Date().toISOString(),...snapshot(),files:meta}))),H,60000);if(!st.ok)throw 0;
+    await api('POST','/api/vault/'+K.id+'/prune',{keep:recs.map(r=>r.id)},H);
+    vault.at=Date.now();vault.err='';await vaultSave()}
+  catch(e){vault.err='No se pudo respaldar la última vez. Lo intentará de nuevo.';await vaultSave()}
+  finally{vaultBusy=false;if(S.view==='set')render()}}
+function keySheet(key,first){openSheet(head(first?'Tu clave de recuperación':'Clave de recuperación')+`
+  <p class="note" style="font-size:15px">Con esta clave puedes recuperar tus pagos y comprobantes en otro teléfono. Nadie más la tiene, tampoco nosotros: si la pierdes, el respaldo no se puede abrir.</p>
+  <div class="card" style="align-items:center"><b class="num" id="vkText" style="font-size:20px;letter-spacing:.04em;text-align:center;line-height:1.6;user-select:all;-webkit-user-select:all">${esc(key)}</b></div>
+  <button class="btn" id="vkCopy">Copiar la clave</button>
+  <p class="note">Guárdala en la app Contraseñas o en Notas del iPhone, o escríbela en papel.</p>
+  ${first?`<label style="display:flex;gap:12px;align-items:center;font-weight:600"><input type="checkbox" id="vkOk" style="width:24px;height:24px;accent-color:var(--acc)">Ya guardé mi clave en un lugar seguro</label>
+  <p class="note" id="vkNote" aria-live="polite"></p><button class="btn pri" id="vkGo" disabled>Activar respaldo automático</button>`:''}
+  <button class="btn" data-act="close">${first?'Cancelar':'Cerrar'}</button>`);
+  $('#vkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(key);toast('Clave copiada')}catch(e){toast('Mantén el dedo sobre la clave para copiarla','due')}};
+  if(first){$('#vkOk').onchange=e=>{$('#vkGo').disabled=!e.target.checked};
+    $('#vkGo').onclick=async()=>{$('#vkGo').disabled=true;$('#vkNote').textContent='Haciendo el primer respaldo…';vault={key,on:true,at:0};await vaultSave();await vaultRun(true);
+      if(vault.at){closeSheet();render();toast('Respaldo automático activado')}else{$('#vkNote').textContent='No se pudo hacer el primer respaldo. Revisa la señal; la app lo intentará de nuevo.';$('#vkGo').disabled=false}}}}
+$('#vaultOn').onclick=()=>keySheet(newRecoveryKey(),true);
+$('#vaultKey').onclick=()=>vault&&keySheet(vault.key,false);
+$('#vaultNow').onclick=async()=>{$('#vaultNow').disabled=true;$('#vaultNote').textContent='Respaldando…';await vaultRun(true);$('#vaultNow').disabled=false;toast(vault&&!vault.err?'Respaldo listo':'No se pudo respaldar',vault&&!vault.err?'ok':'due')};
+$('#vaultOff').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.confirm){b.dataset.confirm='1';b.textContent='Toca otra vez: se borra el respaldo del servidor';return}delete b.dataset.confirm;b.textContent='Desactivar y borrar el respaldo del servidor';
+  try{const K=await vaultKeys(vault.key);await api('DELETE','/api/vault/'+K.id,null,{'X-Token':K.token})}catch(err){}vault=null;try{await idb.del('vault')}catch(err){}render();toast('Respaldo automático desactivado','due')};
+$('#vaultGet').onclick=()=>{openSheet(head('Recuperar con tu clave')+`<p class="note">Escribe la clave de recuperación que guardaste al activar el respaldo automático.</p>
+  <label class="field">Clave de recuperación<input id="vgKey" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-…"></label>
+  <p class="note" id="vgNote" aria-live="polite"></p><button class="btn pri" id="vgGo">Buscar mi respaldo</button><button class="btn" data-act="close">Cancelar</button>`);
+  $('#vgGo').onclick=async()=>{const n=$('#vgNote'),key=$('#vgKey').value;if(keyNorm(key).length<24){n.textContent='La clave está incompleta.';return}$('#vgGo').disabled=true;n.textContent='Buscando…';
+    try{const K=await vaultKeys(key),r=await api('GET','/api/vault/'+K.id+'/state');if(r.status===404){n.textContent='No encontré un respaldo con esa clave. Revísala.';$('#vgGo').disabled=false;return}if(!r.ok)throw 0;
+      let d;try{d=JSON.parse(new TextDecoder().decode(await unseal(K.aes,await r.arrayBuffer())))}catch(e){n.textContent='La clave no abre este respaldo. Revísala.';$('#vgGo').disabled=false;return}
+      askRestore(d,async say=>{const out=[];let i=0;for(const f of d.files||[]){say&&say('Descargando comprobantes… '+(++i)+' de '+d.files.length);const fr=await api('GET','/api/vault/'+K.id+'/file/'+encodeURIComponent(f.id),null,{},180000);if(!fr.ok)throw 0;out.push({...f,blob:new Blob([await unseal(K.aes,await fr.arrayBuffer())],{type:f.type})})}
+        vault={key:keyNorm(key).match(/.{1,4}/g).join('-'),on:true,at:Date.now()};await vaultSave();return out})}
+    catch(e){n.textContent='No hay conexión con el servidor. Inténtalo otra vez.';$('#vgGo').disabled=false}}};
+function renderVault(){const n=$('#vaultNote');
+  if(!API_BASE){n.textContent='Muy pronto: el servidor de respaldo se está preparando. Mientras tanto, usa la copia en un archivo.';['vaultOn','vaultGet'].forEach(id=>$('#'+id).hidden=true);$('#vaultOpts').hidden=true;return}
+  const on=!!(vault&&vault.on);$('#vaultOn').hidden=on;$('#vaultOpts').hidden=!on;$('#vaultGet').hidden=on;
+  if(on)n.textContent=vault.err?vault.err:vault.at?dot('Activado. Último respaldo: '+new Date(vault.at).toLocaleString('es-US',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})):'Activado. El primer respaldo está pendiente.';
+  else n.textContent='Guarda una copia cifrada de tus pagos y comprobantes una vez al día. Solo tú la puedes abrir, con tu clave de recuperación.'}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){vaultRun(false);schedulePushSync()}});
 if(lockCfg())showLock();
 
 
@@ -1465,7 +1613,7 @@ $('#tipClose').onclick=()=>{$('#installTip').hidden=true;try{sessionStorage.setI
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 render();
-loadState().then(()=>{render();if(!S.mode)$('#picker').hidden=false});
+loadState().then(async()=>{await vaultLoad();render();if(!S.mode)$('#picker').hidden=false;setTimeout(()=>{vaultRun(false);pushSync(false)},5000)});
 // Al volver a la app, refresca los estados (vence hoy, atrasado…)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 }
