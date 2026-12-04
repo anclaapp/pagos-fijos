@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pagos fijos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pagos fijos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#14231F">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap">
+<style>
+/* VOICE calm, exact, money-tool  IDEA a ledger card in your pocket  PICTURE the month's progress card + list
+   COLOUR deep green, cream, teal accent; amber/red only for status  TYPE Space Grotesk numbers, Inter text  LAYOUT one phone column, bottom tabs */
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0F1A17);--card:light-dark(#FBFAF6,#18282A);--ink:light-dark(#14231F,#EEF2EF);--mute:light-dark(#4A5A55,#A9B8B3);--line:light-dark(#E3DED2,#2A3B38);--deep:light-dark(#14231F,#1F3530);--on-deep:#F4F1EA;--acc:#2FA98A;--acc-ink:light-dark(#1D7A63,#5FD3B3);--ok-bg:light-dark(#CDEFE3,#173F34);--ok:light-dark(#0F5A47,#8EE3C8);--due-bg:light-dark(#FBE2BC,#3E2E12);--due:light-dark(#7A4A06,#F2C27A);--late-bg:light-dark(#F6CFC4,#45201A);--late:light-dark(#8A2A12,#F4A38E);--seg:light-dark(#E3DED2,#22322F)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:96px}
+.brand{display:flex;justify-content:center;padding:20px 20px 0}.brand[hidden]{display:none}
+.brand img{width:min(230px,62vw);height:auto;filter:drop-shadow(0 8px 16px rgba(0,0,0,.22))}
+.top{padding:24px 20px 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.kick{margin:0;font-size:13px;font-weight:600;color:var(--acc-ink)}
+.top h1{margin:2px 0 0;font-size:30px;line-height:1.05}
+.seg{display:flex;background:var(--seg);border-radius:14px;padding:4px;margin:12px 20px 0}
+.seg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.view{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.hero{background:var(--deep);color:var(--on-deep);border-radius:24px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.hero .row{display:flex;justify-content:space-between;font-size:14px;color:#B9C7C2}
+.hero .big{font-size:clamp(34px,10vw,44px);font-weight:700;margin:0;line-height:1}
+.bar{height:8px;border-radius:4px;background:#2C443E;overflow:hidden}.bar i{display:block;height:100%;background:#5FD3B3;border-radius:4px;transition:width .4s}
+.lbl{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:14px;background:var(--card);border:0;border-radius:18px;padding:12px 16px;text-align:left;width:100%}
+.tile{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font:700 18px 'Space Grotesk',sans-serif}
+.s-ok{background:var(--ok-bg);color:var(--ok)}.s-due{background:var(--due-bg);color:var(--due)}.s-late{background:var(--late-bg);color:var(--late)}.s-wait,.s-skip{background:var(--seg);color:var(--mute)}
+.t-ok{color:var(--ok)}.t-due{color:var(--due)}.t-late{color:var(--late)}.t-wait,.t-skip{color:var(--mute)}
+.item .mid{flex:1;display:flex;flex-direction:column;gap:2px}.item b{font-size:16px}.item small{font-size:13px;font-weight:600}
+.amt{font:600 17px 'Space Grotesk',sans-serif;white-space:nowrap}
+.empty{background:var(--card);border-radius:18px;padding:22px;text-align:center;color:var(--mute)}
+.btn{height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--deep);color:var(--on-deep);border:0}.btn.acc{background:var(--acc);color:#0E1A17;border:0}
+.btn.danger{color:var(--late)}
+.row2{display:flex;gap:10px}.row2>*{flex:1}
+.note{font-size:13px;color:var(--mute);margin:0}
+.banner{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
+</style>
+<div class="app">
+<div class="brand" id="brand"><img src="logo.webp" alt="Uncle Bill's Diner" width="900" height="413"></div>
+<header class="top">
+<div><p class="kick" id="kick"></p><h1 id="title">Pagos del mes</h1></div>
+<button class="btn" id="addBtn" style="height:44px;border-radius:999px">+ Nuevo</button>
+</header>
+<div class="seg" role="group" aria-label="Tipo de pagos">
+<button data-kind="negocio" aria-pressed="true">Negocio</button>
+<button data-kind="personal" aria-pressed="false">Personal</button>
+</div>
+<div id="installTip" hidden style="padding:12px 20px 0"><div class="banner s-due" style="justify-content:space-between;align-items:center"><span>Para instalarla: toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>.</span><button class="x" id="tipClose" aria-label="Cerrar aviso" style="width:36px;height:36px;border-radius:18px;border:0;background:transparent;font-size:18px;color:inherit">✕</button></div></div>
+
+<section class="view" id="v-home">
+<div class="hero">
+<div class="row"><span>Pagado este mes</span><span id="hCount"></span></div>
+<p class="big num" id="hTotal">$0</p>
+<div class="bar"><i id="hBar" style="width:0"></i></div>
+<div class="row"><span id="hMissing"></span></div>
+</div>
+<div id="alerts"></div>
+<p class="lbl">Este mes</p>
+<div class="list" id="homeList"></div>
+</section>
+
+<style>
+.cal{background:var(--card);border-radius:22px;padding:14px 10px}
+.cal .head{display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px}
+.cal .head button{width:44px;height:44px;border-radius:22px;border:0;background:var(--seg)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:4px}
+.grid .dow{font-size:12px;font-weight:600;color:var(--mute);padding-bottom:4px}
+.day{height:48px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
+.day span{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.day.today span{box-shadow:inset 0 0 0 2px var(--acc-ink)}.day.sel span{background:var(--deep);color:var(--on-deep)}
+.dots{display:flex;gap:2px;height:6px}.dots i{width:6px;height:6px;border-radius:3px}
+.d-ok{background:var(--ok)}.d-due{background:var(--due)}.d-late{background:var(--late)}.d-wait{background:var(--mute)}
+</style>
+<section class="view" id="v-cal" hidden>
+<div class="cal">
+<div class="head"><button id="calPrev" aria-label="Mes anterior">‹</button><b id="calTitle" class="num"></b><button id="calNext" aria-label="Mes siguiente">›</button></div>
+<div class="grid" id="calGrid"></div>
+</div>
+<p class="lbl" id="calDayLbl"></p>
+<div class="list" id="calList"></div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.hrow{display:flex;flex-direction:column;gap:6px}.hrow .t{display:flex;justify-content:space-between;font-size:14px}
+.hbar{height:10px;border-radius:5px;background:var(--seg)}.hbar i{display:block;height:100%;border-radius:5px;background:var(--acc-ink)}
+</style>
+<section class="view" id="v-sum" hidden>
+<div class="seg" role="group" aria-label="Periodo" style="margin:0">
+<button data-per="month" aria-pressed="true">Este mes</button><button data-per="year" aria-pressed="false">Este año</button>
+</div>
+<div class="card"><span class="note">Total pagado</span><p class="num" id="sTotal" style="margin:0;font-size:40px;font-weight:700;line-height:1"></p><div id="sRows" style="display:flex;flex-direction:column;gap:12px"></div></div>
+<div id="sAlerts" style="display:flex;flex-direction:column;gap:10px"></div>
+<button class="btn pri" id="exportBtn">Exportar a Excel (CSV)</button>
+<p class="note" id="exportNote"></p>
+</section>
+
+<section class="view" id="v-set" hidden>
+<div class="card">
+<h3 style="margin:0">Voz</h3>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Contestar en voz alta<input type="checkbox" id="speakToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+<p class="note">Habla en español o inglés. En el iPhone toca el cuadro de texto y usa el micrófono del teclado para dictar.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">Dónde se guarda</h3>
+<p class="note">Esta versión guarda todo solo en este teléfono. Todavía no se sincroniza con otra persona. Haz un respaldo de vez en cuando con el botón de abajo.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">Privacidad</h3>
+<p class="note">Esta app no guarda contraseñas ni se conecta a tu banco. Para pagar, abre el sitio del servicio y tus claves las pone el llavero de Apple.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">Respaldo</h3>
+<button class="btn" id="exportAll">Exportar pagos (CSV)</button>
+<button class="btn" id="backupBtn">Guardar copia completa</button>
+<label class="btn" style="cursor:pointer">Restaurar una copia<input id="restoreFile" type="file" accept=".json,application/json" hidden></label>
+<p class="note" id="backupNote">La copia completa incluye los comprobantes. Guárdala en Archivos o iCloud Drive.</p>
+</div>
+</section>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.tabs .in{max-width:480px;margin:0 auto;display:flex;justify-content:space-around;align-items:flex-start}
+.tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);min-width:60px;padding:4px}
+.tab[aria-current=page]{color:var(--acc-ink)}
+.mic{width:64px;height:64px;border-radius:32px;border:0;background:var(--acc);margin-top:-30px;box-shadow:0 10px 24px rgba(20,35,31,.28);display:flex;align-items:center;justify-content:center}
+</style>
+<nav class="tabs" aria-label="Secciones"><div class="in">
+<button class="tab" data-view="home" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Pagos</button>
+<button class="tab" data-view="cal"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendario</button>
+<button class="mic" id="micBtn" aria-label="Hablar o escribir"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E1A17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+<button class="tab" data-view="sum"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resumen</button>
+<button class="tab" data-view="set"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg>Ajustes</button>
+</div></nav>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,18,16,.45)}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}.ph h2{margin:0;font-size:24px}
+.x{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);font-size:20px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+.field input,.field select,.field textarea{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;font-weight:500;color:var(--ink)}
+.field textarea{height:auto;min-height:84px;padding:12px 14px;resize:vertical}
+.chat{display:flex;flex-direction:column;gap:10px}
+.me,.ai{max-width:85%;padding:12px 16px;border-radius:20px;font-size:16px;line-height:1.4;white-space:pre-line}
+.me{align-self:flex-end;background:var(--acc);color:#0E1A17;border-bottom-right-radius:6px}
+.ai{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}.kv span{color:var(--mute)}
+.thumb{width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:var(--card)}
+.minis{display:flex;align-items:flex-end;gap:5px;height:90px}.minis i{flex:1;border-radius:5px 5px 2px 2px;background:var(--acc-ink);min-height:3px}
+</style>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const ym=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const ymd=d=>ym(d)+'-'+pad(d.getDate());
+const parseYmd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const money=n=>(n==null||n===''||isNaN(n))?'—':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+
+/* ---------- state & storage (todo en este teléfono) ---------- */
+const S={bills:[],pays:[],kind:'negocio',view:'home',per:'month',calMonth:today(),calSel:today(),speak:false};
+const LS='pagosfijos-v1';
+// IndexedDB guarda mucho más que localStorage (las fotos de comprobantes ocupan espacio).
+const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('pagosfijos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const st=t.objectStore('kv');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
+const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak});
+function persist(){
+  idb.set('state',snapshot()).catch(()=>{});
+  // copia ligera (sin fotos) por si IndexedDB no está disponible
+  try{localStorage.setItem(LS,JSON.stringify({...snapshot(),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
+}
+function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak}
+async function loadState(){
+  let l=null;try{l=await idb.get('state')}catch(e){}
+  if(!l){try{l=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}
+  if(l)applyState(l);
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
+function saveDoc(col,obj){
+  if(col==='bills'){const i=S.bills.findIndex(b=>b.id===obj.id);i<0?S.bills.push(obj):S.bills[i]=obj}
+  else{const i=S.pays.findIndex(p=>p.id===obj.id);i<0?S.pays.push(obj):S.pays[i]=obj}
+  persist();render();
+}
+function delDoc(col,id){
+  if(col==='bills')S.bills=S.bills.filter(b=>b.id!==id);else S.pays=S.pays.filter(p=>p.id!==id);
+  persist();render();
+}
+
+/* ---------- status logic ---------- */
+const daysIn=(y,m)=>new Date(y,m+1,0).getDate();
+const dueDate=(b,month)=>{const y=month.getFullYear(),m=month.getMonth();return new Date(y,m,Math.min(Number(b.day)||1,daysIn(y,m)))};
+const payOf=(b,month)=>S.pays.find(p=>p.billId===b.id&&p.month===ym(month));
+function status(b,month=today()){
+  const p=payOf(b,month);
+  if(p&&p.skipped)return{k:'skip',txt:'Saltado este mes',p};
+  if(p)return{k:'ok',txt:'Pagado '+fmtShort(parseYmd(p.date)),p};
+  const due=dueDate(b,month),diff=Math.round((due-today())/864e5);
+  if(diff<0)return{k:'late',txt:'Venció el '+fmtShort(due),diff,due};
+  if(diff===0)return{k:'due',txt:'Vence hoy',diff,due};
+  if(diff<=(Number(b.remind)||3))return{k:'due',txt:'Vence en '+diff+(diff===1?' día':' días'),diff,due};
+  return{k:'wait',txt:'Vence el '+fmtShort(due),diff,due};
+}
+const fmtShort=d=>d.getDate()+' '+MES[d.getMonth()].slice(0,3);
+const kindBills=()=>S.bills.filter(b=>(b.kind||'negocio')===S.kind).sort((a,b)=>a.day-b.day);
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('.seg [data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===S.kind));
+  document.querySelectorAll('.tab').forEach(t=>t.dataset.view===S.view?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
+  ['home','cal','sum','set'].forEach(v=>$('#v-'+v).hidden=v!==S.view);
+  const t=today();
+  $('#brand').hidden=S.kind!=='negocio';
+  $('#kick').textContent=MES[t.getMonth()][0].toUpperCase()+MES[t.getMonth()].slice(1)+' '+t.getFullYear()+' · '+(S.kind==='negocio'?"Uncle Bill's Diner":'Personal');
+  $('#title').textContent={home:'Pagos del mes',cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
+  if(S.view==='home')renderHome();if(S.view==='cal')renderCal();if(S.view==='sum')renderSum();if(S.view==='set')renderSet();
+}
+function itemHTML(b,st,month){
+  const p=st.p;const amt=p&&!p.skipped?p.amount:b.amount;
+  return `<button class="item" data-bill="${esc(b.id)}" data-month="${esc(ym(month||today()))}"><div class="tile s-${st.k}">${esc((b.name||'?').charAt(0).toUpperCase())}</div><div class="mid"><b>${esc(b.name)}</b><small class="t-${st.k}">${esc(st.txt)}</small></div><span class="amt">${esc(money(amt))}</span></button>`;
+}
+function renderHome(){
+  const bills=kindBills();
+  if(!bills.length){$('#homeList').innerHTML=`<div class="empty"><p style="margin:0 0 12px">Todavía no tienes pagos fijos en ${S.kind==='negocio'?'Negocio':'Personal'}.</p><button class="btn acc" data-act="new">Agregar el primero</button></div>`;}
+  const order={late:0,due:1,wait:2,ok:3,skip:4};
+  const rows=bills.map(b=>({b,st:status(b)})).sort((x,y)=>order[x.st.k]-order[y.st.k]||x.b.day-y.b.day);
+  if(bills.length)$('#homeList').innerHTML=rows.map(r=>itemHTML(r.b,r.st)).join('');
+  const paid=rows.filter(r=>r.st.k==='ok'),active=rows.filter(r=>r.st.k!=='skip');
+  $('#hCount').textContent=paid.length+' de '+active.length;
+  $('#hTotal').textContent=money(paid.reduce((s,r)=>s+(Number(r.st.p.amount)||0),0));
+  $('#hBar').style.width=(active.length?paid.length/active.length*100:0)+'%';
+  const miss=rows.filter(r=>['late','due','wait'].includes(r.st.k)).map(r=>r.b.name);
+  $('#hMissing').textContent=active.length?(miss.length?'Falta: '+miss.join(', '):'¡Todo pagado este mes!'):'Agrega tus pagos con + Nuevo o el micrófono';
+  const late=rows.filter(r=>r.st.k==='late'),due=rows.filter(r=>r.st.k==='due');
+  let a='';
+  if(late.length)a+=`<div class="banner s-late">Atrasado: ${esc(late.map(r=>r.b.name).join(', '))}</div>`;
+  if(due.length)a+=`<div class="banner s-due" style="margin-top:8px">Vence pronto: ${esc(due.map(r=>r.b.name+' ('+r.st.txt.toLowerCase()+')').join(', '))}</div>`;
+  $('#alerts').innerHTML=a;
+}
+function renderCal(){
+  const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
+  $('#calTitle').textContent=MES[mo][0].toUpperCase()+MES[mo].slice(1)+' '+y;
+  const first=(new Date(y,mo,1).getDay()+6)%7,n=daysIn(y,mo),bills=kindBills();
+  let h=['L','M','M','J','V','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=n;d++){
+    const date=new Date(y,mo,d);
+    const dots=bills.filter(b=>dueDate(b,m).getDate()===d).map(b=>{const k=status(b,m).k;return `<i class="d-${k==='skip'?'wait':k}"></i>`}).slice(0,3).join('');
+    const cls=(+date===+today()?' today':'')+(+date===+S.calSel?' sel':'');
+    h+=`<button class="day${cls}" data-day="${d}" aria-label="${d} de ${MES[mo]}"><span>${d}</span><div class="dots">${dots}</div></button>`;
+  }
+  $('#calGrid').innerHTML=h;
+  const sel=S.calSel;
+  $('#calDayLbl').textContent=sel.getMonth()===mo?'Vence el '+sel.getDate()+' de '+MES[mo]:'';
+  const list=sel.getMonth()===mo?bills.filter(b=>dueDate(b,m).getDate()===sel.getDate()):[];
+  $('#calList').innerHTML=list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):'<div class="empty">Nada vence este día.</div>';
+}
+function paysInPeriod(){
+  const t=today(),ids=new Set(kindBills().map(b=>b.id));
+  return S.pays.filter(p=>ids.has(p.billId)&&!p.skipped&&(S.per==='month'?p.month===ym(t):p.month.startsWith(String(t.getFullYear()))));
+}
+function renderSum(){
+  document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===S.per));
+  const ps=paysInPeriod(),tot=ps.reduce((s,p)=>s+(Number(p.amount)||0),0);
+  $('#sTotal').textContent=money(tot);
+  const by=kindBills().map(b=>({b,v:ps.filter(p=>p.billId===b.id).reduce((s,p)=>s+(Number(p.amount)||0),0)})).sort((a,c)=>c.v-a.v);
+  const max=Math.max(1,...by.map(x=>x.v));
+  $('#sRows').innerHTML=by.length?by.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.b.name)}</b><span class="num">${esc(money(x.v))}</span></div><div class="hbar"><i style="width:${x.v/max*100}%"></i></div></div>`).join(''):'<p class="note">Sin pagos todavía.</p>';
+  let al='';
+  kindBills().forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&p.amount>0);if(h.length<3)return;const last=h[h.length-1],prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+Number(p.amount),0)/prev.length;const pct=Math.round((last.amount-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
+  $('#sAlerts').innerHTML=al;
+}
+function renderSet(){$('#speakToggle').checked=S.speak}
+const histOf=b=>S.pays.filter(p=>p.billId===b.id).sort((a,c)=>a.month<c.month?-1:1);
+
+/* ---------- sheets ---------- */
+let lastFocus=null;
+function openSheet(html){lastFocus=document.activeElement;$('#panel').innerHTML=html;$('#sheet').hidden=false;const f=$('#panel').querySelector('input,textarea,button');f&&f.focus()}
+function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function toast(msg){const d=document.createElement('div');d.className='banner s-due';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));z-index:20;max-width:440px;width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+const head=t=>`<div class="ph"><h2 id="sheetTitle">${esc(t)}</h2><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>`;
+
+function openBillForm(b){
+  b=b||{kind:S.kind,remind:3,day:today().getDate()};
+  openSheet(head(b.id?'Editar pago fijo':'Nuevo pago fijo')+`
+  <form id="billForm" style="display:flex;flex-direction:column;gap:12px">
+  <label class="field">Sitio web para pagar (pega el enlace)<input name="url" inputmode="url" value="${esc(b.url||'')}" placeholder="https://" autocomplete="off"></label>
+  <label class="field">Nombre<input name="name" required value="${esc(b.name||'')}" placeholder="Basura, Luz, Internet…" autocomplete="off"></label>
+  <div class="row2"><label class="field">Tipo<select name="kind"><option value="negocio"${b.kind!=='personal'?' selected':''}>Negocio</option><option value="personal"${b.kind==='personal'?' selected':''}>Personal</option></select></label>
+  <label class="field">Monto aproximado<input name="amount" inputmode="decimal" value="${esc(b.amount??'')}" placeholder="0.00"></label></div>
+  <div class="row2"><label class="field">Día de pago (1–31)<input name="day" inputmode="numeric" required value="${esc(b.day)}"></label>
+  <label class="field">Avisar días antes<input name="remind" inputmode="numeric" value="${esc(b.remind??3)}"></label></div>
+  <button class="btn pri" type="submit">Guardar</button>
+  ${b.id?`<button class="btn danger" type="button" data-act="delBill" data-id="${esc(b.id)}">Eliminar este pago fijo</button>`:''}
+  </form><p class="note">Se repite solo cada mes y aparece en el calendario.</p>`);
+  const uIn=$('#billForm [name=url]'),nIn=$('#billForm [name=name]');
+  uIn.addEventListener('input',()=>{let v=uIn.value.trim();if(v&&!/^https?:\/\//i.test(v)&&/\.[a-z]{2,}/i.test(v))v='https://'+v;
+    try{const h=new URL(v).hostname.replace(/^www\.|^pay\.|^my\.|^account\./i,'');const base=h.split('.').slice(0,-1).join(' ').replace(/[-_]/g,' ');
+      if(base&&!nIn.value.trim())nIn.value=base.replace(/\b\w/g,c=>c.toUpperCase());}catch(e){}});
+  uIn.addEventListener('blur',()=>{const v=uIn.value.trim();if(v&&!/^https?:\/\//i.test(v))uIn.value='https://'+v});
+  $('#billForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const day=Math.min(31,Math.max(1,parseInt(f.get('day'))||1));
+    const amt=parseFloat(String(f.get('amount')).replace(/[^\d.]/g,''));
+    const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString()};
+    if(!nb.name)return;S.kind=nb.kind;saveDoc('bills',nb);closeSheet();toast('Guardado: '+nb.name);};
+}
+function openBill(id,monthStr){
+  const b=S.bills.find(x=>x.id===id);if(!b)return;
+  const month=monthStr?parseYmd(monthStr+'-01'):today();
+  const st=status(b,month),p=st.p,h=histOf(b).filter(x=>!x.skipped).slice(-12);
+  const max=Math.max(1,...h.map(x=>Number(x.amount)||0));
+  const url=safeUrl(b.url);
+  openSheet(head(b.name)+`
+  <p class="banner s-${st.k}" style="margin:0">${esc(st.txt)} · ${esc(MES[month.getMonth()])}</p>
+  <div class="card" style="padding:4px 18px;gap:0">
+  <div class="kv"><span>Monto</span><b class="num">${esc(money(p&&!p.skipped?p.amount:b.amount))}</b></div>
+  <div class="kv"><span>Se paga</span><b>Cada día ${esc(b.day)}</b></div>
+  <div class="kv"><span>Aviso</span><b>${esc(b.remind)} días antes</b></div>
+  ${p&&p.ref?`<div class="kv"><span>Referencia</span><b class="num">${esc(p.ref)}</b></div>`:''}
+  </div>
+  ${p&&p.photo?`<img class="thumb" alt="Comprobante de ${esc(b.name)}" src="${esc(p.photo)}">`:''}
+  ${url?`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Pagar en el sitio ↗</a>`:`<button class="btn" data-act="edit" data-id="${esc(b.id)}">Agregar sitio web para pagar</button>`}
+  ${p&&!p.skipped?`<div class="row2"><button class="btn" data-act="receipt" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">${p.photo||p.ref?'Cambiar comprobante':'Guardar comprobante'}</button><button class="btn" data-act="undo" data-id="${esc(p.id)}">Deshacer pagado</button></div>`
+   :p&&p.skipped?`<button class="btn" data-act="undo" data-id="${esc(p.id)}">Quitar "saltado"</button>`
+   :`<button class="btn acc" data-act="paid" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">Ya pagué</button><button class="btn" data-act="skip" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">Saltar este mes</button>`}
+  <p class="lbl">Historial</p>
+  ${h.length?`<div class="minis" role="img" aria-label="Gráfica de los últimos pagos">${h.map(x=>`<i style="height:${(Number(x.amount)||0)/max*100}%"></i>`).join('')}</div><div class="card" style="padding:4px 18px;gap:0">${h.slice().reverse().map(x=>`<div class="kv"><span>${esc(fmtShort(parseYmd(x.date)))} ${esc(x.month.slice(0,4))}</span><b class="num">${esc(money(x.amount))}${x.ref?' · ref ✓':''}</b></div>`).join('')}</div>`:'<p class="note">Aún no hay pagos registrados.</p>'}
+  <button class="btn" data-act="edit" data-id="${esc(b.id)}">Editar</button>`);
+}
+function openPaid(id,monthStr){
+  const b=S.bills.find(x=>x.id===id);if(!b)return;
+  openSheet(head('Registrar pago')+`<form id="paidForm" style="display:flex;flex-direction:column;gap:12px">
+  <p class="note" style="font-size:15px;color:var(--ink)"><b>${esc(b.name)}</b> · ${esc(MES[parseYmd(monthStr+'-01').getMonth()])}</p>
+  <div class="row2"><label class="field">Monto<input name="amount" inputmode="decimal" value="${esc(b.amount??'')}" required></label>
+  <label class="field">Fecha<input name="date" type="date" value="${esc(ymd(today()))}" required></label></div>
+  <button class="btn pri" type="submit">Guardar pago</button></form>`);
+  $('#paidForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);registerPay(b,parseFloat(String(f.get('amount')).replace(/[^\d.]/g,'')),f.get('date'),monthStr,true)};
+}
+function registerPay(b,amount,date,monthStr,thenReceipt){
+  const month=monthStr||String(date).slice(0,7);
+  const old=S.pays.find(p=>p.billId===b.id&&p.month===month);
+  const p={id:b.id+'_'+month,billId:b.id,month,amount:isNaN(amount)?(b.amount||0):amount,date,ref:old&&old.ref||'',photo:old&&old.photo||'',at:new Date().toISOString()};
+  saveDoc('pays',p);
+  if(thenReceipt)openReceipt(b.id,month);
+  return p;
+}
+function openReceipt(id,month){
+  const b=S.bills.find(x=>x.id===id),p=S.pays.find(x=>x.billId===id&&x.month===month);if(!b||!p)return;
+  openSheet(head('Comprobante')+`<p class="banner s-ok" style="margin:0">Pagado ✓ ${esc(b.name)} · ${esc(money(p.amount))}</p>
+  <p class="note">Toma una foto o elige la captura de la página de confirmación.</p>
+  <label class="btn acc" style="cursor:pointer">📷 Foto o captura<input id="rcFile" type="file" accept="image/*" hidden></label>
+  <img id="rcImg" class="thumb" alt="Vista del comprobante" ${p.photo?`src="${esc(p.photo)}"`:'hidden'}>
+  <label class="field">Número de referencia<input id="rcRef" value="${esc(p.ref||'')}" autocomplete="off" placeholder="Ej. 4F8K-29XL"></label>
+  <p class="note" id="rcNote"></p>
+  <button class="btn pri" data-act="saveReceipt" data-id="${esc(p.id)}">Guardar</button>
+  <button class="btn" data-act="close">Ahora no</button>`);
+  $('#rcFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;$('#rcNote').textContent='Procesando foto…';
+    try{const blob=await shrink(file);const img=$('#rcImg');img.hidden=false;img.src=URL.createObjectURL(blob);pendingBlob=blob;$('#rcNote').textContent='Foto lista. Escribe el número de referencia.'}
+    catch(err){$('#rcNote').textContent='No se pudo abrir esa foto.'}};
+}
+let pendingBlob=null;
+function shrink(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.65)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function saveReceipt(pid){
+  const p=S.pays.find(x=>x.id===pid);if(!p)return;const np={...p,ref:$('#rcRef').value.trim().slice(0,60)};
+  if(pendingBlob){np.photo=await blobToData(pendingBlob);pendingBlob=null}
+  saveDoc('pays',np);closeSheet();toast('Comprobante guardado');
+}
+
+/* ---------- asistente por texto o dictado ---------- */
+const SYN={electricidad:['luz','electricidad','electric','electricity','light','power'],basura:['basura','trash','garbage'],internet:['internet','wifi','wi-fi'],agua:['agua','water'],telefono:['telefono','phone','celular','cell'],renta:['renta','alquiler','rent'],gas:['gas']};
+const squash=s=>norm(s).replace(/[^a-z0-9]/g,'');
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'').split('.').slice(0,-1).join('')}catch(e){return''}};
+function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let r=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let pr=r[0];r[0]=i;for(let j=1;j<=n;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return r[n]}
+function findBill(text){
+  const t=norm(text),tq=squash(text);let best=null,bl=0;
+  for(const b of S.bills){for(const key of [squash(b.name),squash(host(b.url))]){if(key.length>=3&&tq.includes(key)&&key.length>bl){best=b;bl=key.length}}}
+  if(best)return best;
+  for(const b of S.bills){const n=norm(b.name);for(const k in SYN){if(SYN[k].some(w=>n.includes(w))&&SYN[k].some(w=>new RegExp('\\b'+w+'\\b').test(t)))return b}}
+  const words=t.split(/[^a-z0-9]+/).filter(Boolean);
+  for(const b of S.bills){for(const key of [squash(b.name),squash(host(b.url))]){if(key.length<5)continue;
+    for(let i=0;i<words.length;i++)for(let k=1;k<=3&&i+k<=words.length;k++){if(lev(words.slice(i,i+k).join(''),key)<=(key.length>=8?2:1))return b}}}
+  return null;
+}
+const kindOf=t=>{t=norm(t);return /\b(negocio|business|del trabajo|de la tienda|diner)\b/.test(t)?'negocio':/\b(personal|de la casa|casa|home)\b/.test(t)?'personal':null};
+const isEn=t=>/\b(paid|pay|did|how much|the|bill|add|today|yesterday)\b/i.test(t);
+function localParse(text){
+  const t=norm(text),en=isEn(text);
+  const amtM=text.replace(/,(?=\d{3}\b)/g,'').match(/\$?\s*(\d+(?:[.,]\d{1,2})?)\s*(?:dolares|dólares|dollars|usd|bucks)?/i);
+  const amount=amtM?parseFloat(amtM[1].replace(',','.')):null;
+  let d=today();if(/\b(ayer|yesterday)\b/.test(t))d=new Date(d-864e5);
+  const bill=findBill(text);
+  if(/\b(agrega|anade|nuevo|add|new)\b/.test(t)){const dm=t.match(/\b(?:el|dia|day|on the)\s*(\d{1,2})\b/);const nm=text.replace(/^.*?\b(agrega|añade|agregar|add)\b\s*(la|el|los|las|the|a)?\s*/i,'').split(/[,.]| se paga| que se| pays| due| el \d| cada| every/i)[0].trim();const mm=text.replace(/,(?=\d{3}\b)/g,'').match(/\$\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*(?:dolares|dólares|dollars|usd|bucks)/i);const am2=mm?parseFloat((mm[1]||mm[2]).replace(',','.')):null;return{action:'add',amount:am2,name:nm.replace(/\s*(del negocio|personal|de la casa|for (the )?business)\b.*$/i,''),day:dm?+dm[1]:null,kind:kindOf(text),en}}
+  if(/\?|¿|\b(cuanto|how much|did i)\b/.test(t))return{action:'ask',bill,en,how:/\b(cuanto|how much)\b/.test(t)};
+  if(/\b(pague|pagado|pago|paid|pay)\b/.test(t)){const nm=bill?null:text.replace(/^.*?(pagu[eé]|pagado|pago|paid|pay)\s+(de\s+)?((la|el|los|las|the|my|mi)\s+)?/i,'').split(/[,.$\d]| hoy| ayer| today| yesterday| del negocio| personal/i)[0].trim();return{action:'pay',bill,amount,date:ymd(d),name:nm,kind:kindOf(text),en}}
+  if(bill&&amount!=null)return{action:'pay',bill,amount,date:ymd(d),en};
+  return{action:'unknown',en};
+}
+function answerAsk(x){
+  const en=x.en,b=x.bill;
+  if(!b)return en?'Which payment do you mean?':'¿De cuál pago me hablas?';
+  if(x.how){const y=String(today().getFullYear());const tot=S.pays.filter(p=>p.billId===b.id&&!p.skipped&&p.month.startsWith(y)).reduce((s,p)=>s+(Number(p.amount)||0),0);return en?`This year you've paid ${money(tot)} for ${b.name}.`:`Este año llevas ${money(tot)} en ${b.name}.`}
+  const st=status(b);
+  if(st.k==='ok')return en?`Yes, ${b.name} was paid on ${fmtShort(parseYmd(st.p.date))}.`:`Sí, ${b.name} ya está pagado (${fmtShort(parseYmd(st.p.date))}).`;
+  if(st.k==='skip')return en?`${b.name} is skipped this month.`:`${b.name} está saltado este mes.`;
+  return en?`Not yet. ${b.name}: ${st.k==='late'?'overdue since '+fmtShort(st.due):'due '+fmtShort(st.due)}.`:`Todavía no. ${b.name}: ${st.txt.toLowerCase()}.`;
+}
+function handleText(text){
+  text=String(text||'').trim();if(!text)return;
+  addMsg('me',text);
+  const x=localParse(text);
+  let reply='';
+  if(x.action==='pay'&&x.bill){const p=registerPay(x.bill,x.amount??x.bill.amount,x.date||ymd(today()),null,false);const kn=x.bill.kind==='personal'?'Personal':(x.en?'Business':'Negocio');S.kind=x.bill.kind||'negocio';persist();render();reply=(x.en?`Done, I logged ${x.bill.name} in ${kn}: ${money(p.amount)} on ${fmtShort(parseYmd(p.date))}.`:`Listo, registré ${x.bill.name} en ${kn}: ${money(p.amount)} el ${fmtShort(parseYmd(p.date))}.`);addMsg('ai',reply,`<button class="btn" data-act="receipt" data-id="${esc(x.bill.id)}" data-month="${esc(p.month)}" style="margin-top:8px;height:44px">${x.en?'Save receipt':'Guardar comprobante'}</button>`)}
+  else if(x.action==='pay'){const nm=(x.name||'').replace(/^./,c=>c.toUpperCase()).slice(0,40);
+    if(!nm){reply=x.en?'Which payment was it?':'¿Cuál pago fue?';addMsg('ai',reply)}
+    else{pendingNew={name:nm,amount:x.amount,date:x.date||ymd(today())};
+      if(x.kind){reply=createPending(x.kind,x.en)}
+      else{reply=x.en?`I don't have ${nm} yet. Is it business or personal? I'll remember it.`:`Todavía no tengo ${nm}. ¿Es del negocio o personal? Lo voy a recordar.`;
+        addMsg('ai',reply,`<div class="row2" style="margin-top:8px"><button class="btn" data-act="newKind" data-kind2="negocio" style="height:44px">Negocio</button><button class="btn" data-act="newKind" data-kind2="personal" style="height:44px">Personal</button></div>`)}}}
+  else if(x.action==='add'){const nb={id:uid(),name:(x.name||'Nuevo pago').replace(/^./,c=>c.toUpperCase()).slice(0,40),kind:x.kind||S.kind,amount:x.amount??null,day:Math.min(31,Math.max(1,x.day||today().getDate())),remind:3,url:'',createdAt:new Date().toISOString()};const ask=!x.kind;saveDoc('bills',nb);reply=x.en?`Added ${nb.name}, due every ${nb.day}.`:`Agregué ${nb.name}, se paga cada día ${nb.day}.`;addMsg('ai',reply+(ask?(x.en?' Business or personal?':' ¿Es del negocio o personal?'):''),`${ask?`<div class="row2" style="margin-top:8px"><button class="btn" data-act="setKind" data-id="${esc(nb.id)}" data-kind2="negocio" style="height:44px">Negocio</button><button class="btn" data-act="setKind" data-id="${esc(nb.id)}" data-kind2="personal" style="height:44px">Personal</button></div>`:''}<button class="btn" data-act="edit" data-id="${esc(nb.id)}" style="margin-top:8px;height:44px">${x.en?'Edit details':'Completar datos'}</button>`)}
+  else if(x.action==='ask'){reply=answerAsk(x);addMsg('ai',reply)}
+  else{reply=x.en?'Try: "I paid the electric bill, 180 dollars".':'Prueba así: "Pagué la luz hoy, 180 dólares" o "¿Ya pagué la basura?"';addMsg('ai',reply)}
+  speak(reply,x.en);
+}
+let pendingNew=null;
+function createPending(kind,en){const n=pendingNew;if(!n)return'';pendingNew=null;
+  const nb={id:uid(),name:n.name,kind,amount:n.amount??null,day:parseYmd(n.date).getDate(),remind:3,url:'',createdAt:new Date().toISOString()};
+  saveDoc('bills',nb);const p=registerPay(nb,n.amount??0,n.date,null,false);S.kind=kind;persist();render();
+  const kn=kind==='personal'?'Personal':(en?'Business':'Negocio');
+  const r=en?`Saved ${nb.name} in ${kn} and logged ${money(p.amount)}. It repeats every ${nb.day}.`:`Guardé ${nb.name} en ${kn} y registré ${money(p.amount)}. Se repite cada día ${nb.day}.`;
+  addMsg('ai',r,`<button class="btn" data-act="edit" data-id="${esc(nb.id)}" style="margin-top:8px;height:44px">${en?'Add website':'Agregar sitio web'}</button>`);speak(r,en);return r}
+function speak(t,en){if(!S.speak||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang=en?'en-US':'es-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function addMsg(who,text,extra=''){const c=$('#chat');if(!c)return;const d=document.createElement('div');d.className=who;d.textContent=text;if(extra){const w=document.createElement('div');w.innerHTML=extra;d.appendChild(w)}c.appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'})}
+function openVoice(){
+  openSheet(head('Habla o escribe')+`<div class="chat" id="chat"><div class="ai">Dime algo como: "Pagué la luz hoy, 180 dólares", "¿Ya pagué la basura?" o "Agrega el agua, se paga el 15". También en inglés.</div></div>
+  <form id="voiceForm" style="display:flex;gap:8px;align-items:flex-end"><label class="field" style="flex:1">Mensaje<textarea id="vText" rows="2" placeholder="Toca aquí y usa el micrófono del teclado"></textarea></label>
+  <button class="btn pri" type="submit" style="height:48px">Enviar</button></form>`);
+  $('#voiceForm').onsubmit=e=>{e.preventDefault();const v=$('#vText').value;$('#vText').value='';handleText(v)};
+  $('#vText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#voiceForm').requestSubmit()}});
+}
+
+/* ---------- exportar y respaldo ---------- */
+function csv(rows){return rows.map(r=>r.map(v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
+async function saveFile(name,data,type){
+  const file=new File([data],name,{type});
+  // En el iPhone abre el menú de Compartir (Guardar en Archivos, Mail, etc.)
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return true}catch(e){if(e.name==='AbortError')return true}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}catch(e){return false}
+}
+async function exportCSV(all){
+  const ids=new Set((all?S.bills:kindBills()).map(b=>b.id)),y=String(today().getFullYear());
+  const rows=[['Pago','Tipo','Mes','Fecha','Monto','Referencia','Estado']];
+  S.pays.filter(p=>ids.has(p.billId)&&(all||(S.per==='year'?p.month.startsWith(y):p.month===ym(today())))).sort((a,b)=>a.month<b.month?-1:1).forEach(p=>{const b=S.bills.find(x=>x.id===p.billId);rows.push([b.name,b.kind,p.month,p.date||'',p.skipped?'':p.amount,p.ref||'',p.skipped?'Saltado':'Pagado'])});
+  const name='pagos-'+(all?'todo':S.kind)+'-'+ymd(today())+'.csv';
+  const ok=await saveFile(name,'﻿'+csv(rows),'text/csv');
+  $('#exportNote').textContent=ok?'Listo. Ábrelo con Excel o Numbers.':'No se pudo exportar.';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const k=e.target.closest('[data-kind]');if(k&&k.closest('.seg')){S.kind=k.dataset.kind;persist();render();return}
+  const per=e.target.closest('[data-per]');if(per){S.per=per.dataset.per;render();return}
+  const tab=e.target.closest('.tab');if(tab){S.view=tab.dataset.view;render();window.scrollTo(0,0);return}
+  const day=e.target.closest('.day');if(day){S.calSel=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth(),+day.dataset.day);renderCal();return}
+  const item=e.target.closest('.item');if(item){openBill(item.dataset.bill,item.dataset.month);return}
+  const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id,m=a.dataset.month;
+  ({close:closeSheet,new:()=>openBillForm(),edit:()=>openBillForm(S.bills.find(b=>b.id===id)),
+    newKind:()=>{a.closest('.row2')?.remove();createPending(a.dataset.kind2,false)},
+    setKind:()=>{const b=S.bills.find(x=>x.id===id);a.closest('.row2')?.remove();if(b){saveDoc('bills',{...b,kind:a.dataset.kind2});S.kind=a.dataset.kind2;persist();render();addMsg('ai','Listo, '+b.name+' va en '+(a.dataset.kind2==='negocio'?'Negocio':'Personal')+'.')}},
+    paid:()=>openPaid(id,m),receipt:()=>openReceipt(id,m),saveReceipt:()=>saveReceipt(id),
+    skip:()=>{saveDoc('pays',{id:id+'_'+m,billId:id,month:m,skipped:true,amount:0,date:ymd(today()),at:new Date().toISOString()});openBill(id,m)},
+    undo:()=>{const p=S.pays.find(x=>x.id===id);delDoc('pays',id);p&&openBill(p.billId,p.month)},
+    delBill:()=>{if(a.dataset.confirm){S.pays=S.pays.filter(p=>p.billId!==id);delDoc('bills',id);closeSheet();toast('Eliminado')}else{a.dataset.confirm='1';a.textContent='Toca otra vez para confirmar'}}
+  })[a.dataset.act]?.();
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+$('#addBtn').onclick=()=>openBillForm();
+$('#micBtn').onclick=openVoice;
+$('#calPrev').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()-1,1);S.calSel=S.calMonth;renderCal()};
+$('#calNext').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+1,1);S.calSel=S.calMonth;renderCal()};
+$('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
+$('#exportBtn').onclick=()=>exportCSV(false);
+$('#exportAll').onclick=()=>exportCSV(true);
+$('#backupBtn').onclick=async()=>{const ok=await saveFile('pagos-fijos-copia-'+ymd(today())+'.json',JSON.stringify({app:'pagosfijos',v:1,...snapshot()}),'application/json');$('#backupNote').textContent=ok?'Copia lista. Guárdala en Archivos o iCloud Drive.':'No se pudo crear la copia.'};
+$('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pagosfijos'||!Array.isArray(d.bills))throw 0;applyState(d);persist();render();toast('Copia restaurada')}catch(err){toast('Ese archivo no es una copia de Pagos fijos')}e.target.value=''};
+
+// Aviso de instalación en el iPhone (solo si se abre en Safari y no está instalada)
+const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let tipSeen=false;try{tipSeen=localStorage.getItem('pf-tip')==='1'}catch(e){}
+if(isIOS&&!standalone&&!tipSeen)$('#installTip').hidden=false;
+$('#tipClose').onclick=()=>{$('#installTip').hidden=true;try{localStorage.setItem('pf-tip','1')}catch(e){}};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+render();
+loadState().then(render);
+// Al volver a la app, refresca los estados (vence hoy, atrasado…)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
