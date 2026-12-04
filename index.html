@@ -181,7 +181,7 @@ button{cursor:pointer}
 .ai{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}.kv span{color:var(--mute)}
 .thumb{width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:var(--card)}
-.minis{display:flex;align-items:flex-end;gap:5px;height:90px}.minis i{flex:1;border-radius:5px 5px 2px 2px;background:var(--acc-ink);min-height:3px}
+.minis{display:flex;align-items:flex-end;gap:6px;height:70px}.minis i{flex:1;max-width:22px;border-radius:5px 5px 2px 2px;background:var(--acc-ink);opacity:.75;min-height:3px}
 </style>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
 
@@ -372,7 +372,7 @@ function openBill(id,monthStr){
    :p&&p.skipped?`<button class="btn" data-act="undo" data-id="${esc(p.id)}">Quitar "saltado"</button>`
    :`<button class="btn acc" data-act="paid" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">Ya pagué</button><button class="btn" data-act="skip" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">Saltar este mes</button>`}
   <p class="lbl">Historial</p>
-  ${h.length?`<div class="minis" role="img" aria-label="Gráfica de los últimos pagos">${h.map(x=>`<i style="height:${(Number(x.amount)||0)/max*100}%"></i>`).join('')}</div><div class="card" style="padding:4px 18px;gap:0">${h.slice().reverse().map(x=>`<div class="kv"><span>${esc(fmtShort(parseYmd(x.date)))} ${esc(x.month.slice(0,4))}</span><b class="num">${esc(money(x.amount))}${x.ref?' · ref ✓':''}</b></div>`).join('')}</div>`:'<p class="note">Aún no hay pagos registrados.</p>'}
+  ${h.length?`${h.length>1?`<div class="minis" role="img" aria-label="Gráfica de los últimos pagos">${h.map(x=>`<i style="height:${(Number(x.amount)||0)/max*100}%"></i>`).join('')}</div>`:''}<div class="card" style="padding:4px 18px;gap:0">${h.slice().reverse().map(x=>`<div class="kv"><span>${esc(fmtShort(parseYmd(x.date)))} ${esc(x.month.slice(0,4))}</span><b class="num">${esc(money(x.amount))}${x.ref?' · ref ✓':''}</b></div>`).join('')}</div>`:'<p class="note">Aún no hay pagos registrados.</p>'}
   <button class="btn" data-act="edit" data-id="${esc(b.id)}">Editar</button>`);
 }
 function openPaid(id,monthStr){
