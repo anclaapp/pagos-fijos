@@ -1,0 +1,12 @@
+Lectores de comprobantes que vienen dentro de la app (funcionan sin internet).
+
+- tesseract-core-lstm.wasm.js: Tesseract OCR compilado para el navegador
+  (tesseract.js-core 7.0.0, https://github.com/naptha/tesseract.js-core). Licencia Apache 2.0: LICENSE-tesseract
+- eng.traineddata, spa.traineddata: idiomas inglés y español
+  (https://github.com/tesseract-ocr/tessdata_fast). Licencia Apache 2.0: LICENSE-tessdata
+- pdf.min.js, pdf.worker.min.js: lector de PDF de Mozilla
+  (pdfjs-dist 3.2.146, https://github.com/mozilla/pdfjs-dist). Licencia Apache 2.0: LICENSE-pdfjs
+  Se usa con isEvalSupported:false (recomendación de seguridad de Mozilla para esta versión).
+- ocr-worker.js: código propio de Pagos Fijos que usa Tesseract en segundo plano.
+
+Las letras (fonts/) son Inter y Space Grotesk, licencia SIL Open Font License 1.1.

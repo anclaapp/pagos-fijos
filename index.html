@@ -3,16 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pagos fijos</title>
+<title>Pagos Fijos</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pagos fijos">
+<meta name="apple-mobile-web-app-title" content="Pagos Fijos">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#14231F">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap">
+<link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Letras guardadas dentro de la app (funcionan sin señal). Licencia SIL OFL 1.1, ver fonts/ */
+@font-face{font-family:Inter;src:url(fonts/Inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(fonts/SpaceGrotesk.woff2) format('woff2');font-weight:300 700;font-display:swap}
+</style>
 <style>
 /* VOICE calm, exact, money-tool  IDEA a ledger card in your pocket  PICTURE the month's progress card + list
    COLOUR deep green, cream, teal accent; amber/red only for status  TYPE Space Grotesk numbers, Inter text  LAYOUT one phone column, bottom tabs */
@@ -37,6 +42,7 @@ body{zoom:var(--z,1)}
 <style>
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:96px}
 .brand{display:flex;justify-content:center;padding:14px 20px 0}.brand[hidden]{display:none}
+.brandName{font:700 22px/1.2 'Space Grotesk',Inter,sans-serif;color:var(--ink);text-align:center;letter-spacing:-.01em;padding:4px 0}
 .brand #brandLogo{width:min(120px,34vw);height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.22))}
 .avatar{width:72px;height:72px;border-radius:36px;object-fit:cover;flex:none;background:var(--seg)}
 .top{padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -134,7 +140,7 @@ body{zoom:var(--z,1)}
 .banner{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
 </style>
 <div class="app">
-<div class="brand" id="brand"><img id="brandLogo" src="logo.webp" alt="Logo del negocio"><img id="brandPhoto" class="avatar" alt="Tu foto" hidden></div>
+<div class="brand" id="brand"><img id="brandLogo" alt="Logo del negocio" hidden><b id="brandName" class="brandName" hidden></b><img id="brandPhoto" class="avatar" alt="Tu foto" hidden></div>
 <header class="top">
 <h1 id="title">Pagos</h1>
 <button class="addr" id="addBtn" aria-label="Nuevo pago">+</button>
@@ -213,8 +219,9 @@ body{zoom:var(--z,1)}
 <p class="note" id="icsNote">Si cambias una fecha o agregas un pago, vuelve a tocar el botón. Si no aparece Calendario al compartir, escoge Guardar en Archivos y abre el archivo desde ahí.</p>
 </div>
 <div class="card">
-<h3 style="margin:0">Logo del negocio</h3>
-<div style="display:flex;align-items:center;gap:14px"><div id="bizPrev" style="width:120px;height:60px;flex:none;border-radius:12px;background:var(--seg);display:flex;align-items:center;justify-content:center;overflow:hidden"></div><span class="note">Sale arriba cuando estás en Negocio. Sin logo, ese espacio queda en blanco.</span></div>
+<h3 style="margin:0">Tu negocio</h3>
+<label class="field">Nombre del negocio (opcional)<input id="bizName" autocomplete="organization" maxlength="40" placeholder="Ej. Mi negocio"></label>
+<div style="display:flex;align-items:center;gap:14px"><div id="bizPrev" style="width:120px;height:60px;flex:none;border-radius:12px;background:var(--seg);display:flex;align-items:center;justify-content:center;overflow:hidden"></div><span class="note">Sale arriba cuando estás en Negocio. Sin logo sale el nombre, y sin nombre queda en blanco.</span></div>
 <div class="row2"><label class="btn" style="cursor:pointer">Elegir logo<input id="bizFile" type="file" accept="image/*" hidden></label><button class="btn" id="bizDel">Quitar logo</button></div>
 </div>
 <div class="card">
@@ -249,11 +256,23 @@ body{zoom:var(--z,1)}
 </div>
 <div class="card">
 <h3 style="margin:0">Dónde se guarda</h3>
-<p class="note">Esta versión guarda todo solo en este teléfono. Todavía no se sincroniza con otra persona. Haz un respaldo de vez en cuando con el botón de abajo.</p>
+<p class="note">Todo se guarda solo en este teléfono: los pagos en la base de datos de la app y cada comprobante como un archivo aparte. Todavía no se sincroniza con otro teléfono ni con otra persona. Haz una copia completa de vez en cuando con el botón de abajo.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">Código para abrir la app</h3>
+<p class="note" id="pinState"></p>
+<button class="btn" id="pinSet">Poner un código</button>
+<button class="btn" id="pinOff" hidden>Quitar el código</button>
+<p class="note">Pide el código al abrir la app y al volver a ella después de un minuto. Si lo olvidas, la única forma de entrar es borrar la app y restaurar una copia, así que conviene tener una copia reciente.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">Lector de comprobantes</h3>
+<p class="note" id="libNote">Lee los números de tus fotos y PDF dentro del teléfono, sin enviarlos a ningún lado. Ocupa unos 12 MB.</p>
+<button class="btn" id="libGet">Preparar para usar sin señal</button>
 </div>
 <div class="card">
 <h3 style="margin:0">Privacidad</h3>
-<p class="note">Esta app no guarda contraseñas ni se conecta a tu banco. Para pagar, abre el sitio del servicio y tus claves las pone el llavero de Apple.</p>
+<p class="note">Esta app no guarda contraseñas ni se conecta a tu banco. Para pagar, abre el sitio del servicio y tus claves las pone el llavero de Apple. Las letras y los lectores de comprobantes vienen dentro de la app: no se conecta a otros servidores, salvo para el clima si lo activas.</p>
 </div>
 <div class="card" id="archCard" hidden>
 <h3 style="margin:0">Pagos archivados</h3>
@@ -265,7 +284,8 @@ body{zoom:var(--z,1)}
 <button class="btn" id="exportAll">Exportar pagos (CSV)</button>
 <button class="btn" id="backupBtn">Guardar copia completa</button>
 <label class="btn" style="cursor:pointer">Restaurar una copia<input id="restoreFile" type="file" accept=".json,application/json" hidden></label>
-<p class="note" id="backupNote">La copia completa incluye los comprobantes. Guárdala en Archivos o iCloud Drive.</p>
+<button class="btn" id="undoRestore" hidden>Deshacer la última restauración</button>
+<p class="note" id="backupNote">La copia completa incluye los comprobantes. Guárdala en Archivos o iCloud Drive. Antes de restaurar, la app te pregunta y guarda lo que tienes ahora.</p>
 </div>
 <p class="note" id="ver" style="text-align:center"></p>
 </section>
@@ -340,6 +360,26 @@ body{zoom:var(--z,1)}
 .hb{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer;align-items:center}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}.kv span{color:var(--mute)}
 .thumb{width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:var(--card)}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}.files:empty{display:none}
+.fitem{position:relative}
+.fthumb{width:100%;aspect-ratio:3/4;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.fthumb img{width:100%;height:100%;object-fit:contain;background:#fff}
+.fph{font:700 15px 'Space Grotesk',sans-serif;color:var(--mute)}
+.ftag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.7);color:#fff;font:700 11px Inter,sans-serif;padding:2px 6px;border-radius:6px}
+.fdel{position:absolute;top:-8px;right:-8px;width:34px;height:34px;border-radius:17px;border:2px solid var(--sheet,var(--card));background:var(--late);color:#fff;font-weight:700;cursor:pointer}
+.viewer{position:fixed;inset:0;z-index:50;background:#050807;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.vwbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
+.vwbar .btn{flex:none;height:44px}
+.vwbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 10px 24px}
+.vwbody img{max-width:100%;height:auto;border-radius:8px;background:#fff}
+.lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(20px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom))}
+.lock h1{margin:0;font-size:28px}
+.dots{display:flex;gap:14px;height:18px}.dots i{width:16px;height:16px;border-radius:8px;border:2px solid var(--ink)}.dots i.on{background:var(--ink)}
+.dots.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}:root.rm .dots.shake{animation:none}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
+.keys button{height:76px;border-radius:38px;border:0;background:var(--card);font:600 28px 'Space Grotesk',sans-serif;color:var(--ink);box-shadow:0 1px 0 var(--line);cursor:pointer}
+.keys button:active{background:var(--line)}.keys .blank{visibility:hidden}
+.lnk{background:none;border:0;color:var(--acc-ink);font-weight:600;font-size:15px;padding:10px;cursor:pointer}
 .minis{display:flex;align-items:flex-end;gap:6px;height:70px}.minis i{flex:1;max-width:22px;border-radius:5px 5px 2px 2px;background:var(--acc-ink);opacity:.75;min-height:3px}
 </style>
 <button class="avb" id="avatar" aria-label="Asistente: hablar o escribir" hidden></button>
@@ -352,6 +392,15 @@ body{zoom:var(--z,1)}
 <span style="display:flex;gap:8px;align-items:center"><span style="font:700 34px 'Space Grotesk',sans-serif">4</span><span class="sun" style="position:relative;left:auto;top:auto;margin:0 10px"></span><i style="flex:1;height:10px;border-radius:5px;background:var(--acc)"></i></span></button>
 </div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Comprobante" hidden><div class="vwbar"><button class="btn" id="vwShare">Compartir o guardar</button><button class="x" id="vwClose" aria-label="Cerrar">✕</button></div><div class="vwbody" id="vwBody"></div></div>
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT" hidden>
+<h1 id="lockT">Pagos Fijos</h1>
+<p class="note" id="lockMsg" aria-live="polite" style="font-size:16px;text-align:center">Escribe tu código</p>
+<div class="dots" id="lockDots" aria-hidden="true"></div>
+<div class="keys" id="lockKeys"></div>
+<button class="lnk" id="lockForgot">¿Olvidaste el código?</button>
+<p class="note" id="lockHelp" style="text-align:center;max-width:320px" hidden>El código no se puede recuperar. Para entrar sin él, borra la app del iPhone, vuelve a instalarla y restaura tu última copia completa desde Ajustes.</p>
+</div>
 
 <script>
 {
@@ -369,20 +418,24 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.04 · fase 4';
+const APP_VERSION='2026.12.04 · etapa 1';
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
 const LS='pagosfijos-v1';
 // IndexedDB guarda mucho más que localStorage (las fotos de comprobantes ocupan espacio).
-const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('pagosfijos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
-  const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const st=t.objectStore('kv');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
-  return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
-const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null});
+// Base de datos del teléfono: 'kv' guarda los pagos y ajustes (ligero); 'files' guarda cada comprobante por separado
+const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('pagosfijos',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv');if(!db.objectStoreNames.contains('files'))db.createObjectStore('files',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>{p=null;rej(r.error)}}catch(e){p=null;rej(e)}}));
+  const tx=(store,mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction(store,mode);const st=t.objectStore(store);const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
+  return{get:k=>tx('kv','readonly',s=>s.get(k)),set:(k,v)=>tx('kv','readwrite',s=>s.put(v,k)),del:k=>tx('kv','readwrite',s=>s.delete(k)),
+    fget:id=>tx('files','readonly',s=>s.get(id)),fput:r=>tx('files','readwrite',s=>s.put(r)),fdel:id=>tx('files','readwrite',s=>s.delete(id)),
+    fall:()=>tx('files','readonly',s=>s.getAll()),fclear:()=>tx('files','readwrite',s=>s.clear())}})();
+const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null});
+let persistWarned=false;
 function persist(){
-  idb.set('state',snapshot()).catch(()=>{});
+  idb.set('state',snapshot()).then(()=>{persistWarned=false}).catch(()=>{if(!persistWarned){persistWarned=true;toast('No se pudo guardar en este teléfono. Haz una copia completa en Ajustes.','late')}});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
   try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bizLogo:S.bizLogo&&S.bizLogo!=='none'?'':S.bizLogo,bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
-function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null}
+function applyState(l){S.dv=l.dv||0;S.bizName=l.bizName||'';S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null}
 // Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
 // Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
 function migrate(){
@@ -395,10 +448,26 @@ function migrate(){
   S.bills.forEach(b=>{delete b.autoSince});
   return true;
 }
+// Versión 3: los comprobantes salen del bloque de datos y se guardan cada uno como archivo.
+// Antes de mover nada, guarda una copia completa ('copia-antes-de-v3'); si no puede, no toca nada.
+async function migrateFiles(){
+  const need=S.pays.filter(p=>p.photo&&String(p.photo).startsWith('data:'));
+  if(!need.length)return false;
+  try{await idb.set('copia-antes-de-v3',JSON.parse(JSON.stringify(snapshot())))}catch(e){return false}
+  let moved=0;
+  for(const p of need){try{const blob=await (await fetch(p.photo)).blob(),type=blob.type||'image/jpeg',id='f'+uid();
+    await idb.fput({id,payId:p.id,type,name:'comprobante.jpg',hash:p.photoHash||'',size:blob.size,blob,at:p.date||''});
+    p.files=[...(p.files||[]),{id,type,name:'comprobante.jpg',hash:p.photoHash||''}];delete p.photo;delete p.photoHash;moved++}catch(e){}}
+  return moved>0;
+}
+// Ajustes que cambian con la versión: quien ya usaba la app conserva el logo del diner; una app nueva empieza en blanco
+function upgrade(){if((S.dv||0)<3){if(S.bizLogo==='')S.bizLogo='logo.webp';S.dv=3}}
+const bizLogoSrc=()=>S.bizLogo&&S.bizLogo!=='none'?S.bizLogo:'';
 async function loadState(){
   let l=null;try{l=await idb.get('state')}catch(e){}
   if(!l){try{l=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}
-  if(l){applyState(l);if(migrate())persist()}
+  if(l){applyState(l);upgrade();migrate();await migrateFiles();persist()}else S.dv=3;
+  try{S.hasUndo=!!(await idb.get('copia-antes-de-restaurar'))}catch(e){}
   if(!S.since){S.since=ymd(today());persist()}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
@@ -407,8 +476,11 @@ function saveDoc(col,obj){
   else{const i=S.pays.findIndex(p=>p.id===obj.id);i<0?S.pays.push(obj):S.pays[i]=obj}
   persist();render();
 }
+const dropFiles=p=>{(p&&p.files||[]).forEach(f=>idb.fdel(f.id).catch(()=>{}))};
+const hasFiles=p=>!!(p&&p.files&&p.files.length);
+const hasProof=p=>!!(p&&(hasFiles(p)||p.photo||p.ref||p.note));
 function delDoc(col,id){
-  if(col==='bills')S.bills=S.bills.filter(b=>b.id!==id);else S.pays=S.pays.filter(p=>p.id!==id);
+  if(col==='bills')S.bills=S.bills.filter(b=>b.id!==id);else{dropFiles(S.pays.find(p=>p.id===id));S.pays=S.pays.filter(p=>p.id!==id)}
   persist();render();
 }
 
@@ -471,7 +543,7 @@ function status(b,month=today()){
 }
 // Un pago a un mes concreto (se suma a lo que ya tenía ese mes)
 function payMonth(b,m,amount,date,realDue,txn){
-  const old=recOf(b,m);const p=old&&!old.skipped?old:{id:b.id+'_'+m,billId:b.id,month:m,amount:0,parts:[],ref:old&&old.ref||'',photo:old&&old.photo||''};
+  const old=recOf(b,m);const p=old&&!old.skipped?old:{id:b.id+'_'+m,billId:b.id,month:m,amount:0,parts:[],ref:old&&old.ref||'',inv:old&&old.inv||'',note:old&&old.note||'',files:old&&old.files||[]};
   const np={...p,parts:(p.parts||[]).concat([{amt:r2(amount),date,txn:txn||uid()}]),amount:r2((Number(p.amount)||0)+amount),date,at:new Date().toISOString()};
   delete np.skipped;
   if(realDue!=null&&!isNaN(realDue))np.due=r2(realDue);else if(np.due==null&&b.amount!=null&&b.amount!=='')np.due=Number(b.amount);
@@ -502,10 +574,12 @@ function render(){
   document.querySelectorAll('#pills [data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kv));
   $('#pills [data-kind=all]').hidden=S.view!=='cal';$('#pills').hidden=!top;
   // Logo del diner en Negocio; en Personal, la foto si existe (sin foto queda en blanco)
-  // Logo del negocio: el que elijas en Ajustes; sin elegir, el del diner; 'none' = en blanco
-  const biz=S.bizLogo==='none'?'':(S.bizLogo||'logo.webp');if(biz&&$('#brandLogo').getAttribute('src')!==biz)$('#brandLogo').src=biz;
-  $('#brandLogo').hidden=pers||!biz;$('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
-  $('#brand').hidden=!top||(pers?!S.photo:!biz);
+  // Logo del negocio: el que elijas en Ajustes; sin logo, el nombre del negocio; sin nada, en blanco
+  const biz=bizLogoSrc(),bn=(S.bizName||'').trim();if(biz&&$('#brandLogo').getAttribute('src')!==biz)$('#brandLogo').src=biz;
+  $('#brandLogo').hidden=pers||!biz;$('#brandLogo').alt=bn?'Logo de '+bn:'Logo del negocio';
+  $('#brandName').hidden=pers||!!biz||!bn;$('#brandName').textContent=bn;
+  $('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
+  $('#brand').hidden=!top||(pers?!S.photo:!(biz||bn));
   $('#addBtn').hidden=S.view!=='home';
   document.documentElement.style.setProperty('--z',S.tz||1);document.documentElement.classList.toggle('rm',!!S.rm);
   document.documentElement.classList.toggle('personal',top&&pers);
@@ -631,7 +705,10 @@ function renderSet(){$('#speakToggle').checked=S.speak;
   document.querySelectorAll('[data-avs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avs===(S.avSize||'m'))));
   $('#dynOpts').hidden=S.mode!=='dynamic';$('#rmToggle').checked=!!S.rm;
   document.querySelectorAll('[data-tz]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tz===+(S.tz||1))));
-  {const biz=S.bizLogo==='none'?'':(S.bizLogo||'logo.webp');$('#bizPrev').innerHTML=biz?`<img src="${esc(biz)}" alt="Logo del negocio" style="max-width:100%;max-height:100%">`:'<span class="note">En blanco</span>';$('#bizDel').hidden=!biz}$('#ver').textContent='Versión '+APP_VERSION;
+  {$('#bizName').value!==(S.bizName||'')&&document.activeElement!==$('#bizName')&&($('#bizName').value=S.bizName||'');const biz=bizLogoSrc();$('#bizPrev').innerHTML=biz?`<img src="${esc(biz)}" alt="Logo del negocio" style="max-width:100%;max-height:100%">`:'<span class="note">En blanco</span>';$('#bizDel').hidden=!biz}$('#ver').textContent='Versión '+APP_VERSION;
+  {const c=lockCfg();$('#pinState').textContent=c?'Activado: la app pide tu código.':'Desactivado.';$('#pinSet').textContent=c?'Cambiar el código':'Poner un código';$('#pinOff').hidden=!c}
+  $('#undoRestore').hidden=!S.hasUndo;
+  {let ready=false;try{ready=localStorage.getItem('pf-lib')==='1'}catch(e){}if(ready&&!$('#libGet').disabled){$('#libNote').textContent='Listo: lee tus fotos y PDF dentro del teléfono, también sin señal.';$('#libGet').hidden=true}}
   $('#mePrev').hidden=!S.photo;if(S.photo)$('#mePrev').src=S.photo;$('#meDel').hidden=!S.photo;
   const ar=S.bills.filter(b=>b.archived);$('#archCard').hidden=!ar.length;
   $('#archList').innerHTML=ar.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(b.name)} <small class="note">${b.kind==='personal'?'Personal':'Negocio'}</small></span><button class="btn" data-act="unarch" data-id="${esc(b.id)}" style="height:44px">Restaurar</button></div>`).join('')}
@@ -639,7 +716,7 @@ const histOf=b=>S.pays.filter(p=>p.billId===b.id).sort((a,c)=>a.month<c.month?-1
 
 /* ---------- sheets ---------- */
 let lastFocus=null;
-function openSheet(html){lastFocus=document.activeElement;$('#panel').innerHTML=html;$('#sheet').hidden=false;renderAvatar();const f=$('#panel').querySelector('input,textarea,button');f&&f.focus()}
+function openSheet(html){lastFocus=document.activeElement;$('#panel').innerHTML=html;$('#sheet').hidden=false;renderAvatar();hydrateFiles();const f=$('#panel').querySelector('input,textarea,button');f&&f.focus()}
 function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';renderAvatar();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function toast(msg,kind='ok'){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner toast s-'+kind;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));z-index:20;max-width:440px;width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 const head=t=>`<div class="ph"><h2 id="sheetTitle">${esc(t)}</h2><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>`;
@@ -696,7 +773,7 @@ function openBill(id,monthStr){
   const url=safeUrl(b.url),debt=debtOf(b,curMonth());
   const at=`data-id="${esc(b.id)}" data-month="${esc(m)}"`;
   let actions='';
-  if(st.k==='ok')actions=`<button class="btn" data-act="receipt" ${at}>${p.photo||p.ref?'Cambiar comprobante':'Guardar comprobante'}</button>`;
+  if(st.k==='ok')actions=`<button class="btn" data-act="receipt" ${at}>${hasProof(p)?'Ver o cambiar comprobante':'Guardar comprobante'}</button>`;
   else if(st.k==='confirm'||st.k==='auth')actions=`<button class="btn acc" data-act="quickPay" ${at}>Sí, se cobró${isVar(b)?'':' '+esc(money(dueAmt(b,p)))}</button><button class="btn" data-act="paid" ${at}>Se cobró otro monto</button>`;
   else if(st.k!=='skip'&&st.k!=='off')actions=`<button class="btn acc" data-act="paid" ${at}>Registrar pago</button>${paidAmt(p)>0?'':`<button class="btn" data-act="skip" ${at}>Saltar este mes</button>`}`;
   openSheet(`<div class="ph"><div style="display:flex;align-items:center;gap:12px">${tileHTML(b)}<h2 id="sheetTitle">${esc(b.name)}</h2></div><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>`+`
@@ -710,7 +787,9 @@ function openBill(id,monthStr){
   <div class="kv"><span>Aviso</span><b>${esc(b.remind)} días antes</b></div>
   ${p&&p.ref?`<div class="kv"><span>Referencia</span><b class="num">${esc(p.ref)}</b></div>`:''}
   </div>
-  ${p&&p.photo?`<img class="thumb" alt="Comprobante de ${esc(b.name)}" src="${esc(p.photo)}">`:''}
+  ${p&&p.inv?`<div class="card" style="padding:4px 18px;gap:0"><div class="kv"><span>Factura</span><b class="num">${esc(p.inv)}</b></div></div>`:''}
+  ${p&&p.note?`<div class="card" style="gap:4px"><span class="note" style="font-weight:600">Notas</span><span style="white-space:pre-wrap">${esc(p.note)}</span></div>`:''}
+  ${hasFiles(p)?`<div class="files" data-files="${esc(p.id)}" aria-label="Comprobantes"></div>`:''}
   ${url?`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir enlace de pago ↗</a>`:`<button class="btn" data-act="edit" data-id="${esc(b.id)}">Agregar enlace de pago</button>`}
   ${actions}
   <p class="lbl">Historial de pagos</p>
@@ -727,7 +806,7 @@ function histRows(b){
     const p=payOf(b,d);if(!dueIn(b,d)&&!paidAmt(p))continue;
     const mes=MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)+' '+d.getFullYear(),m=ym(d),due=dueDate(b,d),dA=dueAmt(b,p);
     if(p&&p.skipped)out.push({mes,m,txt:'Saltado',cls:'t-skip',amt:'—'});
-    else if(isPaid(b,p))out.push({mes,m,txt:'Pagado el '+fmtShort(parseYmd(p.date))+((p.parts||[]).length>1?' · '+p.parts.length+' abonos':'')+(p.ref?' · ref ✓':''),cls:'t-ok',amt:money(paidAmt(p))});
+    else if(isPaid(b,p))out.push({mes,m,txt:'Pagado el '+fmtShort(parseYmd(p.date))+((p.parts||[]).length>1?' · '+p.parts.length+' abonos':'')+(p.ref?' · ref ✓':'')+(hasFiles(p)?' · 📎'+p.files.length:''),cls:'t-ok',amt:money(paidAmt(p))});
     else if(paidAmt(p)>0)out.push({mes,m,txt:'Parcial · pagaste '+money(paidAmt(p))+' · faltan '+money(needOf(b,p)),cls:due<t?'t-late':'t-part',amt:money(dA)});
     else if(b.auto&&due>=t)out.push({mes,m,txt:'Automático · se cobra el '+fmtShort(due),cls:'t-auth',amt:amtTxt(b,p,dA)});
     else if(b.auto&&(t-due)/864e5<=GRACE)out.push({mes,m,txt:'Automático · ¿se cobró?',cls:'t-confirm',amt:amtTxt(b,p,dA)});
@@ -747,7 +826,7 @@ function openMonth(id,m){
   <button class="btn ${part?'acc':''}" data-act="paid" ${at}>${part?'✓ Parcial · registrar otro abono':'Registrar un abono'}</button>
   <button class="btn" data-act="mUnpaid" ${at} style="${!paidAmt(p)&&!skip?'border-color:var(--late);color:var(--late)':''}">${!paidAmt(p)&&!skip?'✓ ':''}No pagado</button>
   <button class="btn" data-act="mSkip" ${at}>${skip?'✓ ':''}Saltar este mes</button>
-  ${p&&(p.photo||p.ref)?'<p class="note">Si lo cambias a no pagado, se borra lo registrado y el comprobante de este mes.</p>':''}
+  ${hasProof(p)?'<p class="note">Si lo cambias a no pagado, se borra lo registrado y los comprobantes de este mes.</p>':''}
   <button class="btn" data-act="mBack" ${at}>Volver</button>`);
 }
 // Registrar un pago o abono: cualquier monto, se aplica primero al mes más viejo que se debe
@@ -787,32 +866,81 @@ function quickPay(id,m){
 function quickUndo(id,m){
   const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b||!p)return;
   // Si ya tiene comprobante, abre el detalle para no borrarlo sin querer
-  if(p.photo||p.ref){openBill(id,m);return}
+  if(hasProof(p)){openBill(id,m);return}
   delDoc('pays',p.id);toast('Quitado el pagado de '+b.name,'due');
 }
 function openReceipt(id,month){
   const b=S.bills.find(x=>x.id===id),p=S.pays.find(x=>x.billId===id&&x.month===month);if(!b||!p)return;
+  rc={pid:p.id,keep:(p.files||[]).slice(),add:[],del:[]};
   openSheet(head('Comprobante')+`<p class="banner s-ok" style="margin:0">Pagado ✓ ${esc(b.name)} · ${esc(money(p.amount))}</p>
-  <p class="note">Toma una foto o elige la captura de la página de confirmación.</p>
-  <label class="btn acc" style="cursor:pointer">📷 Foto o captura<input id="rcFile" type="file" accept="image/*" hidden></label>
-  <img id="rcImg" class="thumb" alt="Vista del comprobante" ${p.photo?`src="${esc(p.photo)}"`:'hidden'}>
-  <button type="button" class="btn" id="rcScan" ${p.photo?'':'hidden'}>Leer el número de la foto</button>
+  <p class="note">Agrega la foto, la captura o el PDF del pago o de la factura. Puedes guardar varios.</p>
+  <div class="files" id="rcFiles"></div>
+  <label class="btn acc" style="cursor:pointer">📎 Agregar foto, captura o PDF<input id="rcFile" type="file" accept="image/*,application/pdf,.pdf" multiple hidden></label>
+  <button type="button" class="btn" id="rcScan" hidden>Leer los números del comprobante</button>
   <div id="rcCands" style="display:flex;flex-wrap:wrap;gap:6px"></div>
   <label class="field">Número de confirmación o referencia<input id="rcRef" value="${esc(p.ref||'')}" autocomplete="off" placeholder="Ej. 4F8K-29XL"></label>
   <label class="field">Número de factura (opcional)<input id="rcInv" value="${esc(p.inv||'')}" autocomplete="off" placeholder="Viene en el bill"></label>
+  <label class="field">Notas (opcional)<textarea id="rcNotes" rows="3" maxlength="500" placeholder="Ej. pagado con la tarjeta del negocio">${esc(p.note||'')}</textarea></label>
   <div class="warn" id="rcWarn" hidden></div>
-  <p class="note" id="rcNote"></p>
+  <p class="note" id="rcNote" aria-live="polite"></p>
   <button class="btn pri" data-act="saveReceipt" data-id="${esc(p.id)}">Guardar</button>
   <button class="btn" data-act="close">Ahora no</button>`);
-  pendingHash='';
-  $('#rcFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;$('#rcNote').textContent='Procesando foto…';
-    pendingHash=await fileHash(file);const twin=pendingHash&&S.pays.find(x=>x.photoHash===pendingHash&&x.id!==p.id);
-    $('#rcWarn').hidden=!twin;if(twin)$('#rcWarn').innerHTML=`<b>Posible duplicado</b><span>Esta misma foto ya está guardada como comprobante de ${esc(payLabel(twin))}. Revisa que no sea el mismo pago.</span>`;
-    try{const blob=await shrink(file);const img=$('#rcImg');img.hidden=false;img.src=URL.createObjectURL(blob);pendingBlob=blob;$('#rcScan').hidden=false;$('#rcNote').textContent='Foto lista. Toca "Leer el número de la foto" o escríbelo.'}
-    catch(err){$('#rcNote').textContent='No se pudo abrir esa foto.'}};
-  $('#rcScan').onclick=()=>scanRef(pendingBlob||p.photo);
+  drawRc();
+  $('#rcFile').onchange=async e=>{const fl=[...e.target.files];e.target.value='';for(const f of fl)await addRcFile(f)};
+  $('#rcScan').onclick=()=>scanRc();
 }
-let pendingBlob=null,pendingHash='';
+let rc=null;
+const isPdf=f=>/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
+// Lista de comprobantes del pago que se está editando (los guardados y los nuevos)
+async function drawRc(){
+  const box=$('#rcFiles');if(!box||!rc)return;const items=[...rc.keep.map(f=>({...f,old:true})),...rc.add];
+  box.innerHTML=items.map(f=>`<div class="fitem"><button type="button" class="fthumb" data-fview="${esc(f.id)}" aria-label="Ver ${esc(f.name||'comprobante')}"><span class="fph" data-fimg="${esc(f.id)}">${isPdf(f)?'PDF':'…'}</span></button><button type="button" class="fdel" data-fdel="${esc(f.id)}" aria-label="Quitar ${esc(f.name||'comprobante')}">✕</button></div>`).join('');
+  $('#rcScan').hidden=!items.length;
+  box.querySelectorAll('[data-fdel]').forEach(x=>x.onclick=()=>{const id=x.dataset.fdel;if(rc.keep.some(f=>f.id===id)){rc.keep=rc.keep.filter(f=>f.id!==id);rc.del.push(id)}else rc.add=rc.add.filter(f=>f.id!==id);drawRc()});
+  box.querySelectorAll('[data-fview]').forEach(x=>x.onclick=()=>viewFile(x.dataset.fview));
+  for(const f of items)paintThumb(box.querySelector(`[data-fimg="${CSS.escape(f.id)}"]`),f.blob?f:await idb.fget(f.id).catch(()=>null));
+}
+const thumbUrls=new Map();
+function paintThumb(el,r){if(!el||!r)return;let src=r.thumb||'';
+  if(!src&&r.blob&&/^image\//.test(r.type||'')){src=thumbUrls.get(r.id);if(!src){src=URL.createObjectURL(r.blob);thumbUrls.set(r.id,src)}}
+  if(src)el.outerHTML=`<img src="${esc(src)}" alt="">${isPdf(r)?'<span class="ftag">PDF</span>':''}`;}
+// Comprobantes en el detalle de un pago (solo para ver)
+async function hydrateFiles(){
+  for(const box of document.querySelectorAll('#panel [data-files]')){const p=S.pays.find(x=>x.id===box.dataset.files);if(!p)continue;
+    box.innerHTML=(p.files||[]).map(f=>`<div class="fitem"><button type="button" class="fthumb" data-fview="${esc(f.id)}" aria-label="Ver ${esc(f.name||'comprobante')}"><span class="fph" data-fimg="${esc(f.id)}">${isPdf(f)?'PDF':'…'}</span></button></div>`).join('');
+    box.querySelectorAll('[data-fview]').forEach(x=>x.onclick=()=>viewFile(x.dataset.fview));
+    for(const f of p.files||[])paintThumb(box.querySelector(`[data-fimg="${CSS.escape(f.id)}"]`),await idb.fget(f.id).catch(()=>null));}
+}
+async function addRcFile(file){
+  const note=$('#rcNote');if(!rc)return;
+  if(!isPdf(file)&&!/^image\//.test(file.type||'')&&!/\.(heic|heif|jpe?g|png|webp)$/i.test(file.name||'')){note.textContent='Ese archivo no es una foto ni un PDF.';return}
+  if(isPdf(file)&&file.size>25e6){note.textContent='Ese PDF pesa más de 25 MB. Prueba con una captura de la página.';return}
+  note.textContent='Preparando '+(isPdf(file)?'el PDF':'la foto')+'…';
+  try{const hash=await fileHash(file);
+    const here=[...rc.keep,...rc.add].find(f=>f.hash&&f.hash===hash);if(here){note.textContent='Ese archivo ya está en este comprobante.';return}
+    const twin=hash&&S.pays.find(x=>x.id!==rc.pid&&((x.files||[]).some(f=>f.hash===hash)||x.photoHash===hash));
+    if(twin){const w=$('#rcWarn');w.hidden=false;w.innerHTML=`<b>Posible duplicado</b><span>Este mismo archivo ya está guardado como comprobante de ${esc(payLabel(twin))}. Revisa que no sea el mismo pago.</span>`}
+    let blob,thumb='',type,name;
+    if(isPdf(file)){blob=file;type='application/pdf';name=file.name||'comprobante.pdf';thumb=await pdfThumb(file)}
+    else{blob=await shrink(file);type='image/jpeg';name=(file.name||'foto').replace(/\.[^.]+$/,'')+'.jpg'}
+    rc.add.push({id:'f'+uid(),type,name,hash,blob,thumb,size:blob.size});await drawRc();
+    note.textContent='Listo. Toca "Leer los números del comprobante" o escríbelos.';
+  }catch(err){note.textContent='No se pudo abrir ese archivo.'}
+}
+// Ver un comprobante en grande (foto o todas las páginas del PDF) y compartirlo o guardarlo en Archivos
+async function viewFile(id){
+  let r=rc&&rc.add.find(f=>f.id===id);if(!r)r=await idb.fget(id).catch(()=>null);if(!r||!r.blob){toast('No se encontró ese comprobante','due');return}
+  const v=$('#viewer'),body=$('#vwBody');v.hidden=false;body.innerHTML='<p class="note" style="color:#cfd8d5">Abriendo…</p>';$('#vwClose').focus();
+  const url=URL.createObjectURL(r.blob);v.dataset.url=url;
+  $('#vwShare').onclick=async()=>{const f=new File([r.blob],r.name||'comprobante',{type:r.type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:r.name||'Comprobante'})}catch(e){}}else{const a=document.createElement('a');a.href=url;a.download=r.name||'comprobante';a.click()}};
+  if(isPdf(r)){try{const d=await pdfOpen(r.blob);body.innerHTML='';const w=Math.min(1400,Math.round((innerWidth||400)*2));
+      for(let i=1;i<=Math.min(d.numPages,20);i++){const c=await pdfRender(d,i,w);const im=new Image();im.alt='Página '+i;im.src=c.toDataURL('image/jpeg',.85);body.appendChild(im);if(v.hidden)break}
+      if(d.numPages>20)body.insertAdjacentHTML('beforeend','<p class="note" style="color:#cfd8d5">Se muestran 20 páginas. Usa Compartir para ver el PDF completo.</p>');d.destroy()}
+    catch(e){body.innerHTML='<p class="note" style="color:#cfd8d5">No se pudo mostrar este PDF aquí. Toca Compartir para abrirlo en otra app.</p>'}}
+  else body.innerHTML=`<img src="${esc(url)}" alt="Comprobante">`;
+}
+function closeViewer(){const v=$('#viewer');if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);v.dataset.url='';v.hidden=true;$('#vwBody').innerHTML=''}
+
 // ---------- duplicados (sin IA): solo avisa, nunca borra ni marca nada solo ----------
 const normRef=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 async function fileHash(file){try{const buf=await file.arrayBuffer();const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
@@ -830,44 +958,73 @@ function payWarnings(b,amount,date,target,realDue){
 // Posibles duplicados ya guardados: misma foto o mismo número de confirmación o factura
 function savedDuplicates(){
   const out=[],seen={};
-  S.pays.forEach(p=>{[['photoHash',p.photoHash,'la misma foto de comprobante'],['ref',normRef(p.ref),'el mismo número de confirmación'],['inv',normRef(p.inv),'el mismo número de factura']].forEach(([k,v,t])=>{if(!v||v.length<4)return;const key=k+':'+v;if(seen[key]&&seen[key].id!==p.id)out.push({a:seen[key],b:p,t});else seen[key]=p})});
+  S.pays.forEach(p=>{[...(p.files||[]).map(f=>['hash',f.hash,'el mismo archivo de comprobante']),['hash',p.photoHash,'el mismo archivo de comprobante'],['ref',normRef(p.ref),'el mismo número de confirmación'],['inv',normRef(p.inv),'el mismo número de factura']].forEach(([k,v,t])=>{if(!v||v.length<4)return;const key=k+':'+v;if(seen[key]&&seen[key].id!==p.id)out.push({a:seen[key],b:p,t});else seen[key]=p})});
   return out;
 }
 function celebrate(b){if(typeof dynCelebrate==='function')dynCelebrate(b)}
-// Leer el número de confirmación: lector de texto que corre en el teléfono (se descarga la primera vez)
+// Leer números del comprobante. Todo corre dentro del teléfono: lector de texto (Tesseract) y lector de PDF (pdf.js),
+// guardados en la carpeta lib/. La primera vez se descargan de la app y después funcionan sin señal.
 const scripts={};
 const loadScript=u=>scripts[u]||(scripts[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete scripts[u];rej()};document.head.appendChild(s)}));
+const LIB_FILES=['lib/ocr-worker.js','lib/tesseract-core-lstm.wasm.js','lib/eng.traineddata','lib/spa.traineddata','lib/pdf.min.js','lib/pdf.worker.min.js'];
+async function pdfLib(){await loadScript('lib/pdf.min.js');const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';return L}
+async function pdfOpen(blob){const L=await pdfLib();return L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false}).promise}
+async function pdfRender(doc,n,width){const pg=await doc.getPage(n),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:width/v0.width});
+  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  await pg.render({canvasContext:x,viewport:v}).promise;return c}
+async function pdfThumb(blob){try{const d=await pdfOpen(blob),c=await pdfRender(d,1,320),u=c.toDataURL('image/jpeg',.7);d.destroy();return u}catch(e){return ''}}
+// Texto de un PDF: primero el texto que ya trae; si es un escaneo sin texto, lee la primera página como foto
+async function pdfText(blob){const d=await pdfOpen(blob);let t='';
+  try{for(let i=1;i<=Math.min(d.numPages,3);i++){const tc=await (await d.getPage(i)).getTextContent();let last=null;
+      tc.items.forEach(it=>{const y=it.transform?it.transform[5]:0;if(last!==null&&Math.abs(y-last)>2)t+='\n';else if(t&&!/\s$/.test(t))t+=' ';t+=it.str;last=y});t+='\n'}
+    if(t.replace(/\s/g,'').length<20){const c=await pdfRender(d,1,1800);t=await ocr(await new Promise(r=>c.toBlob(r,'image/jpeg',.9)))}}
+  finally{d.destroy()}
+  return t}
+let ocrW=null;
+function ocr(blob){return new Promise(async(res,rej)=>{try{if(!ocrW)ocrW=new Worker('lib/ocr-worker.js');const w=ocrW,buf=await blob.arrayBuffer();
+  const done=e=>{w.removeEventListener('message',done);w.removeEventListener('error',bad);e.data&&e.data.ok?res(e.data.text||''):rej(new Error(e.data&&e.data.error))};
+  const bad=e=>{w.removeEventListener('message',done);w.removeEventListener('error',bad);try{w.terminate()}catch(x){}ocrW=null;rej(e)};
+  w.addEventListener('message',done);w.addEventListener('error',bad);w.postMessage(buf,[buf])}catch(e){rej(e)}})}
 function refCandidates(text){
   const out=[],lines=String(text).split(/\n/),key=/(confirm|conf\b|referen|\bref|transac|n[uú]mero|number|\bno\.|#|\bid\b|recibo|receipt)/i;
   const clean=w=>w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'');
   const ok=w=>w.length>=5&&/\d/.test(w)&&!/^\d{1,2}[\/.-]\d{1,2}([\/.-]\d{2,4})?$/.test(w)&&!/^\$?\d+[.,]\d{2}$/.test(w);
-  lines.forEach((l,i)=>{if(key.test(l)){const tail=l.replace(/^.*?(confirm\w*|conf|referen\w*|ref\w*|transac\w*|n[uú]mero|number|no\.|#|id|recibo|receipt)\s*[:#.]?\s*/i,'')+' '+(lines[i+1]||'');tail.split(/\s+/).map(clean).filter(ok).forEach(w=>out.push(w))}});
+  lines.forEach((l,i)=>{if(/invoice|factura|account|cuenta/i.test(l)&&!/confirm|referen|transac/i.test(l))return;if(key.test(l)){const tail=l.replace(/^.*?(confirm\w*|conf|referen\w*|ref\w*|transac\w*|n[uú]mero|number|no\.|#|id|recibo|receipt)\s*[:#.]?\s*/i,'')+' '+(lines[i+1]||'');tail.split(/\s+/).map(clean).filter(ok).forEach(w=>out.push(w))}});
   String(text).split(/\s+/).map(clean).filter(w=>ok(w)&&(w.length>=8||(/[A-Za-z]/.test(w)&&w.length>=6))).forEach(w=>out.push(w));
   return [...new Set(out)].slice(0,5);
 }
-async function scanRef(src){
-  if(!src)return;const note=$('#rcNote'),box=$('#rcCands'),btn=$('#rcScan');btn.disabled=true;
-  note.textContent='Leyendo la foto… La primera vez descarga el lector (necesita internet).';box.innerHTML='';
-  try{await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-    const r=await window.Tesseract.recognize(src,'eng');const c=refCandidates(r.data.text||'');
-    if(!c.length){note.textContent='No encontré un número claro. Puedes tocar y mantener el número en la foto para copiarlo, y pegarlo aquí.';return}
+// Número de factura: la palabra que sigue a "invoice", "factura" o "bill number"
+function invCandidates(text){const out=[];String(text).split(/\n/).forEach(l=>{const m=l.match(/(invoice|factura|bill)\s*(no\.?|number|num\w*|n[uú]mero|#)?\s*[:#.]?\s*([A-Za-z0-9][A-Za-z0-9-]{3,})/i);if(m&&/\d/.test(m[3]))out.push(m[3])});return [...new Set(out)].slice(0,3)}
+async function scanRc(){
+  if(!rc)return;const note=$('#rcNote'),box=$('#rcCands'),btn=$('#rcScan');btn.disabled=true;box.innerHTML='';
+  note.textContent='Leyendo… La primera vez tarda un poco más mientras prepara el lector.';
+  try{let text='';const list=[...rc.add,...rc.keep].slice(0,3);
+    for(const f of list){const r=f.blob?f:await idb.fget(f.id);if(!r||!r.blob)continue;text+='\n'+(isPdf(r)?await pdfText(r.blob):await ocr(r.blob))}
+    const c=refCandidates(text),iv=invCandidates(text);
+    if(iv.length&&!$('#rcInv').value.trim())$('#rcInv').value=iv[0];
+    if(!c.length){note.textContent=iv.length?'Encontré el número de factura. No vi un número de confirmación claro; escríbelo si lo tienes.':'No encontré un número claro. Puedes escribirlo mirando el comprobante.';return}
     note.textContent=c.length===1?'Encontré este número. Revísalo antes de guardar.':'Encontré estos números. Toca el correcto y revísalo.';
     if(!$('#rcRef').value.trim())$('#rcRef').value=c[0];
     box.innerHTML=c.map(w=>`<button type="button" class="btn" data-ref="${esc(w)}" style="height:40px;font-family:'Space Grotesk',monospace">${esc(w)}</button>`).join('');
     box.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{$('#rcRef').value=b.dataset.ref});
-  }catch(e){note.textContent='No se pudo leer la foto (¿sin internet?). Escribe el número o cópialo de la foto.'}
+    try{localStorage.setItem('pf-lib','1')}catch(e){}
+  }catch(e){note.textContent=navigator.onLine?'No se pudo leer el comprobante. Escribe el número mirándolo.':'Sin señal y el lector todavía no está guardado. Escribe el número, o prepara el lector en Ajustes cuando tengas señal.'}
   finally{btn.disabled=false}
 }
-function shrink(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.65)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
-const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+// Fotos de comprobante: hasta 2000 píxeles para que la letra chica se pueda leer
+function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);const k=Math.min(1,2000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.82)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
+const blobToData=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)});
 async function saveReceipt(pid,btn){
-  const p=S.pays.find(x=>x.id===pid);if(!p)return;const np={...p,ref:$('#rcRef').value.trim().slice(0,60),inv:$('#rcInv').value.trim().slice(0,60)};
+  const p=S.pays.find(x=>x.id===pid);if(!p||!rc)return;const np={...p,ref:$('#rcRef').value.trim().slice(0,60),inv:$('#rcInv').value.trim().slice(0,60),note:$('#rcNotes').value.trim().slice(0,500)};
   // Mismo número de confirmación o de factura en otro pago: avisa y pide tocar otra vez
   const r=normRef(np.ref),iv=normRef(np.inv);
   const twin=S.pays.find(x=>x.id!==p.id&&((r.length>=4&&normRef(x.ref)===r)||(iv.length>=4&&normRef(x.inv)===iv)));
   if(twin&&!(btn&&btn.dataset.confirm)){const w=$('#rcWarn');w.hidden=false;w.innerHTML=`<b>Posible duplicado</b><span>Ese número ya está guardado en ${esc(payLabel(twin))}. Si es otro pago, toca Guardar otra vez.</span>`;if(btn){btn.dataset.confirm='1';btn.textContent='Guardar de todos modos'}return}
-  if(pendingBlob){np.photo=await blobToData(pendingBlob);np.photoHash=pendingHash||'';pendingBlob=null;pendingHash=''}
-  saveDoc('pays',np);closeSheet();toast('Comprobante guardado');
+  // Primero guarda los archivos nuevos; si no hay espacio, no cambia nada
+  try{for(const f of rc.add)await idb.fput({id:f.id,payId:p.id,type:f.type,name:f.name,hash:f.hash,size:f.size,blob:f.blob,thumb:f.thumb||'',at:ymd(today())})}
+  catch(e){rc.add.forEach(f=>idb.fdel(f.id).catch(()=>{}));$('#rcNote').textContent='No hay espacio para guardar los archivos en este teléfono. Libera espacio o guarda menos archivos.';return}
+  np.files=[...rc.keep,...rc.add.map(f=>({id:f.id,type:f.type,name:f.name,hash:f.hash}))];delete np.photo;delete np.photoHash;
+  const gone=rc.del.slice();rc=null;saveDoc('pays',np);gone.forEach(id=>idb.fdel(id).catch(()=>{}));closeSheet();toast('Comprobante guardado');
 }
 
 /* ---------- asistente por texto o dictado ---------- */
@@ -1030,7 +1187,7 @@ function orbState(st){const o=$('#aorb');if(!o)return;o.dataset.st=st;const t=$(
 const icsEsc=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
 const icsFold=l=>{const out=[];let cur='';for(const ch of l){if(new TextEncoder().encode(cur+ch).length>73){out.push(cur);cur=' '+ch}else cur+=ch}out.push(cur);return out.join('\r\n')};
 function icsFor(bills){
-  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pagos fijos//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Pagos fijos'];
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pagos Fijos//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Pagos Fijos'];
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const dd=x=>ymd(x).replace(/-/g,'');
   bills.forEach(b=>{
     const first=nextDueMonth(b,curMonth()),d=dueDate(b,first),end=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
@@ -1042,7 +1199,7 @@ function icsFor(bills){
     L.push('BEGIN:VEVENT','UID:pagosfijos-'+b.id+'@pagosfijos.app','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+dd(d),'DTEND;VALUE=DATE:'+dd(end),
       'RRULE:FREQ=MONTHLY;INTERVAL='+n+';'+by,
       'SUMMARY:'+icsEsc('Pagar '+b.name+(b.amount!=null&&b.amount!==''?' · '+(isVar(b)?'≈ ':'')+money(b.amount):'')),
-      'DESCRIPTION:'+icsEsc((b.kind==='personal'?'Personal':'Negocio')+' · Pagos fijos'+(b.auto?' · pago automático: confirma el cobro en la app':'')+(url?'\n'+url:'')),
+      'DESCRIPTION:'+icsEsc((b.kind==='personal'?'Personal':'Negocio')+' · Pagos Fijos'+(b.auto?' · pago automático: confirma el cobro en la app':'')+(url?'\n'+url:'')),
       ...(url?['URL:'+url]:[]),
       'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Vence '+b.name),'TRIGGER:'+trig,'END:VALARM','END:VEVENT');
   });
@@ -1105,13 +1262,13 @@ document.addEventListener('click',e=>{
     archBill:()=>{const b=S.bills.find(x=>x.id===id);if(!b)return;saveDoc('bills',{...b,archived:true});closeSheet();toast('Archivado: '+b.name+'. Lo puedes restaurar en Ajustes.')},
     unarch:()=>{const b=S.bills.find(x=>x.id===id);if(!b)return;saveDoc('bills',{...b,archived:false});toast('Restaurado: '+b.name)},
     mUnpaid:()=>{const p=findPay(id,m),b=S.bills.find(x=>x.id===id);if(!p||!b){openBill(id);return}
-      if(!p.skipped&&(p.photo||p.ref)&&!a.dataset.confirm){a.dataset.confirm='1';a.textContent='Toca otra vez para confirmar';return}
+      if(!p.skipped&&hasProof(p)&&!a.dataset.confirm){a.dataset.confirm='1';a.textContent='Toca otra vez para confirmar';return}
       delDoc('pays',p.id);openBill(id);toast('Marcado como no pagado','due')},
     mSkip:()=>{saveDoc('pays',{id:id+'_'+m,billId:id,month:m,skipped:true,amount:0,date:ymd(today()),at:new Date().toISOString()});openBill(id)},
     paid:()=>openPaid(id,m),receipt:()=>openReceipt(id,m),saveReceipt:()=>saveReceipt(id,a),
     skip:()=>{saveDoc('pays',{id:id+'_'+m,billId:id,month:m,skipped:true,amount:0,date:ymd(today()),at:new Date().toISOString()});openBill(id,m)},
     undo:()=>{const p=S.pays.find(x=>x.id===id);delDoc('pays',id);p&&openBill(p.billId,p.month)},
-    delBill:()=>{if(a.dataset.confirm){S.pays=S.pays.filter(p=>p.billId!==id);delDoc('bills',id);closeSheet();toast('Eliminado','due')}else{a.dataset.confirm='1';a.textContent='Toca otra vez: se borra también su historial'}}
+    delBill:()=>{if(a.dataset.confirm){S.pays.filter(p=>p.billId===id).forEach(dropFiles);S.pays=S.pays.filter(p=>p.billId!==id);delDoc('bills',id);closeSheet();toast('Eliminado','due')}else{a.dataset.confirm='1';a.textContent='Toca otra vez: se borra también su historial'}}
   })[a.dataset.act]?.();
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -1220,8 +1377,83 @@ $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
 $('#exportBtn').onclick=()=>exportCSV(false);
 $('#exportAll').onclick=()=>exportCSV(true);
 $('#icsAll').onclick=()=>exportICS(S.bills.filter(b=>!b.archived),'avisos-pagos-fijos.ics');
-$('#backupBtn').onclick=async()=>{const ok=await saveFile('pagos-fijos-copia-'+ymd(today())+'.json',JSON.stringify({app:'pagosfijos',v:2,...snapshot()}),'application/json');if(ok){S.lastBackup=ymd(today());persist()}$('#backupNote').textContent=ok?'Copia lista. Guárdala en Archivos o iCloud Drive.':'No se pudo crear la copia.'};
-$('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pagosfijos'||!Array.isArray(d.bills))throw 0;applyState(d);migrate();persist();render();toast('Copia restaurada')}catch(err){toast('Ese archivo no es una copia de Pagos fijos')}e.target.value=''};
+// Copia completa: datos + cada comprobante (en texto, para que quepa en un solo archivo)
+$('#backupBtn').onclick=async()=>{const note=$('#backupNote');note.textContent='Preparando la copia…';
+  let files=[];try{for(const r of await idb.fall())files.push({id:r.id,payId:r.payId,type:r.type,name:r.name,hash:r.hash||'',at:r.at||'',thumb:r.thumb||'',data:await blobToData(r.blob)})}catch(e){note.textContent='No se pudieron leer los comprobantes. La copia no se hizo.';return}
+  const ok=await saveFile('pagos-fijos-copia-'+ymd(today())+'.json',JSON.stringify({app:'pagosfijos',v:3,savedAt:new Date().toISOString(),...snapshot(),files}),'application/json');
+  if(ok){S.lastBackup=ymd(today());persist()}note.textContent=ok?'Copia lista con '+files.length+(files.length===1?' comprobante':' comprobantes')+'. Guárdala en Archivos o iCloud Drive.':'No se pudo crear la copia.'};
+const dataToBlob=async u=>(await fetch(u)).blob();
+// Restaurar: primero muestra qué trae la copia, pregunta, y guarda lo actual para poder deshacerlo
+$('#restoreFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+  try{d=JSON.parse(await f.text());if(d.app!=='pagosfijos'||!Array.isArray(d.bills))throw 0}catch(err){toast('Ese archivo no es una copia de Pagos Fijos','due');return}
+  const nf=(d.files||[]).length+(d.pays||[]).filter(p=>p.photo).length,dt=d.savedAt?new Date(d.savedAt):null;
+  openSheet(head('Restaurar una copia')+`<div class="card" style="padding:4px 18px;gap:0">
+  ${dt&&!isNaN(dt)?`<div class="kv"><span>Fecha de la copia</span><b>${esc(fmtShort(dt)+' de '+dt.getFullYear())}</b></div>`:''}
+  <div class="kv"><span>Pagos fijos</span><b class="num">${d.bills.length}</b></div>
+  <div class="kv"><span>Pagos registrados</span><b class="num">${(d.pays||[]).length}</b></div>
+  <div class="kv"><span>Comprobantes</span><b class="num">${nf}</b></div></div>
+  <div class="warn"><b>Se reemplaza lo que tienes ahora</b><span>Ahora tienes ${S.bills.length} pagos fijos y ${S.pays.length} pagos registrados. Antes de restaurar, la app guarda una copia de todo esto para que puedas deshacerlo desde Ajustes.</span></div>
+  <p class="note" id="rsNote" aria-live="polite"></p>
+  <button class="btn pri" id="rsGo">Restaurar esta copia</button>
+  <button class="btn" data-act="close">Cancelar</button>`);
+  $('#rsGo').onclick=async()=>{const btn=$('#rsGo'),note=$('#rsNote');btn.disabled=true;note.textContent='Guardando lo que tienes ahora…';
+    try{await idb.set('copia-antes-de-restaurar',{at:new Date().toISOString(),state:JSON.parse(JSON.stringify(snapshot())),files:await idb.fall()})}
+    catch(err){note.textContent='No se pudo guardar lo actual, así que no restauré nada. Libera espacio e inténtalo otra vez.';btn.disabled=false;return}
+    note.textContent='Restaurando…';
+    try{await idb.fclear();for(const x of d.files||[])await idb.fput({id:x.id,payId:x.payId,type:x.type,name:x.name,hash:x.hash||'',at:x.at||'',thumb:x.thumb||'',blob:await dataToBlob(x.data)});
+      applyState(d);upgrade();migrate();await migrateFiles();persist();S.hasUndo=true;closeSheet();render();toast('Copia restaurada. Si fue un error, puedes deshacerlo en Ajustes.')}
+    catch(err){note.textContent='Algo falló al restaurar. Vuelvo a dejar lo que tenías.';await undoRestore(true)}}};
+async function undoRestore(silent){let u=null;try{u=await idb.get('copia-antes-de-restaurar')}catch(e){}if(!u){toast('No hay nada que deshacer','due');return}
+  try{await idb.fclear();for(const r of u.files||[])await idb.fput(r);applyState(u.state);upgrade();persist();await idb.del('copia-antes-de-restaurar');S.hasUndo=false;closeSheet();render();if(!silent)toast('Listo: volviste a lo que tenías antes de restaurar')}
+  catch(e){toast('No se pudo deshacer. Tus datos de antes siguen guardados; inténtalo otra vez.','late')}}
+$('#undoRestore').onclick=e=>{const b=e.currentTarget;if(!b.dataset.confirm){b.dataset.confirm='1';b.textContent='Toca otra vez: vuelve a lo que tenías antes de restaurar';return}delete b.dataset.confirm;b.textContent='Deshacer la última restauración';undoRestore()};
+$('#bizName').onchange=e=>{S.bizName=e.target.value.trim().slice(0,40);persist();render()};
+$('#libGet').onclick=async()=>{const b=$('#libGet'),n=$('#libNote');b.disabled=true;n.textContent='Descargando el lector (12 MB)…';
+  try{const c=await caches.open('pagosfijos-lib-1');await c.addAll(LIB_FILES);localStorage.setItem('pf-lib','1');b.disabled=false;render()}
+  catch(e){b.disabled=false;n.textContent='No se pudo descargar. Revisa la señal e inténtalo otra vez.'}};
+$('#vwClose').onclick=closeViewer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#viewer').hidden){e.stopImmediatePropagation();closeViewer()}},true);
+
+// ---------- código para abrir la app ----------
+// Se guarda solo una huella del código (PBKDF2), nunca el código. Protege la pantalla; no cifra los datos.
+const LOCKK='pf-lock';
+function lockCfg(){try{return JSON.parse(localStorage.getItem(LOCKK)||'null')}catch(e){return null}}
+const hexOf=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pinHash(pin,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);return hexOf(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:it},k,256))}
+async function pinOk(pin){const c=lockCfg();return !!c&&(await pinHash(pin,c.salt,c.it))===c.hash}
+async function setPin(pin){const salt=hexOf(crypto.getRandomValues(new Uint8Array(16))),it=150000;localStorage.setItem(LOCKK,JSON.stringify({salt,it,len:pin.length,hash:await pinHash(pin,salt,it)}))}
+let lockBuf='',hiddenAt=0;
+function showLock(){if(!lockCfg())return;lockBuf='';$('#lockHelp').hidden=true;$('#lock').hidden=false;drawLock('Escribe tu código')}
+function drawLock(msg){const c=lockCfg(),n=c?c.len:4;$('#lockDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i<lockBuf.length?'on':''}"></i>`).join('');if(msg!=null)$('#lockMsg').textContent=msg}
+const lockFail=()=>{try{return JSON.parse(localStorage.getItem('pf-lock-fail')||'{}')}catch(e){return {}}};
+let lockBusy=false;
+async function lockKey(k){const c=lockCfg();if(!c||lockBusy)return;const f=lockFail(),w=(f.until||0)-Date.now();
+  if(w>0){drawLock('Demasiados intentos. Espera '+Math.ceil(w/1000)+' segundos.');return}
+  if(k==='del'){lockBuf=lockBuf.slice(0,-1);drawLock();return}
+  if(lockBuf.length>=c.len)return;lockBuf+=k;drawLock();if(lockBuf.length<c.len)return;
+  lockBusy=true;const ok=await pinOk(lockBuf);lockBusy=false;lockBuf='';
+  if(ok){localStorage.removeItem('pf-lock-fail');$('#lock').hidden=true;return}
+  f.n=(f.n||0)+1;if(f.n%5===0)f.until=Date.now()+30000*(f.n/5);localStorage.setItem('pf-lock-fail',JSON.stringify(f));
+  const d=$('#lockDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  drawLock(f.until>Date.now()?'Demasiados intentos. Espera '+Math.ceil((f.until-Date.now())/1000)+' segundos.':'Código incorrecto. Inténtalo otra vez.')}
+$('#lockKeys').innerHTML=['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k===''?'<button class="blank" tabindex="-1" aria-hidden="true"></button>':`<button data-k="${k}" aria-label="${k==='del'?'Borrar':k}">${k==='del'?'⌫':k}</button>`).join('');
+$('#lockKeys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)lockKey(b.dataset.k)};
+document.addEventListener('keydown',e=>{if($('#lock').hidden)return;if(/^\d$/.test(e.key))lockKey(e.key);else if(e.key==='Backspace')lockKey('del');e.stopImmediatePropagation()},true);
+$('#lockForgot').onclick=()=>{$('#lockHelp').hidden=false};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(lockCfg()&&hiddenAt&&Date.now()-hiddenAt>60000)showLock()});
+function pinSheet(mode){const has=!!lockCfg();const pf=(id,label)=>`<label class="field">${label}<input id="${id}" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></label>`;
+  openSheet(head(mode==='off'?'Quitar el código':has?'Cambiar el código':'Poner un código')+
+  (has?pf('pinCur','Código actual'):'')+(mode==='off'?'':pf('pinA','Código nuevo (4 a 6 números)')+pf('pinB','Escríbelo otra vez'))+
+  `<p class="note" id="pinNote" aria-live="polite"></p><button class="btn pri" id="pinGo">${mode==='off'?'Quitar el código':'Guardar código'}</button><button class="btn" data-act="close">Cancelar</button>`);
+  $('#pinGo').onclick=async()=>{const n=$('#pinNote');
+    if(has&&!(await pinOk($('#pinCur').value))){n.textContent='El código actual no es correcto.';return}
+    if(mode==='off'){localStorage.removeItem(LOCKK);closeSheet();render();toast('Código quitado','due');return}
+    const a=$('#pinA').value,b=$('#pinB').value;if(!/^\d{4,6}$/.test(a)){n.textContent='Usa de 4 a 6 números.';return}if(a!==b){n.textContent='Los dos códigos no son iguales.';return}
+    await setPin(a);closeSheet();render();toast('Código guardado. La app lo pedirá al abrirla.')}}
+$('#pinSet').onclick=()=>pinSheet('set');
+$('#pinOff').onclick=()=>pinSheet('off');
+if(lockCfg())showLock();
+
 
 // Aviso de instalación en el iPhone (solo si se abre en Safari y no está instalada)
 const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
