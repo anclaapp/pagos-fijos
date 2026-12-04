@@ -51,8 +51,8 @@ button{cursor:pointer}
 .chk.on{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
 .item{display:flex;align-items:center;gap:14px;background:var(--card);border:0;border-radius:18px;padding:12px 16px;text-align:left;width:100%}
 .tile{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font:700 18px 'Space Grotesk',sans-serif}
-.s-ok{background:var(--ok-bg);color:var(--ok)}.s-due{background:var(--due-bg);color:var(--due)}.s-late{background:var(--late-bg);color:var(--late)}.s-wait,.s-skip,.s-off{background:var(--seg);color:var(--mute)}
-.t-ok{color:var(--ok)}.t-due{color:var(--due)}.t-late{color:var(--late)}.t-wait,.t-skip,.t-off{color:var(--mute)}
+.s-ok{background:var(--ok-bg);color:var(--ok)}.s-part,.s-confirm{background:var(--due-bg);color:var(--due)}.s-due{background:var(--due-bg);color:var(--due)}.s-late{background:var(--late-bg);color:var(--late)}.s-wait,.s-skip,.s-off,.s-auth{background:var(--seg);color:var(--mute)}
+.t-ok{color:var(--ok)}.t-part,.t-confirm{color:var(--due)}.t-due{color:var(--due)}.t-late{color:var(--late)}.t-wait,.t-skip,.t-off,.t-auth{color:var(--mute)}
 .item .mid{flex:1;display:flex;flex-direction:column;gap:2px}.item b{font-size:16px}.item small{font-size:13px;font-weight:600}
 .amt{font:600 17px 'Space Grotesk',sans-serif;white-space:nowrap}
 .empty{background:var(--card);border-radius:18px;padding:22px;text-align:center;color:var(--mute)}
@@ -98,7 +98,7 @@ button{cursor:pointer}
 .day span{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px}
 .day.today span{box-shadow:inset 0 0 0 2px var(--acc-ink)}.day.sel span{background:var(--deep);color:var(--on-deep)}
 .dots{display:flex;gap:2px;height:6px}.dots i{width:6px;height:6px;border-radius:3px}
-.d-ok{background:var(--ok)}.d-due{background:var(--due)}.d-late{background:var(--late)}.d-wait{background:var(--mute)}
+.d-ok{background:var(--ok)}.d-due,.d-part,.d-confirm{background:var(--due)}.d-late{background:var(--late)}.d-wait,.d-auth,.d-off,.d-skip{background:var(--mute)}
 </style>
 <section class="view" id="v-cal" hidden>
 <div class="cal">
@@ -138,6 +138,11 @@ button{cursor:pointer}
 <h3 style="margin:0">Privacidad</h3>
 <p class="note">Esta app no guarda contraseñas ni se conecta a tu banco. Para pagar, abre el sitio del servicio y tus claves las pone el llavero de Apple.</p>
 </div>
+<div class="card" id="archCard" hidden>
+<h3 style="margin:0">Pagos archivados</h3>
+<p class="note">Ya no salen en la lista, pero se guarda su historial.</p>
+<div id="archList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
 <div class="card">
 <h3 style="margin:0">Respaldo</h3>
 <button class="btn" id="exportAll">Exportar pagos (CSV)</button>
@@ -175,6 +180,7 @@ button{cursor:pointer}
 .x{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);font-size:20px}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
 .field input,.field select,.field textarea{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;font-weight:500;color:var(--ink)}
+.field .err{color:var(--late);font-weight:600}
 .field textarea{height:auto;min-height:84px;padding:12px 14px;resize:vertical}
 .chat{display:flex;flex-direction:column;gap:10px}
 .me,.ai{max-width:85%;padding:12px 16px;border-radius:20px;font-size:16px;line-height:1.4;white-space:pre-line}
@@ -216,10 +222,22 @@ function persist(){
   try{localStorage.setItem(LS,JSON.stringify({...snapshot(),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
 function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak}
+// Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
+// Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
+function migrate(){
+  const old=S.pays.some(p=>!p.skipped&&!p.parts)||S.pays.some(p=>p.unpaid||p.auto);
+  if(!old)return false;
+  try{idb.set('copia-antes-de-v2',JSON.parse(JSON.stringify(snapshot()))).catch(()=>{})}catch(e){}
+  S.pays=S.pays.filter(p=>!p.unpaid&&!(p.auto&&!p.ref&&!p.photo)).map(p=>{
+    if(p.skipped||p.parts)return p;const a=Number(p.amount)||0;const np={...p,parts:[{amt:a,date:p.date,txn:p.id}]};
+    if(np.due==null)np.due=a;delete np.auto;return np});
+  S.bills.forEach(b=>{delete b.autoSince});
+  return true;
+}
 async function loadState(){
   let l=null;try{l=await idb.get('state')}catch(e){}
   if(!l){try{l=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}
-  if(l)applyState(l);
+  if(l){applyState(l);if(migrate())persist()}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 function saveDoc(col,obj){
@@ -235,45 +253,85 @@ function delDoc(col,id){
 /* ---------- status logic ---------- */
 const daysIn=(y,m)=>new Date(y,m+1,0).getDate();
 const dueDate=(b,month)=>{const y=month.getFullYear(),m=month.getMonth();return new Date(y,m,Math.min(Number(b.day)||1,daysIn(y,m)))};
-const payOf=(b,month)=>S.pays.find(p=>p.billId===b.id&&p.month===ym(month)&&!p.unpaid);
-const findPay=(id,m)=>S.pays.find(x=>x.billId===id&&x.month===m&&!x.unpaid);
-const realPays=()=>S.pays.filter(p=>!p.unpaid);
+const recOf=(b,m)=>S.pays.find(p=>p.billId===b.id&&p.month===m);
+const payOf=(b,month)=>recOf(b,ym(month));
+const findPay=(id,m)=>S.pays.find(x=>x.billId===id&&x.month===m);
 // Frecuencia: m = cada mes, q = cada 3 meses, y = cada año
 const FREQ={m:1,q:3,y:12};
 const monthsDiff=(a,b)=>(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();
 function dueIn(b,month){const n=FREQ[b.freq]||1;if(n===1)return true;const st=parseYmd((b.start||ym(today()))+'-01');const d=monthsDiff(st,month);return d>=0&&d%n===0}
 function nextDueMonth(b,from){let d=new Date(from.getFullYear(),from.getMonth(),1);for(let i=0;i<25;i++){if(dueIn(b,d))return d;d=new Date(d.getFullYear(),d.getMonth()+1,1)}return d}
 const freqTxt=b=>b.freq==='q'?'Cada 3 meses, día '+b.day:b.freq==='y'?'Cada año, '+b.day+' de '+MES[parseYmd((b.start||ym(today()))+'-01').getMonth()]:'Cada mes, día '+b.day;
-// Pagos automáticos: el día que vence se marca solo como pagado
-function runAuto(){
-  let ch=false;const t=today(),cur=new Date(t.getFullYear(),t.getMonth(),1);
-  S.bills.filter(b=>b.auto&&b.amount!=null).forEach(b=>{
-    for(let d=parseYmd((b.autoSince||ym(t))+'-01');d<=cur;d=new Date(d.getFullYear(),d.getMonth()+1,1)){
-      if(!dueIn(b,d))continue;const due=dueDate(b,d),m=ym(d);
-      if(due<=t&&!S.pays.some(p=>p.billId===b.id&&p.month===m)){S.pays.push({id:b.id+'_'+m,billId:b.id,month:m,amount:b.amount,date:ymd(due),auto:true,ref:'',photo:'',at:new Date().toISOString()});ch=true}
-    }});
-  if(ch)persist();
-}
-// Marcar un mes como no pagado (en automáticos se recuerda para que no se vuelva a marcar solo)
-function unpay(b,p){if(b.auto)saveDoc('pays',{id:p.id,billId:b.id,month:p.month,unpaid:true,amount:0,date:ymd(today()),at:new Date().toISOString()});else delDoc('pays',p.id)}
 const nDias=n=>n+(n===1?' día':' días');
+const GRACE=3; // días que espera un pago automático sin confirmar antes de pasar a vencido
+const r2=n=>Math.round(n*100)/100;
+const isVar=b=>!!b.var;
+// Lo que se debía ese mes: el monto real si ya se registró; si no, el del servicio (aproximado si es variable)
+const dueAmt=(b,p)=>p&&p.due!=null?Number(p.due):(b.amount!=null&&b.amount!==''?Number(b.amount):null);
+const paidAmt=p=>p&&!p.skipped?Number(p.amount)||0:0;
+const isPaid=(b,p)=>{if(!p||p.skipped)return false;const d=dueAmt(b,p),pd=paidAmt(p);return pd>0&&(d==null||pd>=d-0.005)};
+const needOf=(b,p)=>{if(p&&p.skipped)return 0;const d=dueAmt(b,p);return d==null?0:Math.max(0,r2(d-paidAmt(p)))};
+const approx=(b,p)=>isVar(b)&&!(p&&p.due!=null);
+const amtTxt=(b,p,v)=>(approx(b,p)&&v!=null?'≈ ':'')+money(v);
+const addMonth=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n,1);
+const curMonth=()=>{const t=today();return new Date(t.getFullYear(),t.getMonth(),1)};
+function startMonth(b){let s=b.createdAt?new Date(b.createdAt):today();s=new Date(s.getFullYear(),s.getMonth(),1);S.pays.forEach(p=>{if(p.billId===b.id){const d=parseYmd(p.month+'-01');if(d<s)s=d}});return s}
+// Meses que tocaba pagar, desde que se agregó el servicio hasta 'upto' (incluido)
+function dueMonths(b,upto){const out=[];for(let d=startMonth(b),i=0;d<=upto&&i<240;d=addMonth(d,1),i++)if(dueIn(b,d))out.push(d);return out}
+// Deuda: meses ya vencidos sin pagar completos (y los pagados tarde en los últimos 30 días, para mostrar "de cuánto")
+function debtOf(b,upto){
+  const t=today();let owe=0,total=0,n=0,before=0;const cur=curMonth();
+  dueMonths(b,upto).forEach(d=>{const p=recOf(b,ym(d));if(p&&p.skipped)return;const due=dueDate(b,d);if(due>=t)return;
+    const full=isPaid(b,p);
+    if(!full&&b.auto&&!paidAmt(p)&&(t-due)/864e5<=GRACE)return;
+    const lateRecent=full&&(p.parts||[]).some(x=>parseYmd(x.date)>due&&(t-parseYmd(x.date))/864e5<=30);
+    if(!full||lateRecent){if(!full){owe+=needOf(b,p);n++;if(d<cur)before++}total+=dueAmt(b,p)||0}});
+  return{owe:r2(owe),total:r2(total),n,before};
+}
+// Lo que falta por pagar hoy: deuda vieja + lo que falta del mes actual
+function leftOf(b){const cur=curMonth();const p=recOf(b,ym(cur));let v=debtOf(b,addMonth(cur,-1)).owe;if(dueIn(b,cur)&&!(p&&p.skipped))v+=needOf(b,p);return r2(v)}
 function status(b,month=today()){
-  const p=payOf(b,month);
+  const p=payOf(b,month),t=today();
   if(p&&p.skipped)return{k:'skip',txt:'Saltado este mes',p};
-  if(p)return{k:'ok',txt:(p.auto?'Cobro automático ':'Pagado ')+fmtShort(parseYmd(p.date)),p};
-  if(!dueIn(b,month)){const nm=nextDueMonth(b,month),nd=dueDate(b,nm);return{k:'off',txt:'Próximo pago: '+fmtShort(nd)+' '+nd.getFullYear(),due:nd}}
-  const due=dueDate(b,month),diff=Math.round((due-today())/864e5);
-  if(diff<0)return{k:'late',txt:'Venció el '+fmtShort(due)+' · hace '+nDias(-diff),diff,due};
+  if(!dueIn(b,month)&&!paidAmt(p)){const nm=nextDueMonth(b,month),nd=dueDate(b,nm);return{k:'off',txt:'Próximo pago: '+fmtShort(nd)+' '+nd.getFullYear(),due:nd}}
+  if(isPaid(b,p))return{k:'ok',txt:'Pagado el '+fmtShort(parseYmd(p.date)),p};
+  const due=dueDate(b,month),diff=Math.round((due-t)/864e5);
+  if(paidAmt(p)>0)return{k:diff<0?'late':'part',txt:'Parcial · faltan '+money(needOf(b,p)),p,diff,due};
+  if(b.auto){
+    if(diff>0)return{k:'auth',txt:'Automático · se cobra el '+fmtShort(due),diff,due};
+    if(-diff<=GRACE)return{k:'confirm',txt:'Automático · ¿se cobró?',diff,due};
+    return{k:'late',txt:'Sin confirmar · venció el '+fmtShort(due),diff,due};
+  }
+  if(diff<0)return{k:'late',txt:'Vencido · '+fmtShort(due)+' · hace '+nDias(-diff),diff,due};
   if(diff===0)return{k:'due',txt:'Vence hoy',diff,due};
   if(diff<=(Number(b.remind)||3))return{k:'due',txt:'Vence en '+nDias(diff),diff,due};
-  return{k:'wait',txt:'Vence el '+fmtShort(due)+' · en '+nDias(diff),diff,due};
+  return{k:'wait',txt:'Programado · '+fmtShort(due)+' · en '+nDias(diff),diff,due};
 }
+// Un pago a un mes concreto (se suma a lo que ya tenía ese mes)
+function payMonth(b,m,amount,date,realDue,txn){
+  const old=recOf(b,m);const p=old&&!old.skipped?old:{id:b.id+'_'+m,billId:b.id,month:m,amount:0,parts:[],ref:old&&old.ref||'',photo:old&&old.photo||''};
+  const np={...p,parts:(p.parts||[]).concat([{amt:r2(amount),date,txn:txn||uid()}]),amount:r2((Number(p.amount)||0)+amount),date,at:new Date().toISOString()};
+  delete np.skipped;
+  if(realDue!=null&&!isNaN(realDue))np.due=r2(realDue);else if(np.due==null&&b.amount!=null&&b.amount!=='')np.due=Number(b.amount);
+  saveDoc('pays',np);return np;
+}
+// Un abono: se aplica primero a los meses más viejos que se deben; lo que sobra va al mes elegido
+function applyPayment(b,amount,date,target,realDue){
+  let left=r2(Number(amount)||0);const txn=uid(),touched=[];
+  if(realDue!=null&&!isNaN(realDue)){const p=recOf(b,target);if(p&&!p.skipped)saveDoc('pays',{...p,due:r2(realDue)})}
+  const months=dueMonths(b,parseYmd(target+'-01')).map(ym).filter(m=>{const p=recOf(b,m);return !(p&&p.skipped)&&(m===target||needOf(b,p)>0)});
+  for(const m of months){if(left<=0)break;if(m===target)continue;
+    const nd=needOf(b,recOf(b,m));if(nd<=0)continue;const give=Math.min(left,nd);payMonth(b,m,give,date,null,txn);touched.push({m,amt:give});left=r2(left-give)}
+  if(left>0||!touched.length){payMonth(b,target,left,date,realDue,txn);touched.push({m:target,amt:left})}
+  return{txn,touched};
+}
+const mesTxt=m=>{const d=parseYmd(m+'-01');return MES[d.getMonth()]};
+const touchedTxt=(b,t)=>t.touched.map(x=>{const p=recOf(b,x.m),nd=needOf(b,p);return mesTxt(x.m)+' '+money(x.amt)+(nd>0?' (faltan '+money(nd)+')':'')}).join(', ');
 const fmtShort=d=>d.getDate()+' de '+MES[d.getMonth()];
-const kindBills=()=>S.bills.filter(b=>(b.kind||'negocio')===S.kind).sort((a,b)=>a.day-b.day);
+const kindBills=()=>S.bills.filter(b=>!b.archived&&(b.kind||'negocio')===S.kind).sort((a,b)=>a.day-b.day);
 
 /* ---------- render ---------- */
 function render(){
-  runAuto();
   document.querySelectorAll('.seg [data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===S.kind));
   document.querySelectorAll('.tab').forEach(t=>t.dataset.view===S.view?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
   ['home','cal','sum','set'].forEach(v=>$('#v-'+v).hidden=v!==S.view);
@@ -285,27 +343,34 @@ function render(){
 }
 const CHECK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function itemHTML(b,st,month){
-  const p=st.p;const amt=p&&!p.skipped?p.amount:b.amount;const m=ym(month||today());const on=st.k==='ok';
-  const chk=(st.k==='skip'||st.k==='off')?'':`<button class="chk${on?' on':''}" data-act="${on?'quickUndo':'quickPay'}" data-id="${esc(b.id)}" data-month="${esc(m)}" aria-label="${on?'Quitar pagado':'Marcar como pagado'}: ${esc(b.name)}">${CHECK}</button>`;
-  return `<div class="irow"><button class="item" data-bill="${esc(b.id)}" data-month="${esc(m)}"><div class="tile s-${st.k}">${esc((b.name||'?').charAt(0).toUpperCase())}</div><div class="mid"><b>${esc(b.name)}</b><small class="t-${st.k}">${esc(st.txt)}</small></div><span class="amt">${esc(money(amt))}</span></button>${chk}</div>`;
+  const mo=month||today(),m=ym(mo),p=st.p,on=st.k==='ok';
+  let amt=on||st.k==='part'?(on?money(paidAmt(p)):money(dueAmt(b,p))):amtTxt(b,p,dueAmt(b,p));
+  let txt=st.txt,k=st.k,act=on?'quickUndo':'quickPay',lbl=on?'Quitar pagado':(k==='confirm'||k==='auth'?'Confirmar cobro':'Marcar como pagado');
+  // Si debe meses anteriores, la tarjeta lo dice y el círculo abre el registro de abono
+  if(ym(mo)===ym(curMonth())){const d=debtOf(b,ym(mo)===ym(curMonth())?curMonth():mo);if(d.owe>0&&d.before>0){k='late';txt='Debes '+money(d.owe)+(d.total>d.owe?' de '+money(d.total):'')+' · '+d.n+(d.n===1?' mes':' meses');amt=money(d.owe);act='paid';lbl='Registrar pago'}}
+  const chk=(k==='skip'||k==='off')?'':`<button class="chk${on&&act==='quickUndo'?' on':''}" data-act="${act}" data-id="${esc(b.id)}" data-month="${esc(m)}" aria-label="${lbl}: ${esc(b.name)}">${CHECK}</button>`;
+  return `<div class="irow"><button class="item" data-bill="${esc(b.id)}" data-month="${esc(m)}"><div class="tile s-${k}">${esc((b.name||'?').charAt(0).toUpperCase())}</div><div class="mid"><b>${esc(b.name)}</b><small class="t-${k}">${esc(txt)}</small></div><span class="amt">${esc(amt)}</span></button>${chk}</div>`;
 }
+// Abonos hechos en un periodo (por fecha real de pago)
+function partsIn(ids,test){const out=[];S.pays.forEach(p=>{if(!ids.has(p.billId)||p.skipped)return;(p.parts||[]).forEach(x=>{if(test(String(x.date||'')))out.push({billId:p.billId,month:p.month,amount:Number(x.amt)||0,date:x.date})})});return out}
 function renderHome(){
   const bills=kindBills();
   if(!bills.length){$('#homeList').innerHTML=`<div class="empty"><p style="margin:0 0 12px">Todavía no tienes pagos fijos en ${S.kind==='negocio'?'Negocio':'Personal'}.</p><button class="btn acc" data-act="new">Agregar el primero</button></div>`;}
-  const order={late:0,due:1,wait:2,ok:3,skip:4,off:5};
-  const rows=bills.map(b=>({b,st:status(b)})).sort((x,y)=>order[x.st.k]-order[y.st.k]||x.b.day-y.b.day);
+  const order={late:0,confirm:1,due:2,part:2,wait:3,auth:3,ok:4,skip:5,off:6};
+  const rows=bills.map(b=>({b,st:status(b),left:leftOf(b),debt:debtOf(b,addMonth(curMonth(),-1))})).map(r=>({...r,o:r.debt.owe>0?0:order[r.st.k]})).sort((x,y)=>x.o-y.o||x.b.day-y.b.day);
   if(bills.length)$('#homeList').innerHTML=rows.map(r=>itemHTML(r.b,r.st)).join('');
-  const paid=rows.filter(r=>r.st.k==='ok'),active=rows.filter(r=>r.st.k!=='skip'&&r.st.k!=='off');
+  const paid=rows.filter(r=>r.st.k==='ok'&&r.debt.owe<=0),active=rows.filter(r=>!['skip','off'].includes(r.st.k)||r.debt.owe>0);
   $('#hCount').textContent=paid.length+' de '+active.length;
-  $('#hTotal').textContent=money(paid.reduce((s,r)=>s+(Number(r.st.p.amount)||0),0));
+  const ids=new Set(bills.map(b=>b.id)),mm=ym(today());
+  $('#hTotal').textContent=money(partsIn(ids,d=>d.startsWith(mm)).reduce((s,x)=>s+x.amount,0));
   $('#hBar').style.width=(active.length?paid.length/active.length*100:0)+'%';
-  const pend=rows.filter(r=>['late','due','wait'].includes(r.st.k));
-  $('#hLeft').textContent=money(pend.reduce((s,r)=>s+(Number(r.b.amount)||0),0));
-  const miss=pend.map(r=>r.b.name);
+  $('#hLeft').textContent=money(rows.reduce((s,r)=>s+r.left,0));
+  const miss=rows.filter(r=>r.left>0||['late','due','wait','part','confirm','auth'].includes(r.st.k)).map(r=>r.b.name);
   $('#hMissing').textContent=active.length?(miss.length?'Falta: '+miss.join(', '):'¡Todo pagado este mes!'):'Agrega tus pagos con + Nuevo o el micrófono';
-  const late=rows.filter(r=>r.st.k==='late'),due=rows.filter(r=>r.st.k==='due');
+  const late=rows.filter(r=>r.st.k==='late'||r.debt.owe>0),conf=rows.filter(r=>r.st.k==='confirm'),due=rows.filter(r=>r.st.k==='due');
   let a='';
   if(late.length)a+=`<div class="banner s-late">Atrasado: ${esc(late.map(r=>r.b.name).join(', '))}</div>`;
+  if(conf.length)a+=`<div class="banner s-due" style="margin-top:8px">Confirma si se cobró: ${esc(conf.map(r=>r.b.name).join(', '))}</div>`;
   if(due.length)a+=`<div class="banner s-due" style="margin-top:8px">Vence pronto: ${esc(due.map(r=>r.b.name+' ('+r.st.txt.toLowerCase()+')').join(', '))}</div>`;
   $('#alerts').innerHTML=a;
 }
@@ -317,7 +382,7 @@ function renderCal(){
   for(let i=0;i<first;i++)h+='<div></div>';
   for(let d=1;d<=n;d++){
     const date=new Date(y,mo,d);
-    const dots=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===d).map(b=>{const k=status(b,m).k;return `<i class="d-${k==='skip'?'wait':k}"></i>`}).slice(0,3).join('');
+    const dots=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===d).map(b=>{const k=status(b,m).k;return `<i class="d-${k}"></i>`}).slice(0,3).join('');
     const cls=(+date===+today()?' today':'')+(+date===+S.calSel?' sel':'');
     h+=`<button class="day${cls}" data-day="${d}" aria-label="${d} de ${MES[mo]}"><span>${d}</span><div class="dots">${dots}</div></button>`;
   }
@@ -328,8 +393,8 @@ function renderCal(){
   $('#calList').innerHTML=list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):'<div class="empty">Nada vence este día.</div>';
 }
 function paysInPeriod(){
-  const t=today(),ids=new Set(kindBills().map(b=>b.id));
-  return realPays().filter(p=>ids.has(p.billId)&&!p.skipped&&(S.per==='month'?p.month===ym(t):p.month.startsWith(String(t.getFullYear()))));
+  const t=today(),ids=new Set(kindBills().map(b=>b.id)),key=S.per==='month'?ym(t):String(t.getFullYear());
+  return partsIn(ids,d=>d.startsWith(key));
 }
 function renderSum(){
   document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===S.per));
@@ -339,132 +404,153 @@ function renderSum(){
   const max=Math.max(1,...by.map(x=>x.v));
   $('#sRows').innerHTML=by.length?by.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.b.name)}</b><span class="num">${esc(money(x.v))}</span></div><div class="hbar"><i style="width:${x.v/max*100}%"></i></div></div>`).join(''):'<p class="note">Sin pagos todavía.</p>';
   let al='';
-  kindBills().forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&p.amount>0);if(h.length<3)return;const last=h[h.length-1],prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+Number(p.amount),0)/prev.length;const pct=Math.round((last.amount-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
+  const owed=kindBills().map(b=>({b,v:leftOf(b)})).filter(x=>x.v>0);
+  if(owed.length)al+=`<div class="banner s-late" style="flex-direction:column;gap:2px"><b>Falta por pagar: ${esc(money(owed.reduce((s,x)=>s+x.v,0)))}</b><span>${esc(owed.map(x=>x.b.name+' '+money(x.v)).join(' · '))}</span></div>`;
+  kindBills().forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&dueAmt(b,p)>0);if(h.length<3)return;const last=dueAmt(b,h[h.length-1]),prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+dueAmt(b,p),0)/prev.length;const pct=Math.round((last-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
   $('#sAlerts').innerHTML=al;
 }
-function renderSet(){$('#speakToggle').checked=S.speak}
-const histOf=b=>realPays().filter(p=>p.billId===b.id).sort((a,c)=>a.month<c.month?-1:1);
+function renderSet(){$('#speakToggle').checked=S.speak;
+  const ar=S.bills.filter(b=>b.archived);$('#archCard').hidden=!ar.length;
+  $('#archList').innerHTML=ar.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(b.name)} <small class="note">${b.kind==='personal'?'Personal':'Negocio'}</small></span><button class="btn" data-act="unarch" data-id="${esc(b.id)}" style="height:44px">Restaurar</button></div>`).join('')}
+const histOf=b=>S.pays.filter(p=>p.billId===b.id).sort((a,c)=>a.month<c.month?-1:1);
 
 /* ---------- sheets ---------- */
 let lastFocus=null;
 function openSheet(html){lastFocus=document.activeElement;$('#panel').innerHTML=html;$('#sheet').hidden=false;const f=$('#panel').querySelector('input,textarea,button');f&&f.focus()}
 function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
-function toast(msg){const d=document.createElement('div');d.className='banner s-due';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));z-index:20;max-width:440px;width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+function toast(msg,kind='ok'){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner toast s-'+kind;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));z-index:20;max-width:440px;width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 const head=t=>`<div class="ph"><h2 id="sheetTitle">${esc(t)}</h2><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>`;
 
 function openBillForm(b){
   b=b||{kind:S.kind,remind:3,day:today().getDate()};
   openSheet(head(b.id?'Editar pago fijo':'Nuevo pago fijo')+`
   <form id="billForm" style="display:flex;flex-direction:column;gap:12px">
-  <label class="field">Sitio web para pagar (pega el enlace)<input name="url" inputmode="url" value="${esc(b.url||'')}" placeholder="https://" autocomplete="off"></label>
+  <label class="field">Enlace de pago (opcional)<input name="url" inputmode="url" value="${esc(b.url||'')}" placeholder="https://" autocomplete="off"></label>
+  <button type="button" class="btn" id="clearUrl" style="height:44px"${b.url?'':' hidden'}>Quitar enlace</button>
   <label class="field">Nombre<input name="name" required value="${esc(b.name||'')}" placeholder="Basura, Luz, Internet…" autocomplete="off"></label>
   <div class="row2"><label class="field">Tipo<select name="kind"><option value="negocio"${b.kind!=='personal'?' selected':''}>Negocio</option><option value="personal"${b.kind==='personal'?' selected':''}>Personal</option></select></label>
-  <label class="field">Monto aproximado<input name="amount" inputmode="decimal" value="${esc(b.amount??'')}" placeholder="0.00"></label></div>
-  <div class="row2"><label class="field">Día de pago (1–31)<input name="day" inputmode="numeric" required value="${esc(b.day)}"></label>
+  <label class="field">Monto<select name="var"><option value="0"${b.var?'':' selected'}>Fijo (siempre igual)</option><option value="1"${b.var?' selected':''}>Variable (luz, agua…)</option></select></label></div>
+  <label class="field"><span id="amtLbl">${b.var?'Monto aproximado':'Monto'}</span><input name="amount" inputmode="decimal" value="${esc(b.amount??'')}" placeholder="0.00"></label>
+  <div class="row2"><label class="field">Día de pago (1–31)<input name="day" inputmode="numeric" required value="${esc(b.day)}"><span class="err" id="dayErr" hidden>Escribe un día del 1 al 31</span></label>
   <label class="field">Avisar días antes<input name="remind" inputmode="numeric" value="${esc(b.remind??3)}"></label></div>
   <div class="row2"><label class="field">Se repite<select name="freq"><option value="m"${(b.freq||'m')==='m'?' selected':''}>Cada mes</option><option value="q"${b.freq==='q'?' selected':''}>Cada 3 meses</option><option value="y"${b.freq==='y'?' selected':''}>Cada año</option></select></label>
   <label class="field" id="startF">Mes del próximo pago<input name="start" type="month" value="${esc(b.start||ym(today()))}"></label></div>
-  <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600"><span>Se cobra solo (pago automático)<br><small class="note" style="font-weight:400">El día que vence se marca como pagado.</small></span><input type="checkbox" name="auto" ${b.auto?'checked':''} style="width:26px;height:26px;flex:none;accent-color:var(--acc)"></label>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600"><span>Se cobra solo (pago automático)<br><small class="note" style="font-weight:400">El día que vence te pregunta si se cobró. Si no confirmas en 3 días, sale en rojo.</small></span><input type="checkbox" name="auto" ${b.auto?'checked':''} style="width:26px;height:26px;flex:none;accent-color:var(--acc)"></label>
   <button class="btn pri" type="submit">Guardar</button>
-  ${b.id?`<button class="btn danger" type="button" data-act="delBill" data-id="${esc(b.id)}">Eliminar este pago fijo</button>`:''}
+  ${b.id?`<button class="btn" type="button" data-act="archBill" data-id="${esc(b.id)}">Archivar (se guarda su historial)</button><button class="btn danger" type="button" data-act="delBill" data-id="${esc(b.id)}">Eliminar para siempre</button>`:''}
   </form><p class="note">Se repite solo y aparece en el calendario cuando toca pagar.</p>`);
   const fSel=$('#billForm [name=freq]'),syncF=()=>{$('#startF').style.visibility=fSel.value==='m'?'hidden':'visible'};fSel.onchange=syncF;syncF();
+  const vSel=$('#billForm [name=var]');vSel.onchange=()=>{$('#amtLbl').textContent=vSel.value==='1'?'Monto aproximado':'Monto'};
   const uIn=$('#billForm [name=url]'),nIn=$('#billForm [name=name]');
+  $('#clearUrl').onclick=()=>{uIn.value='';$('#clearUrl').hidden=true;uIn.focus()};
+  uIn.addEventListener('input',()=>{$('#clearUrl').hidden=!uIn.value.trim()});
   uIn.addEventListener('input',()=>{let v=uIn.value.trim();if(v&&!/^https?:\/\//i.test(v)&&/\.[a-z]{2,}/i.test(v))v='https://'+v;
     try{const h=new URL(v).hostname.replace(/^www\.|^pay\.|^my\.|^account\./i,'');const base=h.split('.').slice(0,-1).join(' ').replace(/[-_]/g,' ');
       if(base&&!nIn.value.trim())nIn.value=base.replace(/\b\w/g,c=>c.toUpperCase());}catch(e){}});
   uIn.addEventListener('blur',()=>{const v=uIn.value.trim();if(v&&!/^https?:\/\//i.test(v))uIn.value='https://'+v});
   $('#billForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
-    const day=Math.min(31,Math.max(1,parseInt(f.get('day'))||1));
+    const dv=String(f.get('day')).trim(),day=parseInt(dv,10);
+    if(!/^\d{1,2}$/.test(dv)||day<1||day>31){$('#dayErr').hidden=false;$('#billForm [name=day]').focus();return}
     const amt=parseFloat(String(f.get('amount')).replace(/[^\d.]/g,''));
-    const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString(),freq:f.get('freq')||'m',start:/^\d{4}-\d{2}$/.test(String(f.get('start')))?String(f.get('start')):ym(today()),auto:f.get('auto')==='on'};
-    nb.autoSince=nb.auto?(b.auto&&b.autoSince?b.autoSince:ym(today())):'';
+    const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString(),freq:f.get('freq')||'m',start:/^\d{4}-\d{2}$/.test(String(f.get('start')))?String(f.get('start')):ym(today()),auto:f.get('auto')==='on',var:f.get('var')==='1'};
     if(!nb.name)return;S.kind=nb.kind;saveDoc('bills',nb);closeSheet();toast('Guardado: '+nb.name);};
 }
 function openBill(id,monthStr){
   const b=S.bills.find(x=>x.id===id);if(!b)return;
-  const month=monthStr?parseYmd(monthStr+'-01'):today();
-  const st=status(b,month),p=st.p,h=histOf(b).filter(x=>!x.skipped).slice(-12);
-  const max=Math.max(1,...h.map(x=>Number(x.amount)||0));
-  const url=safeUrl(b.url);
+  const month=monthStr?parseYmd(monthStr+'-01'):today(),m=ym(month);
+  const st=status(b,month),p=st.p,h=histOf(b).filter(x=>!x.skipped&&paidAmt(x)>0).slice(-12);
+  const max=Math.max(1,...h.map(x=>paidAmt(x)));
+  const url=safeUrl(b.url),debt=debtOf(b,curMonth());
+  const at=`data-id="${esc(b.id)}" data-month="${esc(m)}"`;
+  let actions='';
+  if(st.k==='ok')actions=`<button class="btn" data-act="receipt" ${at}>${p.photo||p.ref?'Cambiar comprobante':'Guardar comprobante'}</button>`;
+  else if(st.k==='confirm'||st.k==='auth')actions=`<button class="btn acc" data-act="quickPay" ${at}>Sí, se cobró${isVar(b)?'':' '+esc(money(dueAmt(b,p)))}</button><button class="btn" data-act="paid" ${at}>Se cobró otro monto</button>`;
+  else if(st.k!=='skip'&&st.k!=='off')actions=`<button class="btn acc" data-act="paid" ${at}>Registrar pago</button>${paidAmt(p)>0?'':`<button class="btn" data-act="skip" ${at}>Saltar este mes</button>`}`;
   openSheet(head(b.name)+`
-  <p class="banner s-${st.k}" style="margin:0">${esc(st.txt)}${ym(month)!==ym(today())?' · '+esc(MES[month.getMonth()]):''}</p>
+  <p class="banner s-${st.k}" style="margin:0">${esc(st.txt)}${m!==ym(today())?' · '+esc(MES[month.getMonth()]):''}</p>
+  ${debt.owe>0&&debt.before>0?`<p class="banner s-late" style="margin:0">Debes ${esc(money(debt.owe))}${debt.total>debt.owe?' de '+esc(money(debt.total)):''} · ${debt.n} ${debt.n===1?'mes':'meses'}. Un pago se aplica primero al mes más viejo.</p>`:''}
   <div class="card" style="padding:4px 18px;gap:0">
-  <div class="kv"><span>Monto</span><b class="num">${esc(money(p&&!p.skipped?p.amount:b.amount))}</b></div>
+  <div class="kv"><span>${isVar(b)?'Monto (variable)':'Monto'}</span><b class="num">${esc(amtTxt(b,p,dueAmt(b,p)))}</b></div>
+  ${paidAmt(p)>0&&st.k!=='ok'?`<div class="kv"><span>Pagado</span><b class="num">${esc(money(paidAmt(p)))}</b></div>`:''}
   <div class="kv"><span>Se paga</span><b>${esc(freqTxt(b))}</b></div>
-  ${b.auto?'<div class="kv"><span>Cobro automático</span><b>Sí, se marca solo</b></div>':''}
+  ${b.auto?'<div class="kv"><span>Pago automático</span><b>Sí · confirmas el cobro</b></div>':''}
   <div class="kv"><span>Aviso</span><b>${esc(b.remind)} días antes</b></div>
   ${p&&p.ref?`<div class="kv"><span>Referencia</span><b class="num">${esc(p.ref)}</b></div>`:''}
   </div>
   ${p&&p.photo?`<img class="thumb" alt="Comprobante de ${esc(b.name)}" src="${esc(p.photo)}">`:''}
-  ${url?`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Pagar en el sitio ↗</a>`:`<button class="btn" data-act="edit" data-id="${esc(b.id)}">Agregar sitio web para pagar</button>`}
-  ${p&&!p.skipped?`<button class="btn" data-act="receipt" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">${p.photo||p.ref?'Cambiar comprobante':'Guardar comprobante'}</button>`
-   :p&&p.skipped||st.k==='off'?''
-   :`<button class="btn acc" data-act="paid" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">Ya pagué</button><button class="btn" data-act="skip" data-id="${esc(b.id)}" data-month="${esc(ym(month))}">Saltar este mes</button>`}
+  ${url?`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir enlace de pago ↗</a>`:`<button class="btn" data-act="edit" data-id="${esc(b.id)}">Agregar enlace de pago</button>`}
+  ${actions}
   <p class="lbl">Historial de pagos</p>
-  ${h.length>1?`<div class="minis" role="img" aria-label="Gráfica de los últimos pagos">${h.map(x=>`<i style="height:${(Number(x.amount)||0)/max*100}%"></i>`).join('')}</div>`:''}
-  ${(()=>{const rows=histRows(b);return rows.length?`<div class="card" style="padding:4px 18px;gap:0">${rows.map(r=>`<button class="kv hb" data-act="month" data-id="${esc(b.id)}" data-month="${esc(r.m)}" aria-label="Cambiar ${esc(r.mes)}"><span>${esc(r.mes)}<br><small class="${r.cls}" style="font-weight:600">${esc(r.txt)}</small></span><b class="num ${r.cls}">${esc(r.amt)} <span aria-hidden="true" style="opacity:.5">›</span></b></button>`).join('')}</div><p class="note">Toca un mes para marcarlo como pagado o no pagado.</p>`:'<p class="note">Aún no hay pagos registrados.</p>'})()}
+  ${h.length>1?`<div class="minis" role="img" aria-label="Gráfica de los últimos pagos">${h.map(x=>`<i style="height:${paidAmt(x)/max*100}%"></i>`).join('')}</div>`:''}
+  ${(()=>{const rows=histRows(b);return rows.length?`<div class="card" style="padding:4px 18px;gap:0">${rows.map(r=>`<button class="kv hb" data-act="month" data-id="${esc(b.id)}" data-month="${esc(r.m)}" aria-label="Cambiar ${esc(r.mes)}"><span>${esc(r.mes)}<br><small class="${r.cls}" style="font-weight:600">${esc(r.txt)}</small></span><b class="num ${r.cls}">${esc(r.amt)} <span aria-hidden="true" style="opacity:.5">›</span></b></button>`).join('')}</div><p class="note">Toca un mes para marcarlo pagado, no pagado o registrar un abono.</p>`:'<p class="note">Aún no hay pagos registrados.</p>'})()}
   <button class="btn" data-act="edit" data-id="${esc(b.id)}">Editar</button>`);
 }
-// Historial mes por mes: pagado, saltado, pendiente o no pagado (en rojo)
+// Historial mes por mes: pagado, parcial, pendiente, sin confirmar o no pagado
 function histRows(b){
-  const t=today(),cur=new Date(t.getFullYear(),t.getMonth(),1);
-  let start=b.createdAt?new Date(b.createdAt):cur;start=new Date(start.getFullYear(),start.getMonth(),1);
-  S.pays.filter(p=>p.billId===b.id).forEach(p=>{const d=parseYmd(p.month+'-01');if(d<start)start=d});
+  const t=today(),cur=curMonth(),start=startMonth(b);
   const out=[];
-  for(let d=new Date(cur),i=0;d>=start&&out.length<12&&i<48;d=new Date(d.getFullYear(),d.getMonth()-1,1),i++){
-    if(!dueIn(b,d)&&!payOf(b,d))continue;
-    const mes=MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)+' '+d.getFullYear(),m=ym(d);
-    const p=payOf(b,d);
+  for(let d=new Date(cur),i=0;d>=start&&out.length<12&&i<48;d=addMonth(d,-1),i++){
+    const p=payOf(b,d);if(!dueIn(b,d)&&!paidAmt(p))continue;
+    const mes=MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)+' '+d.getFullYear(),m=ym(d),due=dueDate(b,d),dA=dueAmt(b,p);
     if(p&&p.skipped)out.push({mes,m,txt:'Saltado',cls:'t-skip',amt:'—'});
-    else if(p)out.push({mes,m,txt:(p.auto?'Cobro automático el ':'Pagado el ')+fmtShort(parseYmd(p.date))+(p.ref?' · ref ✓':''),cls:'t-ok',amt:money(p.amount)});
-    else{const due=dueDate(b,d);
-      if(due<t)out.push({mes,m,txt:'No pagado · venció el '+fmtShort(due),cls:'t-late',amt:money(b.amount)});
-      else out.push({mes,m,txt:'Pendiente · vence el '+fmtShort(due),cls:'t-wait',amt:money(b.amount)});}
+    else if(isPaid(b,p))out.push({mes,m,txt:'Pagado el '+fmtShort(parseYmd(p.date))+((p.parts||[]).length>1?' · '+p.parts.length+' abonos':'')+(p.ref?' · ref ✓':''),cls:'t-ok',amt:money(paidAmt(p))});
+    else if(paidAmt(p)>0)out.push({mes,m,txt:'Parcial · pagaste '+money(paidAmt(p))+' · faltan '+money(needOf(b,p)),cls:due<t?'t-late':'t-part',amt:money(dA)});
+    else if(b.auto&&due>=t)out.push({mes,m,txt:'Automático · se cobra el '+fmtShort(due),cls:'t-auth',amt:amtTxt(b,p,dA)});
+    else if(b.auto&&(t-due)/864e5<=GRACE)out.push({mes,m,txt:'Automático · ¿se cobró?',cls:'t-confirm',amt:amtTxt(b,p,dA)});
+    else if(due<t)out.push({mes,m,txt:(b.auto?'Sin confirmar':'No pagado')+' · venció el '+fmtShort(due),cls:'t-late',amt:amtTxt(b,p,dA)});
+    else out.push({mes,m,txt:'Programado · vence el '+fmtShort(due),cls:'t-wait',amt:amtTxt(b,p,dA)});
   }
   return out;
 }
-// Tocar un mes del historial: escoger pagado, no pagado o saltado
-function openMonth(id,m,confirm){
+// Tocar un mes del historial: pagado completo, abono, no pagado o saltado
+function openMonth(id,m){
   const b=S.bills.find(x=>x.id===id);if(!b)return;
-  const d=parseYmd(m+'-01'),p=payOf(b,d),paid=p&&!p.skipped,skip=p&&p.skipped;
+  const d=parseYmd(m+'-01'),p=payOf(b,d),full=isPaid(b,p),part=!full&&paidAmt(p)>0,skip=p&&p.skipped;
   const mes=MES[d.getMonth()][0].toUpperCase()+MES[d.getMonth()].slice(1)+' '+d.getFullYear();
   const at=`data-id="${esc(b.id)}" data-month="${esc(m)}"`;
-  openSheet(head(mes)+`<p class="note" style="font-size:15px;color:var(--ink)"><b>${esc(b.name)}</b> · ¿cómo quedó este mes?</p>
-  <button class="btn ${paid?'acc':''}" data-act="mPaid" ${at}>${paid?'✓ ':''}Pagado</button>
-  <button class="btn" data-act="mUnpaid" ${at} style="${!p?'border-color:var(--late);color:var(--late)':''}">${!p?'✓ ':''}No pagado</button>
+  openSheet(head(mes)+`<p class="note" style="font-size:15px;color:var(--ink)"><b>${esc(b.name)}</b> · ¿cómo quedó este mes?${part?'<br>Pagaste '+esc(money(paidAmt(p)))+', faltan '+esc(money(needOf(b,p)))+'.':''}</p>
+  <button class="btn ${full?'acc':''}" data-act="mPaid" ${at}>${full?'✓ ':''}Pagado completo</button>
+  <button class="btn ${part?'acc':''}" data-act="paid" ${at}>${part?'✓ Parcial · registrar otro abono':'Registrar un abono'}</button>
+  <button class="btn" data-act="mUnpaid" ${at} style="${!paidAmt(p)&&!skip?'border-color:var(--late);color:var(--late)':''}">${!paidAmt(p)&&!skip?'✓ ':''}No pagado</button>
   <button class="btn" data-act="mSkip" ${at}>${skip?'✓ ':''}Saltar este mes</button>
-  ${paid&&(p.photo||p.ref)?'<p class="note">Si lo cambias a no pagado, se borra el comprobante de este mes.</p>':''}
+  ${p&&(p.photo||p.ref)?'<p class="note">Si lo cambias a no pagado, se borra lo registrado y el comprobante de este mes.</p>':''}
   <button class="btn" data-act="mBack" ${at}>Volver</button>`);
 }
+// Registrar un pago o abono: cualquier monto, se aplica primero al mes más viejo que se debe
 function openPaid(id,monthStr){
   const b=S.bills.find(x=>x.id===id);if(!b)return;
+  monthStr=monthStr||ym(today());
+  const p=recOf(b,monthStr),older=debtOf(b,addMonth(parseYmd(monthStr+'-01'),-1)),need=needOf(b,p),dA=dueAmt(b,p);
+  const suggest=r2(older.owe+(isVar(b)&&!(p&&p.due!=null)?(dA||0):need));
+  const dflt=monthStr<ym(today())?ymd(dueDate(b,parseYmd(monthStr+'-01'))):ymd(today());
   openSheet(head('Registrar pago')+`<form id="paidForm" style="display:flex;flex-direction:column;gap:12px">
   <p class="note" style="font-size:15px;color:var(--ink)"><b>${esc(b.name)}</b> · ${esc(MES[parseYmd(monthStr+'-01').getMonth()])}</p>
-  <div class="row2"><label class="field">Monto<input name="amount" inputmode="decimal" value="${esc(b.amount??'')}" required></label>
-  <label class="field">Fecha<input name="date" type="date" value="${esc(monthStr<ym(today())?ymd(dueDate(b,parseYmd(monthStr+'-01'))):ymd(today()))}" required></label></div>
+  ${older.owe>0?`<p class="banner s-late" style="margin:0">Debes ${esc(money(older.owe))} de ${older.n} ${older.n===1?'mes anterior':'meses anteriores'}. Tu pago se aplica primero al más viejo.</p>`:''}
+  ${isVar(b)?`<label class="field">Monto real de la factura de ${esc(MES[parseYmd(monthStr+'-01').getMonth()])}<input name="realDue" inputmode="decimal" value="${esc(p&&p.due!=null?p.due:(b.amount??''))}" placeholder="0.00"></label>`:''}
+  <div class="row2"><label class="field">Monto que pagas<input name="amount" inputmode="decimal" value="${esc(suggest||'')}" required></label>
+  <label class="field">Fecha<input name="date" type="date" value="${esc(dflt)}" required></label></div>
+  <p class="note">Puedes pagar menos: queda como pago parcial y se ve lo que falta.</p>
   <button class="btn pri" type="submit">Guardar pago</button></form>`);
-  $('#paidForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);registerPay(b,parseFloat(String(f.get('amount')).replace(/[^\d.]/g,'')),f.get('date'),monthStr,true)};
+  $('#paidForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);
+    const amt=parseFloat(String(f.get('amount')).replace(/[^\d.]/g,''));if(isNaN(amt)||amt<=0)return;
+    const rd=f.get('realDue')!=null&&String(f.get('realDue')).trim()!==''?parseFloat(String(f.get('realDue')).replace(/[^\d.]/g,'')):null;
+    const t=applyPayment(b,amt,f.get('date'),monthStr,rd);
+    toast('Aplicado: '+touchedTxt(b,t));
+    openReceipt(b.id,t.touched[0].m);};
 }
-function registerPay(b,amount,date,monthStr,thenReceipt){
-  const month=monthStr||String(date).slice(0,7);
-  const old=S.pays.find(p=>p.billId===b.id&&p.month===month);
-  const p={id:b.id+'_'+month,billId:b.id,month,amount:isNaN(amount)?(b.amount||0):amount,date,ref:old&&old.ref||'',photo:old&&old.photo||'',at:new Date().toISOString()};
-  saveDoc('pays',p);
-  if(thenReceipt)openReceipt(b.id,month);
-  return p;
-}
+// El círculo de la tarjeta: paga completo ese mes si el monto es fijo; si es variable, pregunta el monto
 function quickPay(id,m){
-  const b=S.bills.find(x=>x.id===id);if(!b)return;
-  if(b.amount==null||b.amount===''){openPaid(id,m);return}
-  const p=registerPay(b,Number(b.amount),ymd(today()),m,false);
-  toast('Pagado ✓ '+b.name+' · '+money(p.amount)+'. Toca el nombre para guardar el comprobante.');
+  const b=S.bills.find(x=>x.id===id);if(!b)return;const p=recOf(b,m),need=needOf(b,p);
+  if(isVar(b)||need<=0||dueAmt(b,p)==null){openPaid(id,m);return}
+  payMonth(b,m,need,m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);
+  if(!$('#sheet').hidden)openBill(id,m);
+  toast('Pagado ✓ '+b.name+' · '+money(need)+'. Toca el nombre para guardar el comprobante.');
 }
 function quickUndo(id,m){
   const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b||!p)return;
   // Si ya tiene comprobante, abre el detalle para no borrarlo sin querer
   if(p.photo||p.ref){openBill(id,m);return}
-  unpay(b,p);toast('Quitado el pagado de '+b.name);
+  delDoc('pays',p.id);toast('Quitado el pagado de '+b.name,'due');
 }
 function openReceipt(id,month){
   const b=S.bills.find(x=>x.id===id),p=S.pays.find(x=>x.billId===id&&x.month===month);if(!b||!p)return;
@@ -495,12 +581,12 @@ const squash=s=>norm(s).replace(/[^a-z0-9]/g,'');
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'').split('.').slice(0,-1).join('')}catch(e){return''}};
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let r=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let pr=r[0];r[0]=i;for(let j=1;j<=n;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return r[n]}
 function findBill(text){
-  const t=norm(text),tq=squash(text);let best=null,bl=0;
-  for(const b of S.bills){for(const key of [squash(b.name),squash(host(b.url))]){if(key.length>=3&&tq.includes(key)&&key.length>bl){best=b;bl=key.length}}}
+  const t=norm(text),tq=squash(text);let best=null,bl=0;const BILLS=S.bills.filter(b=>!b.archived);
+  for(const b of BILLS){for(const key of [squash(b.name),squash(host(b.url))]){if(key.length>=3&&tq.includes(key)&&key.length>bl){best=b;bl=key.length}}}
   if(best)return best;
-  for(const b of S.bills){const n=norm(b.name);for(const k in SYN){if(SYN[k].some(w=>n.includes(w))&&SYN[k].some(w=>new RegExp('\\b'+w+'\\b').test(t)))return b}}
+  for(const b of BILLS){const n=norm(b.name);for(const k in SYN){if(SYN[k].some(w=>n.includes(w))&&SYN[k].some(w=>new RegExp('\\b'+w+'\\b').test(t)))return b}}
   const words=t.split(/[^a-z0-9]+/).filter(Boolean);
-  for(const b of S.bills){for(const key of [squash(b.name),squash(host(b.url))]){if(key.length<5)continue;
+  for(const b of BILLS){for(const key of [squash(b.name),squash(host(b.url))]){if(key.length<5)continue;
     for(let i=0;i<words.length;i++)for(let k=1;k<=3&&i+k<=words.length;k++){if(lev(words.slice(i,i+k).join(''),key)<=(key.length>=8?2:1))return b}}}
   return null;
 }
@@ -521,10 +607,11 @@ function localParse(text){
 function answerAsk(x){
   const en=x.en,b=x.bill;
   if(!b)return en?'Which payment do you mean?':'¿De cuál pago me hablas?';
-  if(x.how){const y=String(today().getFullYear());const tot=realPays().filter(p=>p.billId===b.id&&!p.skipped&&p.month.startsWith(y)).reduce((s,p)=>s+(Number(p.amount)||0),0);return en?`This year you've paid ${money(tot)} for ${b.name}.`:`Este año llevas ${money(tot)} en ${b.name}.`}
+  if(x.how){const y=String(today().getFullYear());const tot=partsIn(new Set([b.id]),d=>d.startsWith(y)).reduce((s,p)=>s+p.amount,0);return en?`This year you've paid ${money(tot)} for ${b.name}.`:`Este año llevas ${money(tot)} en ${b.name}.`}
   const st=status(b);
   if(st.k==='ok')return en?`Yes, ${b.name} was paid on ${fmtShort(parseYmd(st.p.date))}.`:`Sí, ${b.name} ya está pagado (${fmtShort(parseYmd(st.p.date))}).`;
   if(st.k==='skip')return en?`${b.name} is skipped this month.`:`${b.name} está saltado este mes.`;
+  const lf=leftOf(b);if(lf>0&&debtOf(b,addMonth(curMonth(),-1)).owe>0)return en?`Not yet. You owe ${money(lf)} on ${b.name}.`:`Todavía no. Debes ${money(lf)} de ${b.name}.`;
   return en?`Not yet. ${b.name}: ${st.k==='late'?'overdue since '+fmtShort(st.due):'due '+fmtShort(st.due)}.`:`Todavía no. ${b.name}: ${st.txt.toLowerCase()}.`;
 }
 function handleText(text){
@@ -532,7 +619,12 @@ function handleText(text){
   addMsg('me',text);
   const x=localParse(text);
   let reply='';
-  if(x.action==='pay'&&x.bill){const p=registerPay(x.bill,x.amount??x.bill.amount,x.date||ymd(today()),null,false);const kn=x.bill.kind==='personal'?'Personal':(x.en?'Business':'Negocio');S.kind=x.bill.kind||'negocio';persist();render();reply=(x.en?`Done, I logged ${x.bill.name} in ${kn}: ${money(p.amount)} on ${fmtShort(parseYmd(p.date))}.`:`Listo, registré ${x.bill.name} en ${kn}: ${money(p.amount)} el ${fmtShort(parseYmd(p.date))}.`);addMsg('ai',reply,`<button class="btn" data-act="receipt" data-id="${esc(x.bill.id)}" data-month="${esc(p.month)}" style="margin-top:8px;height:44px">${x.en?'Save receipt':'Guardar comprobante'}</button>`)}
+  if(x.action==='pay'&&x.bill){const b=x.bill,amt=x.amount??(leftOf(b)||b.amount);
+    if(amt==null||!(amt>0)){reply=x.en?`How much did you pay for ${b.name}?`:`¿Cuánto pagaste de ${b.name}?`;addMsg('ai',reply);speak(reply,x.en);return}
+    const t=applyPayment(b,amt,x.date||ymd(today()),ym(today()),isVar(b)&&x.amount!=null&&debtOf(b,addMonth(curMonth(),-1)).owe<=0?x.amount:null);
+    const kn=b.kind==='personal'?'Personal':(x.en?'Business':'Negocio');S.kind=b.kind||'negocio';persist();render();
+    reply=x.en?`Done, I logged ${money(amt)} for ${b.name} in ${kn}: ${touchedTxt(b,t)}.`:`Listo, registré ${money(amt)} de ${b.name} en ${kn}: ${touchedTxt(b,t)}.`;
+    addMsg('ai',reply,`<button class="btn" data-act="receipt" data-id="${esc(b.id)}" data-month="${esc(t.touched[0].m)}" style="margin-top:8px;height:44px">${x.en?'Save receipt':'Guardar comprobante'}</button>`)}
   else if(x.action==='pay'){const nm=(x.name||'').replace(/^./,c=>c.toUpperCase()).slice(0,40);
     if(!nm){reply=x.en?'Which payment was it?':'¿Cuál pago fue?';addMsg('ai',reply)}
     else{pendingNew={name:nm,amount:x.amount,date:x.date||ymd(today())};
@@ -547,7 +639,7 @@ function handleText(text){
 let pendingNew=null;
 function createPending(kind,en){const n=pendingNew;if(!n)return'';pendingNew=null;
   const nb={id:uid(),name:n.name,kind,amount:n.amount??null,day:parseYmd(n.date).getDate(),remind:3,url:'',createdAt:new Date().toISOString()};
-  saveDoc('bills',nb);const p=registerPay(nb,n.amount??0,n.date,null,false);S.kind=kind;persist();render();
+  saveDoc('bills',nb);const p=payMonth(nb,String(n.date).slice(0,7),Number(n.amount)||0,n.date,n.amount??null);S.kind=kind;persist();render();
   const kn=kind==='personal'?'Personal':(en?'Business':'Negocio');
   const r=en?`Saved ${nb.name} in ${kn} and logged ${money(p.amount)}. It repeats every ${nb.day}.`:`Guardé ${nb.name} en ${kn} y registré ${money(p.amount)}. Se repite cada día ${nb.day}.`;
   addMsg('ai',r,`<button class="btn" data-act="edit" data-id="${esc(nb.id)}" style="margin-top:8px;height:44px">${en?'Add website':'Agregar sitio web'}</button>`);speak(r,en);return r}
@@ -570,9 +662,12 @@ async function saveFile(name,data,type){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}catch(e){return false}
 }
 async function exportCSV(all){
-  const ids=new Set((all?S.bills:kindBills()).map(b=>b.id)),y=String(today().getFullYear());
-  const rows=[['Pago','Tipo','Mes','Fecha','Monto','Referencia','Estado']];
-  realPays().filter(p=>ids.has(p.billId)&&(all||(S.per==='year'?p.month.startsWith(y):p.month===ym(today())))).sort((a,b)=>a.month<b.month?-1:1).forEach(p=>{const b=S.bills.find(x=>x.id===p.billId);rows.push([b.name,b.kind,p.month,p.date||'',p.skipped?'':p.amount,p.ref||'',p.skipped?'Saltado':'Pagado'])});
+  const ids=new Set((all?S.bills:kindBills()).map(b=>b.id)),y=String(today().getFullYear()),key=S.per==='year'?y:ym(today());
+  const rows=[['Pago','Tipo','Mes','Fecha de pago','Monto pagado','Monto de la factura','Referencia','Estado']];
+  S.pays.filter(p=>ids.has(p.billId)).sort((a,b)=>a.month<b.month?-1:1).forEach(p=>{const b=S.bills.find(x=>x.id===p.billId);if(!b)return;
+    const est=p.skipped?'Saltado':isPaid(b,p)?'Pagado':'Parcial';
+    if(p.skipped){if(all||p.month.startsWith(key))rows.push([b.name,b.kind,p.month,'','','','',est]);return}
+    (p.parts||[]).forEach(x=>{if(all||String(x.date).startsWith(key))rows.push([b.name,b.kind,p.month,x.date||'',x.amt,dueAmt(b,p)??'',p.ref||'',est])})});
   const name='pagos-'+(all?'todo':S.kind)+'-'+ymd(today())+'.csv';
   const ok=await saveFile(name,'﻿'+csv(rows),'text/csv');
   $('#exportNote').textContent=ok?'Listo. Ábrelo con Excel o Numbers.':'No se pudo exportar.';
@@ -592,15 +687,18 @@ document.addEventListener('click',e=>{
     setKind:()=>{const b=S.bills.find(x=>x.id===id);a.closest('.row2')?.remove();if(b){saveDoc('bills',{...b,kind:a.dataset.kind2});S.kind=a.dataset.kind2;persist();render();addMsg('ai','Listo, '+b.name+' va en '+(a.dataset.kind2==='negocio'?'Negocio':'Personal')+'.')}},
     month:()=>openMonth(id,m),
     mBack:()=>openBill(id),
-    mPaid:()=>{const p=findPay(id,m);if(p&&!p.skipped)openBill(id);else openPaid(id,m)},
+    mPaid:()=>{const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b)return;if(isPaid(b,p)){openBill(id);return}
+      if(isVar(b)||dueAmt(b,p)==null){openPaid(id,m);return}payMonth(b,m,needOf(b,p),m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);openBill(id);toast('Pagado ✓ '+mesTxt(m))},
+    archBill:()=>{const b=S.bills.find(x=>x.id===id);if(!b)return;saveDoc('bills',{...b,archived:true});closeSheet();toast('Archivado: '+b.name+'. Lo puedes restaurar en Ajustes.')},
+    unarch:()=>{const b=S.bills.find(x=>x.id===id);if(!b)return;saveDoc('bills',{...b,archived:false});toast('Restaurado: '+b.name)},
     mUnpaid:()=>{const p=findPay(id,m),b=S.bills.find(x=>x.id===id);if(!p||!b){openBill(id);return}
       if(!p.skipped&&(p.photo||p.ref)&&!a.dataset.confirm){a.dataset.confirm='1';a.textContent='Toca otra vez para confirmar';return}
-      unpay(b,p);openBill(id);toast('Marcado como no pagado')},
+      delDoc('pays',p.id);openBill(id);toast('Marcado como no pagado','due')},
     mSkip:()=>{saveDoc('pays',{id:id+'_'+m,billId:id,month:m,skipped:true,amount:0,date:ymd(today()),at:new Date().toISOString()});openBill(id)},
     paid:()=>openPaid(id,m),receipt:()=>openReceipt(id,m),saveReceipt:()=>saveReceipt(id),
     skip:()=>{saveDoc('pays',{id:id+'_'+m,billId:id,month:m,skipped:true,amount:0,date:ymd(today()),at:new Date().toISOString()});openBill(id,m)},
     undo:()=>{const p=S.pays.find(x=>x.id===id);delDoc('pays',id);p&&openBill(p.billId,p.month)},
-    delBill:()=>{if(a.dataset.confirm){S.pays=S.pays.filter(p=>p.billId!==id);delDoc('bills',id);closeSheet();toast('Eliminado')}else{a.dataset.confirm='1';a.textContent='Toca otra vez para confirmar'}}
+    delBill:()=>{if(a.dataset.confirm){S.pays=S.pays.filter(p=>p.billId!==id);delDoc('bills',id);closeSheet();toast('Eliminado','due')}else{a.dataset.confirm='1';a.textContent='Toca otra vez: se borra también su historial'}}
   })[a.dataset.act]?.();
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -613,7 +711,7 @@ $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
 $('#exportBtn').onclick=()=>exportCSV(false);
 $('#exportAll').onclick=()=>exportCSV(true);
 $('#backupBtn').onclick=async()=>{const ok=await saveFile('pagos-fijos-copia-'+ymd(today())+'.json',JSON.stringify({app:'pagosfijos',v:1,...snapshot()}),'application/json');$('#backupNote').textContent=ok?'Copia lista. Guárdala en Archivos o iCloud Drive.':'No se pudo crear la copia.'};
-$('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pagosfijos'||!Array.isArray(d.bills))throw 0;applyState(d);persist();render();toast('Copia restaurada')}catch(err){toast('Ese archivo no es una copia de Pagos fijos')}e.target.value=''};
+$('#restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='pagosfijos'||!Array.isArray(d.bills))throw 0;applyState(d);migrate();persist();render();toast('Copia restaurada')}catch(err){toast('Ese archivo no es una copia de Pagos fijos')}e.target.value=''};
 
 // Aviso de instalación en el iPhone (solo si se abre en Safari y no está instalada)
 const standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
