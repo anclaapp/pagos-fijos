@@ -32,7 +32,7 @@ button{cursor:pointer}
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:96px}
 .brand{display:flex;justify-content:center;padding:14px 20px 0}.brand[hidden]{display:none}
 .brand #brandLogo{width:min(120px,34vw);height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.22))}
-.me{width:72px;height:72px;border-radius:36px;object-fit:cover;flex:none;background:var(--seg)}
+.avatar{width:72px;height:72px;border-radius:36px;object-fit:cover;flex:none;background:var(--seg)}
 .top{padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top h1{margin:0;font-size:28px;line-height:1.1}
 .addr{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:26px;line-height:1;flex:none;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
@@ -71,7 +71,7 @@ button{cursor:pointer}
 .banner{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
 </style>
 <div class="app">
-<div class="brand" id="brand"><img id="brandLogo" src="logo.webp" alt="Uncle Bill's Diner" width="900" height="413"><img id="brandPhoto" class="me" alt="Tu foto" hidden></div>
+<div class="brand" id="brand"><img id="brandLogo" src="logo.webp" alt="Uncle Bill's Diner" width="900" height="413"><img id="brandPhoto" class="avatar" alt="Tu foto" hidden></div>
 <header class="top">
 <h1 id="title">Pagos</h1>
 <button class="addr" id="addBtn" aria-label="Nuevo pago">+</button>
@@ -95,15 +95,15 @@ button{cursor:pointer}
 </section>
 
 <style>
-.cal{background:var(--card);border-radius:22px;padding:14px 10px}
+.cal{background:var(--card);border-radius:22px;padding:14px 6px;margin:0 -8px}
 .cal .head{display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px}
 .cal .head button{width:44px;height:44px;border-radius:22px;border:0;background:var(--seg)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:4px}
 .grid .dow{font-size:12px;font-weight:600;color:var(--mute);padding-bottom:4px}
-.day{height:48px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
+.day{height:54px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
 .day span{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px}
 .day.today span{box-shadow:inset 0 0 0 2px var(--acc-ink)}.day.sel span{background:var(--deep);color:var(--on-deep)}
-.dots{display:flex;gap:2px;height:6px}.dots i{width:6px;height:6px;border-radius:3px}
+.dots{display:flex;gap:2px;height:7px}.dots i{width:7px;height:7px;border-radius:4px}
 .d-ok{background:var(--ok)}.d-due,.d-part,.d-confirm{background:var(--due)}.d-late{background:var(--late)}.d-wait,.d-auth,.d-off,.d-skip{background:var(--mute)}
 </style>
 <section class="view" id="v-cal" hidden>
@@ -111,22 +111,28 @@ button{cursor:pointer}
 <div class="head"><button id="calPrev" aria-label="Mes anterior">‹</button><b id="calTitle" class="num"></b><button id="calNext" aria-label="Mes siguiente">›</button></div>
 <div class="grid" id="calGrid"></div>
 </div>
-<p class="lbl" id="calDayLbl"></p>
+<p class="lbl" id="calDayLbl" style="font-size:16px;color:var(--ink)"></p>
 <div class="list" id="calList"></div>
+<button class="btn acc" id="calAdd" data-act="addDay">+ Agregar pago para este día</button>
 </section>
 
 <style>
 .card{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .hrow{display:flex;flex-direction:column;gap:6px}.hrow .t{display:flex;justify-content:space-between;font-size:14px}
+.mini{flex:1;background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:13px}.mini div{display:flex;justify-content:space-between;gap:6px}.mini span{color:var(--mute)}
+.bars{display:flex;gap:3px;align-items:flex-end;height:110px}.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}.bars .st{width:100%;max-width:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;height:96px}.bars i{display:block;border-radius:3px}.bars small{font-size:10px;color:var(--mute)}
 .hbar{height:10px;border-radius:5px;background:var(--seg)}.hbar i{display:block;height:100%;border-radius:5px;background:var(--acc-ink)}
 </style>
 <section class="view" id="v-sum" hidden>
-<div class="seg" role="group" aria-label="Periodo" style="margin:0">
-<button data-per="month" aria-pressed="true">Este mes</button><button data-per="year" aria-pressed="false">Este año</button>
-</div>
-<div class="card"><span class="note">Total pagado</span><p class="num" id="sTotal" style="margin:0;font-size:40px;font-weight:700;line-height:1"></p><div id="sRows" style="display:flex;flex-direction:column;gap:12px"></div></div>
+<div class="pills" style="padding:0" role="group" aria-label="Periodo"><button data-per="month" aria-pressed="true">Este mes</button><button data-per="year" aria-pressed="false">Este año</button></div>
+<div class="hero" id="sGen"></div>
+<div class="row2" id="sKinds"></div>
+<p class="lbl">Próximos pagos</p>
+<div class="card" id="sNext" style="padding:4px 18px;gap:0"></div>
+<div class="card" id="sChart"></div>
+<div class="card"><b id="sByT" style="font-size:15px">En qué se va el dinero</b><div id="sRows" style="display:flex;flex-direction:column;gap:12px"></div></div>
 <div id="sAlerts" style="display:flex;flex-direction:column;gap:10px"></div>
-<button class="btn pri" id="exportBtn">Exportar a Excel (CSV)</button>
+<button class="btn" id="exportBtn">Exportar a Excel (CSV)</button>
 <p class="note" id="exportNote"></p>
 </section>
 
@@ -139,7 +145,7 @@ button{cursor:pointer}
 </div>
 <div class="card">
 <h3 style="margin:0">Foto para Personal</h3>
-<div style="display:flex;align-items:center;gap:14px"><img id="mePrev" class="me" alt="Tu foto" hidden><span class="note">Sale arriba cuando estás en Personal. Sin foto, ese espacio queda en blanco.</span></div>
+<div style="display:flex;align-items:center;gap:14px"><img id="mePrev" class="avatar" alt="Tu foto" hidden><span class="note">Sale arriba cuando estás en Personal. Sin foto, ese espacio queda en blanco.</span></div>
 <div class="row2"><label class="btn" style="cursor:pointer">Elegir foto<input id="meFile" type="file" accept="image/*" hidden></label><button class="btn" id="meDel" hidden>Quitar foto</button></div>
 </div>
 <div class="card">
@@ -348,6 +354,8 @@ function applyPayment(b,amount,date,target,realDue){
 const mesTxt=m=>{const d=parseYmd(m+'-01');return MES[d.getMonth()]};
 const touchedTxt=(b,t)=>t.touched.map(x=>{const p=recOf(b,x.m),nd=needOf(b,p);return mesTxt(x.m)+' '+money(x.amt)+(nd>0?' (faltan '+money(nd)+')':'')}).join(', ');
 const fmtShort=d=>d.getDate()+' de '+MES[d.getMonth()];
+const billsOf=kind=>S.bills.filter(b=>!b.archived&&(kind==='all'||(b.kind||'negocio')===kind)).sort((a,b)=>a.day-b.day);
+const DIA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const kindBills=()=>S.bills.filter(b=>!b.archived&&(b.kind||'negocio')===S.kind).sort((a,b)=>a.day-b.day);
 
 /* ---------- render ---------- */
@@ -402,36 +410,61 @@ function renderHome(){
 function renderCal(){
   const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
   $('#calTitle').textContent=MES[mo][0].toUpperCase()+MES[mo].slice(1)+' '+y;
-  const first=(new Date(y,mo,1).getDay()+6)%7,n=daysIn(y,mo),bills=kindBills();
+  const first=(new Date(y,mo,1).getDay()+6)%7,n=daysIn(y,mo),bills=billsOf(S.calKind);
   let h=['L','M','M','J','V','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div></div>';
+  if(!S.calSel||S.calSel.getMonth()!==mo||S.calSel.getFullYear()!==y)S.calSel=(today().getMonth()===mo&&today().getFullYear()===y)?today():new Date(y,mo,1);
   for(let d=1;d<=n;d++){
     const date=new Date(y,mo,d);
-    const dots=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===d).map(b=>{const k=status(b,m).k;return `<i class="d-${k}"></i>`}).slice(0,3).join('');
+    const dots=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===d).map(b=>{const k=status(b,m).k;return `<i class="d-${k}"></i>`}).slice(0,4).join('');
     const cls=(+date===+today()?' today':'')+(+date===+S.calSel?' sel':'');
     h+=`<button class="day${cls}" data-day="${d}" aria-label="${d} de ${MES[mo]}"><span>${d}</span><div class="dots">${dots}</div></button>`;
   }
   $('#calGrid').innerHTML=h;
   const sel=S.calSel;
-  $('#calDayLbl').textContent=sel.getMonth()===mo?'Vence el '+sel.getDate()+' de '+MES[mo]:'';
-  const list=sel.getMonth()===mo?bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===sel.getDate()):[];
+  $('#calDayLbl').textContent=DIA[sel.getDay()][0].toUpperCase()+DIA[sel.getDay()].slice(1)+' '+sel.getDate()+' de '+MES[mo];
+  const list=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===sel.getDate());
   $('#calList').innerHTML=list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):'<div class="empty">Nada vence este día.</div>';
+  $('#calAdd').textContent=list.length?'+ Agregar otro pago este día':'+ Agregar pago para este día';
 }
 function paysInPeriod(){
-  const t=today(),ids=new Set(kindBills().map(b=>b.id)),key=S.per==='month'?ym(t):String(t.getFullYear());
+  const t=today(),ids=new Set(billsOf('all').map(b=>b.id)),key=S.per==='month'?ym(t):String(t.getFullYear());
   return partsIn(ids,d=>d.startsWith(key));
 }
 function renderSum(){
   document.querySelectorAll('[data-per]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.per===S.per));
-  const ps=paysInPeriod(),tot=ps.reduce((s,p)=>s+(Number(p.amount)||0),0);
-  $('#sTotal').textContent=money(tot);
-  const by=kindBills().map(b=>({b,v:ps.filter(p=>p.billId===b.id).reduce((s,p)=>s+(Number(p.amount)||0),0)})).sort((a,c)=>c.v-a.v);
+  const t=today(),key=S.per==='month'?ym(t):String(t.getFullYear()),per=S.per==='month'?MES[t.getMonth()]:String(t.getFullYear());
+  const stat=kind=>{const bs=billsOf(kind),ids=new Set(bs.map(b=>b.id));let late=0,pend=0;
+    bs.forEach(b=>{const ov=debtOf(b,curMonth()).owe,lf=leftOf(b);late+=ov;pend+=Math.max(0,lf-ov)});
+    return{paid:r2(partsIn(ids,d=>d.startsWith(key)).reduce((s,x)=>s+x.amount,0)),pend:r2(pend),late:r2(late)}};
+  const g=stat('all'),ng=stat('negocio'),pe=stat('personal');
+  // Gasto por mes (últimos 12), por fecha real de pago
+  const months=Array.from({length:12},(_,i)=>addMonth(curMonth(),i-11));
+  const tot=(kind,mm)=>partsIn(new Set(billsOf(kind).map(b=>b.id)),d=>d.startsWith(ym(mm))).reduce((s,x)=>s+x.amount,0);
+  const ser=months.map(mm=>({mm,n:tot('negocio',mm),p:tot('personal',mm)}));
+  const prev=ser.slice(0,-1).map(x=>x.n+x.p).filter(v=>v>0),avg=prev.length?prev.reduce((s,v)=>s+v,0)/prev.length:0,curT=ser[11].n+ser[11].p;
+  const vs=S.per==='month'&&avg>0?(()=>{const pct=Math.round((curT-avg)/avg*100);return pct===0?'Este mes vas igual que tu promedio mensual.':`Este mes vas ${Math.abs(pct)}% ${pct>0?'arriba':'abajo'} de tu promedio mensual (${money(avg)}).`})():'';
+  const cell=(l,v,c)=>`<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#B9C7C2">${l}</span><b class="num" style="font-size:19px;color:${c}">${esc(money(v))}</b></div>`;
+  $('#sGen').innerHTML=`<span style="font-size:13px;color:#B9C7C2">Total general · Negocio + Personal · ${esc(per)}</span><div style="display:flex;gap:10px">${cell('Pagado',g.paid,'#5FD3B3')}${cell('Pendiente',g.pend,'#F4F1EA')}${cell('Vencido',g.late,'#F4A38E')}</div>${vs?`<span style="font-size:12px;color:#B9C7C2">${esc(vs)}</span>`:''}`;
+  const mini=(n,x)=>`<div class="mini"><b style="font-size:14px">${n}</b><div><span>Pagado</span><b class="t-ok">${esc(money(x.paid))}</b></div><div><span>Pendiente</span><b>${esc(money(x.pend))}</b></div><div><span>Vencido</span><b class="t-late">${esc(money(x.late))}</b></div></div>`;
+  $('#sKinds').innerHTML=mini('Negocio',ng)+mini('Personal',pe);
+  // Próximos pagos: los 5 siguientes sin pagar
+  const nx=[];billsOf('all').forEach(b=>{for(let i=0;i<3;i++){const mm=addMonth(curMonth(),i);if(!dueIn(b,mm))continue;const p=recOf(b,ym(mm)),dd=dueDate(b,mm);if(dd<t||isPaid(b,p)||(p&&p.skipped))continue;nx.push({b,dd,m:ym(mm),v:paidAmt(p)>0?needOf(b,p):dueAmt(b,p),p});break}});
+  nx.sort((a,c)=>a.dd-c.dd);
+  $('#sNext').innerHTML=nx.length?nx.slice(0,5).map(x=>`<button class="kv hb" data-act="openB" data-id="${esc(x.b.id)}" data-month="${esc(x.m)}"><span style="display:flex;align-items:center;gap:10px"><span style="width:52px;color:var(--mute);font-size:13px">${x.dd.getDate()} ${MES[x.dd.getMonth()].slice(0,3)}</span><span style="color:var(--ink)">${esc(x.b.name)} <small class="note">· ${x.b.kind==='personal'?'Personal':'Negocio'}</small></span></span><b class="num">${esc(amtTxt(x.b,x.p,x.v))}</b></button>`).join(''):'<p class="note" style="padding:14px 0">No hay pagos próximos.</p>';
+  const mx=Math.max(1,...ser.map(x=>x.n+x.p));
+  $('#sChart').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Gasto por mes</b><span class="note">últimos 12 meses</span></div>
+  <div class="bars" role="img" aria-label="Gasto por mes, Negocio y Personal">${ser.map((x,i)=>`<div><div class="st" title="${MES[x.mm.getMonth()]}: ${money(x.n+x.p)}"><i style="height:${x.p/mx*96}px;background:var(--due);opacity:${i===11?1:.6}"></i><i style="height:${x.n/mx*96}px;background:var(--acc-ink);opacity:${i===11?1:.6}"></i></div><small>${MES[x.mm.getMonth()][0].toUpperCase()}</small></div>`).join('')}</div>
+  <div style="display:flex;gap:14px;font-size:12px;color:var(--mute)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--acc-ink)"></i> Negocio</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--due)"></i> Personal</span><span style="margin-left:auto">${MES[t.getMonth()]}: ${esc(money(curT))}</span></div>`;
+  const ps=paysInPeriod();
+  $('#sByT').textContent='En qué se va el dinero · '+per;
+  const by=billsOf('all').map(b=>({b,v:ps.filter(p=>p.billId===b.id).reduce((s,p)=>s+(Number(p.amount)||0),0)})).filter(x=>x.v>0).sort((a,c)=>c.v-a.v).slice(0,8);
   const max=Math.max(1,...by.map(x=>x.v));
-  $('#sRows').innerHTML=by.length?by.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.b.name)}</b><span class="num">${esc(money(x.v))}</span></div><div class="hbar"><i style="width:${x.v/max*100}%"></i></div></div>`).join(''):'<p class="note">Sin pagos todavía.</p>';
+  $('#sRows').innerHTML=by.length?by.map(x=>`<div class="hrow"><div class="t"><b>${esc(x.b.name)} <small class="note">${x.b.kind==='personal'?'Personal':'Negocio'}</small></b><span class="num">${esc(money(x.v))}</span></div><div class="hbar"><i style="width:${x.v/max*100}%;background:${x.b.kind==='personal'?'var(--due)':'var(--acc-ink)'}"></i></div></div>`).join(''):'<p class="note">Sin pagos en este periodo.</p>';
   let al='';
-  const owed=kindBills().map(b=>({b,v:leftOf(b)})).filter(x=>x.v>0);
+  const owed=billsOf('all').map(b=>({b,v:leftOf(b)})).filter(x=>x.v>0);
   if(owed.length)al+=`<div class="banner s-late" style="flex-direction:column;gap:2px"><b>Falta por pagar: ${esc(money(owed.reduce((s,x)=>s+x.v,0)))}</b><span>${esc(owed.map(x=>x.b.name+' '+money(x.v)).join(' · '))}</span></div>`;
-  kindBills().forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&dueAmt(b,p)>0);if(h.length<3)return;const last=dueAmt(b,h[h.length-1]),prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+dueAmt(b,p),0)/prev.length;const pct=Math.round((last-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
+  billsOf('all').forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&dueAmt(b,p)>0);if(h.length<3)return;const last=dueAmt(b,h[h.length-1]),prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+dueAmt(b,p),0)/prev.length;const pct=Math.round((last-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
   $('#sAlerts').innerHTML=al;
 }
 function renderSet(){$('#speakToggle').checked=S.speak;$('#ver').textContent='Versión '+APP_VERSION;
@@ -454,6 +487,15 @@ function openBillForm(b){
   <label class="field">Enlace de pago (opcional)<input name="url" inputmode="url" value="${esc(b.url||'')}" placeholder="https://" autocomplete="off"></label>
   <button type="button" class="btn" id="clearUrl" style="height:44px"${b.url?'':' hidden'}>Quitar enlace</button>
   <label class="field">Nombre<input name="name" required value="${esc(b.name||'')}" placeholder="Basura, Luz, Internet…" autocomplete="off"></label>
+  <div class="field">Logo de la compañía (opcional)
+  <div style="display:flex;align-items:center;gap:10px"><div class="tile" id="lgPrev" style="width:52px;height:52px">${b.logo?`<img src="${esc(b.logo)}" alt="">`:esc((b.name||'?').charAt(0).toUpperCase())}</div>
+  <label class="btn" style="flex:1;cursor:pointer;height:48px">Agregar o cambiar logo<input id="lgFile" type="file" accept="image/*" hidden></label>
+  <button type="button" class="btn" id="lgDel" style="height:48px"${b.logo?'':' hidden'}>Quitar</button></div>
+  <div id="lgCrop" hidden style="display:flex;flex-direction:column;gap:8px;align-items:center;padding-top:6px">
+  <canvas id="lgCan" width="240" height="240" style="width:200px;height:200px;border-radius:18px;background:#fff;touch-action:none"></canvas>
+  <label class="field" style="width:100%">Acercar o alejar<input id="lgZoom" type="range" min="0.4" max="4" step="0.01" value="1" style="height:auto;padding:0"></label>
+  <span class="note">Arrastra con el dedo para mover. La app quitó los bordes vacíos; si el logo no quedó bien, ajústalo aquí.</span>
+  <button type="button" class="btn" id="lgOk" style="width:100%">Usar este recorte</button></div></div>
   <div class="row2"><label class="field">Tipo<select name="kind"><option value="negocio"${b.kind!=='personal'?' selected':''}>Negocio</option><option value="personal"${b.kind==='personal'?' selected':''}>Personal</option></select></label>
   <label class="field">Monto<select name="var"><option value="0"${b.var?'':' selected'}>Fijo (siempre igual)</option><option value="1"${b.var?' selected':''}>Variable (luz, agua…)</option></select></label></div>
   <label class="field"><span id="amtLbl">${b.var?'Monto aproximado':'Monto'}</span><input name="amount" inputmode="decimal" value="${esc(b.amount??'')}" placeholder="0.00"></label>
@@ -466,6 +508,16 @@ function openBillForm(b){
   ${b.id?`<button class="btn" type="button" data-act="archBill" data-id="${esc(b.id)}">Archivar (se guarda su historial)</button><button class="btn danger" type="button" data-act="delBill" data-id="${esc(b.id)}">Eliminar para siempre</button>`:''}
   </form><p class="note">Se repite solo y aparece en el calendario cuando toca pagar.</p>`);
   const fSel=$('#billForm [name=freq]'),syncF=()=>{$('#startF').style.visibility=fSel.value==='m'?'hidden':'visible'};fSel.onchange=syncF;syncF();
+  // Logo: se guarda una sola vez en el servicio y se usa en toda la app
+  let logoData=b.logo||'';const lg={img:null,z:1,x:0,y:0,base:1};
+  const lgDraw=()=>{const c=$('#lgCan'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,240);if(!lg.img)return;const sc=lg.base*lg.z,w=lg.img.width*sc,h=lg.img.height*sc;x.drawImage(lg.img,120-w/2+lg.x,120-h/2+lg.y,w,h)};
+  const lgPrev=()=>{$('#lgPrev').innerHTML=logoData?`<img src="${logoData}" alt="">`:esc((($('#billForm [name=name]').value)||'?').charAt(0).toUpperCase());$('#lgDel').hidden=!logoData};
+  const lgExport=()=>{const c=$('#lgCan');let d=c.toDataURL('image/webp',.9);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');return d};
+  $('#lgFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{lg.img=await trimImage(f);lg.base=Math.min(220/lg.img.width,220/lg.img.height);lg.z=1;lg.x=lg.y=0;$('#lgZoom').value=1;$('#lgCrop').hidden=false;lgDraw()}catch(err){toast('No se pudo abrir esa imagen','due')}e.target.value=''};
+  $('#lgZoom').oninput=e=>{lg.z=+e.target.value;lgDraw()};
+  (()=>{const c=$('#lgCan');let d=null;c.onpointerdown=e=>{d={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!d)return;const k=240/c.getBoundingClientRect().width;lg.x+=(e.clientX-d.x)*k;lg.y+=(e.clientY-d.y)*k;d={x:e.clientX,y:e.clientY};lgDraw()};c.onpointerup=c.onpointercancel=()=>{d=null}})();
+  $('#lgOk').onclick=()=>{logoData=lgExport();$('#lgCrop').hidden=true;lgPrev()};
+  $('#lgDel').onclick=()=>{logoData='';lg.img=null;$('#lgCrop').hidden=true;lgPrev()};
   const vSel=$('#billForm [name=var]');vSel.onchange=()=>{$('#amtLbl').textContent=vSel.value==='1'?'Monto aproximado':'Monto'};
   const uIn=$('#billForm [name=url]'),nIn=$('#billForm [name=name]');
   $('#clearUrl').onclick=()=>{uIn.value='';$('#clearUrl').hidden=true;uIn.focus()};
@@ -478,7 +530,7 @@ function openBillForm(b){
     const dv=String(f.get('day')).trim(),day=parseInt(dv,10);
     if(!/^\d{1,2}$/.test(dv)||day<1||day>31){$('#dayErr').hidden=false;$('#billForm [name=day]').focus();return}
     const amt=parseFloat(String(f.get('amount')).replace(/[^\d.]/g,''));
-    const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString(),freq:f.get('freq')||'m',start:/^\d{4}-\d{2}$/.test(String(f.get('start')))?String(f.get('start')):ym(today()),auto:f.get('auto')==='on',var:f.get('var')==='1'};
+    const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString(),freq:f.get('freq')||'m',start:/^\d{4}-\d{2}$/.test(String(f.get('start')))?String(f.get('start')):ym(today()),auto:f.get('auto')==='on',var:f.get('var')==='1',logo:(!$('#lgCrop').hidden&&lg.img)?lgExport():logoData};
     if(!nb.name)return;S.kind=nb.kind;saveDoc('bills',nb);closeSheet();toast('Guardado: '+nb.name);};
 }
 function openBill(id,monthStr){
@@ -492,7 +544,7 @@ function openBill(id,monthStr){
   if(st.k==='ok')actions=`<button class="btn" data-act="receipt" ${at}>${p.photo||p.ref?'Cambiar comprobante':'Guardar comprobante'}</button>`;
   else if(st.k==='confirm'||st.k==='auth')actions=`<button class="btn acc" data-act="quickPay" ${at}>Sí, se cobró${isVar(b)?'':' '+esc(money(dueAmt(b,p)))}</button><button class="btn" data-act="paid" ${at}>Se cobró otro monto</button>`;
   else if(st.k!=='skip'&&st.k!=='off')actions=`<button class="btn acc" data-act="paid" ${at}>Registrar pago</button>${paidAmt(p)>0?'':`<button class="btn" data-act="skip" ${at}>Saltar este mes</button>`}`;
-  openSheet(head(b.name)+`
+  openSheet(`<div class="ph"><div style="display:flex;align-items:center;gap:12px">${tileHTML(b)}<h2 id="sheetTitle">${esc(b.name)}</h2></div><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>`+`
   <p class="banner s-${st.k}" style="margin:0">${esc(st.txt)}${m!==ym(today())?' · '+esc(MES[month.getMonth()]):''}</p>
   ${debt.owe>0&&debt.before>0?`<p class="banner s-late" style="margin:0">Debes ${esc(money(debt.owe))}${debt.total>debt.owe?' de '+esc(money(debt.total)):''} · ${debt.n} ${debt.n===1?'mes':'meses'}. Un pago se aplica primero al mes más viejo.</p>`:''}
   <div class="card" style="padding:4px 18px;gap:0">
@@ -585,15 +637,42 @@ function openReceipt(id,month){
   <p class="note">Toma una foto o elige la captura de la página de confirmación.</p>
   <label class="btn acc" style="cursor:pointer">📷 Foto o captura<input id="rcFile" type="file" accept="image/*" hidden></label>
   <img id="rcImg" class="thumb" alt="Vista del comprobante" ${p.photo?`src="${esc(p.photo)}"`:'hidden'}>
-  <label class="field">Número de referencia<input id="rcRef" value="${esc(p.ref||'')}" autocomplete="off" placeholder="Ej. 4F8K-29XL"></label>
+  <button type="button" class="btn" id="rcScan" ${p.photo?'':'hidden'}>Leer el número de la foto</button>
+  <div id="rcCands" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  <label class="field">Número de confirmación o referencia<input id="rcRef" value="${esc(p.ref||'')}" autocomplete="off" placeholder="Ej. 4F8K-29XL"></label>
   <p class="note" id="rcNote"></p>
   <button class="btn pri" data-act="saveReceipt" data-id="${esc(p.id)}">Guardar</button>
   <button class="btn" data-act="close">Ahora no</button>`);
   $('#rcFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;$('#rcNote').textContent='Procesando foto…';
-    try{const blob=await shrink(file);const img=$('#rcImg');img.hidden=false;img.src=URL.createObjectURL(blob);pendingBlob=blob;$('#rcNote').textContent='Foto lista. Escribe el número de referencia.'}
+    try{const blob=await shrink(file);const img=$('#rcImg');img.hidden=false;img.src=URL.createObjectURL(blob);pendingBlob=blob;$('#rcScan').hidden=false;$('#rcNote').textContent='Foto lista. Toca "Leer el número de la foto" o escríbelo.'}
     catch(err){$('#rcNote').textContent='No se pudo abrir esa foto.'}};
+  $('#rcScan').onclick=()=>scanRef(pendingBlob||p.photo);
 }
 let pendingBlob=null;
+// Leer el número de confirmación: lector de texto que corre en el teléfono (se descarga la primera vez)
+const scripts={};
+const loadScript=u=>scripts[u]||(scripts[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>{delete scripts[u];rej()};document.head.appendChild(s)}));
+function refCandidates(text){
+  const out=[],lines=String(text).split(/\n/),key=/(confirm|conf\b|referen|\bref|transac|n[uú]mero|number|\bno\.|#|\bid\b|recibo|receipt)/i;
+  const clean=w=>w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g,'');
+  const ok=w=>w.length>=5&&/\d/.test(w)&&!/^\d{1,2}[\/.-]\d{1,2}([\/.-]\d{2,4})?$/.test(w)&&!/^\$?\d+[.,]\d{2}$/.test(w);
+  lines.forEach((l,i)=>{if(key.test(l)){const tail=l.replace(/^.*?(confirm\w*|conf|referen\w*|ref\w*|transac\w*|n[uú]mero|number|no\.|#|id|recibo|receipt)\s*[:#.]?\s*/i,'')+' '+(lines[i+1]||'');tail.split(/\s+/).map(clean).filter(ok).forEach(w=>out.push(w))}});
+  String(text).split(/\s+/).map(clean).filter(w=>ok(w)&&(w.length>=8||(/[A-Za-z]/.test(w)&&w.length>=6))).forEach(w=>out.push(w));
+  return [...new Set(out)].slice(0,5);
+}
+async function scanRef(src){
+  if(!src)return;const note=$('#rcNote'),box=$('#rcCands'),btn=$('#rcScan');btn.disabled=true;
+  note.textContent='Leyendo la foto… La primera vez descarga el lector (necesita internet).';box.innerHTML='';
+  try{await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    const r=await window.Tesseract.recognize(src,'eng');const c=refCandidates(r.data.text||'');
+    if(!c.length){note.textContent='No encontré un número claro. Puedes tocar y mantener el número en la foto para copiarlo, y pegarlo aquí.';return}
+    note.textContent=c.length===1?'Encontré este número. Revísalo antes de guardar.':'Encontré estos números. Toca el correcto y revísalo.';
+    if(!$('#rcRef').value.trim())$('#rcRef').value=c[0];
+    box.innerHTML=c.map(w=>`<button type="button" class="btn" data-ref="${esc(w)}" style="height:40px;font-family:'Space Grotesk',monospace">${esc(w)}</button>`).join('');
+    box.querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{$('#rcRef').value=b.dataset.ref});
+  }catch(e){note.textContent='No se pudo leer la foto (¿sin internet?). Escribe el número o cópialo de la foto.'}
+  finally{btn.disabled=false}
+}
 function shrink(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.65)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function saveReceipt(pid){
@@ -717,7 +796,7 @@ async function saveFile(name,data,type){
   try{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}catch(e){return false}
 }
 async function exportCSV(all){
-  const ids=new Set((all?S.bills:kindBills()).map(b=>b.id)),y=String(today().getFullYear()),key=S.per==='year'?y:ym(today());
+  const ids=new Set((all?S.bills:billsOf('all')).map(b=>b.id)),y=String(today().getFullYear()),key=S.per==='year'?y:ym(today());
   const rows=[['Pago','Tipo','Mes','Fecha de pago','Monto pagado','Monto de la factura','Referencia','Estado']];
   S.pays.filter(p=>ids.has(p.billId)).sort((a,b)=>a.month<b.month?-1:1).forEach(p=>{const b=S.bills.find(x=>x.id===p.billId);if(!b)return;
     const est=p.skipped?'Saltado':isPaid(b,p)?'Pagado':'Parcial';
@@ -744,6 +823,8 @@ document.addEventListener('click',e=>{
     mBack:()=>openBill(id),
     mPaid:()=>{const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b)return;if(isPaid(b,p)){openBill(id);return}
       if(isVar(b)||dueAmt(b,p)==null){openPaid(id,m);return}payMonth(b,m,needOf(b,p),m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);openBill(id);toast('Pagado ✓ '+mesTxt(m))},
+    addDay:()=>{const d=S.calSel||today();openBillForm({kind:S.calKind==='all'?S.kind:S.calKind,remind:3,day:d.getDate(),start:ym(S.calMonth)})},
+    openB:()=>openBill(id,m),
     icsOne:()=>{const b=S.bills.find(x=>x.id===id);if(b)exportICS([b],'aviso-'+squash(b.name||'pago')+'.ics')},
     goBackup:()=>{S.view='set';render();window.scrollTo(0,document.body.scrollHeight)},
     archBill:()=>{const b=S.bills.find(x=>x.id===id);if(!b)return;saveDoc('bills',{...b,archived:true});closeSheet();toast('Archivado: '+b.name+'. Lo puedes restaurar en Ajustes.')},
@@ -764,6 +845,18 @@ $('#addBtn').onclick=()=>openBillForm();
 $('#micBtn').onclick=openVoice;
 $('#calPrev').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()-1,1);S.calSel=S.calMonth;renderCal()};
 $('#calNext').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+1,1);S.calSel=S.calMonth;renderCal()};
+// Logo: abre la imagen y quita los bordes de un solo color (no reconoce logos dentro de fotos con otras cosas)
+function trimImage(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,800/Math.max(im.width,im.height)),W=Math.max(1,Math.round(im.width*k)),H=Math.max(1,Math.round(im.height*k));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+  let d;try{d=x.getImageData(0,0,W,H).data}catch(e){res(c);return}
+  const px=(i,j)=>{const o=(j*W+i)*4;return[d[o],d[o+1],d[o+2],d[o+3]]};const bg=px(0,0);
+  const diff=(i,j)=>{const p=px(i,j);if(bg[3]<20)return p[3]>40;return Math.abs(p[0]-bg[0])+Math.abs(p[1]-bg[1])+Math.abs(p[2]-bg[2])>60};
+  let x0=W,y0=H,x1=-1,y1=-1;for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2)if(diff(i,j)){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+  if(x1<0||(x1-x0)*(y1-y0)<W*H*.02){res(c);return}
+  const pad=Math.round(Math.max(x1-x0,y1-y0)*.06);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
+  const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);res(o)};
+  im.onerror=rej;im.src=URL.createObjectURL(file)})}
 // Foto para Personal: recorte cuadrado de 256 px
 function squareData(file,size){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=URL.createObjectURL(file)})}
 $('#meFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.photo=await squareData(f,256);persist();render();toast('Foto guardada')}catch(err){toast('No se pudo abrir esa foto','due')}e.target.value=''};
