@@ -86,6 +86,15 @@ body{zoom:var(--z,1)}
 @keyframes drift{from{transform:translateX(-5px)}to{transform:translateX(6px)}}
 @keyframes fall{from{transform:translateY(-6px);opacity:0}20%{opacity:.9}to{transform:translateY(30px);opacity:0}}
 @keyframes flash{0%,86%,100%{opacity:0}88%,92%{opacity:1}}
+/* Dinámico más limpio: logo y resumen del mes compactos */
+:root.dyn .brand{padding-top:8px}:root.dyn .brand #brandLogo{width:min(78px,22vw)}:root.dyn .brand .avatar{width:52px;height:52px}
+:root.dyn #homeHero{padding:14px 18px;gap:8px;border-radius:20px}:root.dyn #homeHero .big{font-size:26px}:root.dyn #homeHero .row{font-size:13px}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-4px}
+.dnav button{height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:0 14px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.dnav button:disabled{opacity:.35;cursor:default}
+.dnav .today{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dc-m.lnk2{color:var(--acc-ink);font-weight:600;cursor:pointer;align-self:flex-start;padding:4px 0}
+.addlink{align-self:flex-start;background:none;border:0;color:var(--acc-ink);font-weight:600;font-size:15px;padding:8px 2px;cursor:pointer}
 .dtrack{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:2px 20px 6px;scrollbar-width:none;scroll-padding:0 20px}
 .dtrack::-webkit-scrollbar{display:none}
 .dtrack .dayc{flex:0 0 calc(100% - 28px);scroll-snap-align:center;cursor:pointer;border:1.5px solid transparent;transition:opacity .25s,transform .25s}
@@ -168,7 +177,7 @@ body{zoom:var(--z,1)}
 <div class="dtrack" id="dayTrack" role="group" aria-label="Días. Desliza a los lados para cambiar de día."></div>
 <div class="dpanel" id="dayPanel"></div>
 </div>
-<div class="hero">
+<div class="hero" id="homeHero">
 <div class="row"><span>Pagado este mes</span><span id="hCount"></span></div>
 <div class="hrowb"><p class="big num" id="hTotal">$0</p><span class="hleft">falta <b class="num" id="hLeft"></b></span></div>
 <div class="bar"><i id="hBar" style="width:0"></i></div>
@@ -456,7 +465,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.04 · etapa 2.1';
+const APP_VERSION='2026.12.04 · etapa 2.2';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return ''})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -621,7 +630,7 @@ function render(){
   $('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
   $('#brand').hidden=!top||(pers?!S.photo:!(biz||bn));
   $('#addBtn').hidden=S.view!=='home';
-  document.documentElement.style.setProperty('--z',S.tz||1);document.documentElement.classList.toggle('rm',!!S.rm);
+  document.documentElement.style.setProperty('--z',S.tz||1);document.documentElement.classList.toggle('rm',!!S.rm);document.documentElement.classList.toggle('dyn',dyn());
   document.documentElement.classList.toggle('personal',top&&pers);
   {const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=top&&pers?'#1C2D44':'#14231F'}
   $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
@@ -1171,25 +1180,34 @@ function trackHTML(list,sel){const t=today();let h='';
     const late=isT?list.filter(b=>debtOf(b,curMonth()).owe>0).length:0;
     const dots=bs.slice(0,4).map(x=>`<i class="d-${x.st.k}"></i>`).join('');
     const lab=`${isT?'Hoy, ':''}${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}. ${sum}`;
-    h+=`<div class="dayc${isT?' is-today':''}${lt?' late':''}${+d===+sel?' on':''}" data-dt="${ymd(d)}" role="button" tabindex="0" aria-label="${esc(lab)}" aria-current="${+d===+sel?'date':'false'}">
-    <div class="dc-l"><span class="dc-wd">${isT?'Hoy · ':''}${DIA[d.getDay()]}</span><span class="dc-n">${d.getDate()}</span><span class="dc-m">${MES[d.getMonth()]} ${d.getFullYear()}</span></div>
+    h+=`<div class="dayc${isT?' is-today':''}${lt?' late':''}${+d===+sel?' on':''}" data-dt="${ymd(d)}" data-n="${bs.length}" role="button" tabindex="0" aria-label="${esc(lab)}" aria-current="${+d===+sel?'date':'false'}">
+    <div class="dc-l"><span class="dc-wd">${isT?'Hoy · ':''}${DIA[d.getDay()]}</span><span class="dc-n">${d.getDate()}</span><span class="dc-m lnk2" data-act="goMonth" role="link">${MES[d.getMonth()]} ${d.getFullYear()} ›</span></div>
     ${isT?`<div class="wx" id="wx">${wxHTML()}</div>`:`<div class="dc-cnt" aria-hidden="true">${bs.length?`<b>${bs.length}</b><span>${bs.length===1?'pago':'pagos'}</span><span class="dots">${dots}</span>`:'<span>—</span>'}</div>`}
     <div class="dc-b"><span>${esc(sum)}</span>${late?`<span class="tag t-late">${late} con atraso</span>`:''}</div>${isT&&wxData()?'<span class="src">Open-Meteo</span>':''}</div>`}
   return h}
-function panelHTML(list,sel,addAct,more){const t=today(),bs=dayBills(sel,list),st=k=>bs.filter(x=>x.st.k===k).length,owe=owedTxt(bs);
-  const title=(+sel===+t?'Hoy · ':'')+DIA[sel.getDay()]+' '+sel.getDate()+' de '+MES[sel.getMonth()];
-  return `<h3>${esc(title[0].toUpperCase()+title.slice(1))}</h3>`+(bs.length?`<p class="note">${bs.length} ${bs.length===1?'pago':'pagos'}${owe?' · por pagar: '+esc(owe):''} · ${st('ok')} pagado · ${st('late')} vencido · ${bs.length-st('ok')-st('late')-st('skip')} pendiente</p>`+bs.map(x=>itemHTML(x.b,x.st,x.m)).join(''):'<div class="empty" style="padding:14px">Nada vence este día.</div>')
-    +`<button class="btn acc" data-act="${addAct}">+ Agregar pago para este día</button>`+(more?`<button class="btn" data-act="goMonth">Ver el mes completo</button>`:'')}
+function panelHTML(list,sel,addAct){const bs=dayBills(sel,list);
+  return bs.map(x=>itemHTML(x.b,x.st,x.m)).join('')+`<button class="addlink" data-act="${addAct}">+ Agregar un pago este día</button>`}
+// Botones debajo de la tarjeta: pago anterior, Hoy (solo si te alejaste) y próximo pago
+function navHTML(id){return `<div class="dnav" data-for="${id}"><button data-jump="-1" aria-label="Ir al pago anterior">‹ Anterior</button><button data-jump="0" class="today">Hoy</button><button data-jump="1" aria-label="Ir al próximo pago">Próximo ›</button></div>`}
+function navSync(el){const nav=document.querySelector(`.dnav[data-for="${el.id}"]`);if(!nav)return;const cards=[...el.querySelectorAll('.dayc')],i=cards.findIndex(c=>c.classList.contains('on'));
+  nav.querySelector('[data-jump="0"]').style.visibility=cards[i]&&cards[i].classList.contains('is-today')?'hidden':'visible';
+  nav.querySelector('[data-jump="-1"]').disabled=!cards.slice(0,i).some(c=>c.dataset.n!=='0');nav.querySelector('[data-jump="1"]').disabled=!cards.slice(i+1).some(c=>c.dataset.n!=='0')}
+function jump(el,dir){const cards=[...el.querySelectorAll('.dayc')],i=cards.findIndex(c=>c.classList.contains('on'));let to=null;
+  if(dir===0)to=el.querySelector('.dayc.is-today');else if(dir>0)to=cards.slice(i+1).find(c=>c.dataset.n!=='0');else to=cards.slice(0,i).reverse().find(c=>c.dataset.n!=='0');
+  if(!to)return;el.querySelectorAll('.dayc.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-current','false')});to.classList.add('on');to.setAttribute('aria-current','date');
+  if(el._pick)el._pick(to.dataset.dt);navSync(el);el._lock=Date.now()+900;to.scrollIntoView({inline:'center',block:'nearest',behavior:reduced()?'auto':'smooth'})}
 // Mueve la tarjeta elegida al centro; al deslizar, el día del centro pasa a ser el elegido
 const trackDone={};
 function mountTrack(el,key,sel,onPick){
+  el._pick=onPick;
   const keep=el.scrollLeft,first=!trackDone[el.id];
   if(!first)el.scrollLeft=keep;
   if(first||el.dataset.want){trackDone[el.id]=true;delete el.dataset.want;requestAnimationFrame(()=>{const c=el.querySelector('.dayc.on');if(c)el.scrollLeft=c.offsetLeft-(el.clientWidth-c.offsetWidth)/2})}
+  navSync(el);
   if(el.dataset.bound)return;el.dataset.bound='1';let tm=null;
-  el.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const mid=el.scrollLeft+el.clientWidth/2;let best=null,bd=1e9;
+  el.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(el._lock&&Date.now()<el._lock){el.dispatchEvent(new Event('scroll'));return}const mid=el.scrollLeft+el.clientWidth/2;let best=null,bd=1e9;
     el.querySelectorAll('.dayc').forEach(c=>{const dd=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(dd<bd){bd=dd;best=c}});
-    if(best&&!best.classList.contains('on')){el.querySelectorAll('.dayc.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-current','false')});best.classList.add('on');best.setAttribute('aria-current','date');onPick(best.dataset.dt)}},110)},{passive:true});
+    if(best&&!best.classList.contains('on')){el.querySelectorAll('.dayc.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-current','false')});best.classList.add('on');best.setAttribute('aria-current','date');el._pick(best.dataset.dt);navSync(el)}},110)},{passive:true});
   el.addEventListener('click',e=>{if(e.target.closest('[data-act]'))return;const c=e.target.closest('.dayc');if(!c)return;c.scrollIntoView({inline:'center',block:'nearest',behavior:reduced()?'auto':'smooth'})});
   el.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const c=el.querySelector('.dayc.on'),n=c&&(e.key==='ArrowRight'?c.nextElementSibling:c.previousElementSibling);if(n){e.preventDefault();n.focus();n.scrollIntoView({inline:'center',block:'nearest',behavior:reduced()?'auto':'smooth'})}});
 }
@@ -1199,9 +1217,9 @@ function renderDyn(){
   renderAvatar();
   if(!on)return;
   const sel=S.daySel?parseYmd(S.daySel):today(),list=kindBills(),tr=$('#dayTrack');
-  tr.innerHTML=trackHTML(list,sel);
-  mountTrack(tr,'home',sel,dt=>{S.daySel=dt;$('#dayPanel').innerHTML=panelHTML(kindBills(),parseYmd(dt),'addDay2',true)});
-  $('#dayPanel').innerHTML=panelHTML(list,sel,'addDay2',true);
+  tr.innerHTML=trackHTML(list,sel);if(!$('.dnav[data-for="dayTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('dayTrack'));
+  mountTrack(tr,'home',sel,dt=>{S.daySel=dt;$('#dayPanel').innerHTML=panelHTML(kindBills(),parseYmd(dt),'addDay2')});
+  $('#dayPanel').innerHTML=panelHTML(list,sel,'addDay2');
 }
 // Calendario: vista Mes (cuadrícula) o Días (tarjetas). Sigue el modo de la app, y el botón la cambia.
 const calView=()=>S.calView||(dyn()?'days':'month');
@@ -1210,9 +1228,9 @@ function renderCalDays(){const v=calView();
   $('#calDays').hidden=v!=='days';['calMonthBox','calDayLbl','calList','calAdd'].forEach(id=>$('#'+id).hidden=v==='days');
   if(v!=='days')return;
   const sel=S.calDaySel?parseYmd(S.calDaySel):today(),list=billsOf(S.calKind),tr=$('#calTrack');
-  tr.innerHTML=trackHTML(list,sel);
-  mountTrack(tr,'cal',sel,dt=>{S.calDaySel=dt;$('#calPanel').innerHTML=panelHTML(billsOf(S.calKind),parseYmd(dt),'addDayCal',false)});
-  $('#calPanel').innerHTML=panelHTML(list,sel,'addDayCal',false);
+  tr.innerHTML=trackHTML(list,sel);if(!$('.dnav[data-for="calTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('calTrack'));
+  mountTrack(tr,'cal',sel,dt=>{S.calDaySel=dt;$('#calPanel').innerHTML=panelHTML(billsOf(S.calKind),parseYmd(dt),'addDayCal')});
+  $('#calPanel').innerHTML=panelHTML(list,sel,'addDayCal');
 }
 // ---------- clima (Open-Meteo, sin clave; la ubicación se queda en el teléfono) ----------
 const WXK='pf-wx';
@@ -1309,6 +1327,7 @@ document.addEventListener('click',e=>{
   const pk=e.target.closest('[data-pick]');if(pk){S.mode=pk.dataset.pick;$('#picker').hidden=true;persist();render();toast(S.mode==='dynamic'?'Modo Dinámico. Puedes cambiarlo en Ajustes.':'Modo Clásico. Puedes cambiarlo en Ajustes.');return}
   const av=e.target.closest('[data-av]');if(av){S.avatar=av.dataset.av;persist();render();return}
   const avs=e.target.closest('[data-avs]');if(avs){S.avSize=avs.dataset.avs;persist();render();return}
+  const jb=e.target.closest('[data-jump]');if(jb){const tr=document.getElementById(jb.closest('.dnav').dataset.for);if(tr)jump(tr,+jb.dataset.jump);return}
   const cv=e.target.closest('[data-calv]');if(cv){S.calView=cv.dataset.calv;const tr=$('#calTrack');if(tr)tr.dataset.want='1';render();return}
   const tz=e.target.closest('[data-tz]');if(tz){S.tz=+tz.dataset.tz;persist();render();return}
   const per=e.target.closest('[data-per]');if(per){S.per=per.dataset.per;render();return}
@@ -1324,7 +1343,7 @@ document.addEventListener('click',e=>{
     mBack:()=>openBill(id),
     mPaid:()=>{const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b)return;if(isPaid(b,p)){openBill(id);return}
       if(isVar(b)||dueAmt(b,p)==null){openPaid(id,m);return}payMonth(b,m,needOf(b,p),m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);openBill(id);toast('Pagado ✓ '+mesTxt(m))},
-    goMonth:()=>{S.view='cal';S.calView='month';const d=parseYmd(S.daySel||ymd(today()));S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;render();window.scrollTo(0,0)},
+    goMonth:()=>{const cd=a.closest('[data-dt]');S.view='cal';S.calView='month';const d=parseYmd(cd?cd.dataset.dt:(S.daySel||ymd(today())));S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;render();window.scrollTo(0,0)},
     addDayCal:()=>{const d=parseYmd(S.calDaySel||ymd(today()));openBillForm({kind:S.calKind==='all'?S.kind:S.calKind,remind:3,day:d.getDate(),start:ym(d)})},
     addDay2:()=>{const d=parseYmd(S.daySel||ymd(today()));openBillForm({kind:S.kind,remind:3,day:d.getDate(),start:ym(d)})},
     wx:()=>askWeather(),
