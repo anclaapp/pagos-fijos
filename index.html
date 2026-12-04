@@ -199,6 +199,12 @@ button{cursor:pointer}
 .panel::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.5;margin:-6px auto 0;flex:none}
 .panel .card,.panel .x,.panel .btn:not(.pri):not(.acc),.panel .field input,.panel .field select,.panel .field textarea,.panel .ai{background:var(--bg)}
 .panel>*{flex-shrink:0}
+.crop{position:fixed;inset:0;z-index:30;background:#0A1210;display:flex;align-items:center;justify-content:center;padding:20px}
+.crop[hidden]{display:none}
+.cropin{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;color:#EEF2EF}
+.cropbox{position:relative;width:100%;aspect-ratio:1;border-radius:4px;overflow:hidden}
+.cropbox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.cropmask{position:absolute;inset:6%;pointer-events:none;box-shadow:0 0 0 999px rgba(5,10,9,.6);border:2px solid rgba(255,255,255,.85)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}.ph h2{margin:0;font-size:24px}
 .x{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);font-size:20px}
@@ -491,11 +497,7 @@ function openBillForm(b){
   <div style="display:flex;align-items:center;gap:10px"><div class="tile" id="lgPrev" style="width:52px;height:52px">${b.logo?`<img src="${esc(b.logo)}" alt="">`:esc((b.name||'?').charAt(0).toUpperCase())}</div>
   <label class="btn" style="flex:1;cursor:pointer;height:48px">Agregar o cambiar logo<input id="lgFile" type="file" accept="image/*" hidden></label>
   <button type="button" class="btn" id="lgDel" style="height:48px"${b.logo?'':' hidden'}>Quitar</button></div>
-  <div id="lgCrop" hidden style="display:flex;flex-direction:column;gap:8px;align-items:center;padding-top:6px">
-  <canvas id="lgCan" width="240" height="240" style="width:200px;height:200px;border-radius:18px;background:#fff;touch-action:none"></canvas>
-  <label class="field" style="width:100%">Acercar o alejar<input id="lgZoom" type="range" min="0.4" max="4" step="0.01" value="1" style="height:auto;padding:0"></label>
-  <span class="note">Arrastra con el dedo para mover. La app quitó los bordes vacíos; si el logo no quedó bien, ajústalo aquí.</span>
-  <button type="button" class="btn" id="lgOk" style="width:100%">Usar este recorte</button></div></div>
+</div>
   <div class="row2"><label class="field">Tipo<select name="kind"><option value="negocio"${b.kind!=='personal'?' selected':''}>Negocio</option><option value="personal"${b.kind==='personal'?' selected':''}>Personal</option></select></label>
   <label class="field">Monto<select name="var"><option value="0"${b.var?'':' selected'}>Fijo (siempre igual)</option><option value="1"${b.var?' selected':''}>Variable (luz, agua…)</option></select></label></div>
   <label class="field"><span id="amtLbl">${b.var?'Monto aproximado':'Monto'}</span><input name="amount" inputmode="decimal" value="${esc(b.amount??'')}" placeholder="0.00"></label>
@@ -509,15 +511,10 @@ function openBillForm(b){
   </form><p class="note">Se repite solo y aparece en el calendario cuando toca pagar.</p>`);
   const fSel=$('#billForm [name=freq]'),syncF=()=>{$('#startF').style.visibility=fSel.value==='m'?'hidden':'visible'};fSel.onchange=syncF;syncF();
   // Logo: se guarda una sola vez en el servicio y se usa en toda la app
-  let logoData=b.logo||'';const lg={img:null,z:1,x:0,y:0,base:1};
-  const lgDraw=()=>{const c=$('#lgCan'),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,240);if(!lg.img)return;const sc=lg.base*lg.z,w=lg.img.width*sc,h=lg.img.height*sc;x.drawImage(lg.img,120-w/2+lg.x,120-h/2+lg.y,w,h)};
+  let logoData=b.logo||'';
   const lgPrev=()=>{$('#lgPrev').innerHTML=logoData?`<img src="${logoData}" alt="">`:esc((($('#billForm [name=name]').value)||'?').charAt(0).toUpperCase());$('#lgDel').hidden=!logoData};
-  const lgExport=()=>{const c=$('#lgCan');let d=c.toDataURL('image/webp',.9);if(!d.startsWith('data:image/webp'))d=c.toDataURL('image/png');return d};
-  $('#lgFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{lg.img=await trimImage(f);lg.base=Math.min(220/lg.img.width,220/lg.img.height);lg.z=1;lg.x=lg.y=0;$('#lgZoom').value=1;$('#lgCrop').hidden=false;lgDraw()}catch(err){toast('No se pudo abrir esa imagen','due')}e.target.value=''};
-  $('#lgZoom').oninput=e=>{lg.z=+e.target.value;lgDraw()};
-  (()=>{const c=$('#lgCan');let d=null;c.onpointerdown=e=>{d={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!d)return;const k=240/c.getBoundingClientRect().width;lg.x+=(e.clientX-d.x)*k;lg.y+=(e.clientY-d.y)*k;d={x:e.clientX,y:e.clientY};lgDraw()};c.onpointerup=c.onpointercancel=()=>{d=null}})();
-  $('#lgOk').onclick=()=>{logoData=lgExport();$('#lgCrop').hidden=true;lgPrev()};
-  $('#lgDel').onclick=()=>{logoData='';lg.img=null;$('#lgCrop').hidden=true;lgPrev()};
+  $('#lgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const cv=await trimImage(f);openCropper(cv,'square',d=>{logoData=d;lgPrev()})}catch(err){toast('No se pudo abrir esa imagen','due')}};
+  $('#lgDel').onclick=()=>{logoData='';lgPrev()};
   const vSel=$('#billForm [name=var]');vSel.onchange=()=>{$('#amtLbl').textContent=vSel.value==='1'?'Monto aproximado':'Monto'};
   const uIn=$('#billForm [name=url]'),nIn=$('#billForm [name=name]');
   $('#clearUrl').onclick=()=>{uIn.value='';$('#clearUrl').hidden=true;uIn.focus()};
@@ -530,7 +527,7 @@ function openBillForm(b){
     const dv=String(f.get('day')).trim(),day=parseInt(dv,10);
     if(!/^\d{1,2}$/.test(dv)||day<1||day>31){$('#dayErr').hidden=false;$('#billForm [name=day]').focus();return}
     const amt=parseFloat(String(f.get('amount')).replace(/[^\d.]/g,''));
-    const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString(),freq:f.get('freq')||'m',start:/^\d{4}-\d{2}$/.test(String(f.get('start')))?String(f.get('start')):ym(today()),auto:f.get('auto')==='on',var:f.get('var')==='1',logo:(!$('#lgCrop').hidden&&lg.img)?lgExport():logoData};
+    const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString(),freq:f.get('freq')||'m',start:/^\d{4}-\d{2}$/.test(String(f.get('start')))?String(f.get('start')):ym(today()),auto:f.get('auto')==='on',var:f.get('var')==='1',logo:logoData};
     if(!nb.name)return;S.kind=nb.kind;saveDoc('bills',nb);closeSheet();toast('Guardado: '+nb.name);};
 }
 function openBill(id,monthStr){
@@ -857,9 +854,39 @@ function trimImage(file){return new Promise((res,rej)=>{const im=new Image();im.
   const pad=Math.round(Math.max(x1-x0,y1-y0)*.06);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
   const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);res(o)};
   im.onerror=rej;im.src=URL.createObjectURL(file)})}
+// Abre una imagen en un canvas (reducida para no gastar memoria)
+function loadCanvas(file,max){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+// Editor de recorte: mover con un dedo, agrandar o achicar con dos dedos o con la barra
+function openCropper(src,shape,cb){
+  let el=$('#crop');
+  if(!el){document.body.insertAdjacentHTML('beforeend',`<div class="crop" id="crop" role="dialog" aria-modal="true" aria-labelledby="cropT" hidden><div class="cropin">
+    <h2 id="cropT" style="margin:0;font-size:22px">Ajusta la imagen</h2><p style="margin:0;font-size:14px;color:#A9B8B3">Mueve con un dedo. Agranda o achica con dos dedos o con la barra.</p>
+    <div class="cropbox"><canvas id="cropCan" width="600" height="600" aria-label="Vista del recorte"></canvas><div class="cropmask" id="cropMask"></div></div>
+    <label class="field" style="color:#A9B8B3">Tamaño<input id="cropZ" type="range" min="0.3" max="5" step="0.01" value="1" style="height:auto;padding:0;accent-color:#2FA98A"></label>
+    <div class="row2"><button type="button" class="btn" id="cropNo">Cancelar</button><button type="button" class="btn acc" id="cropOk">Usar</button></div></div></div>`);el=$('#crop')}
+  const c=$('#cropCan'),x=c.getContext('2d'),N=600,inner=N*.88,circle=shape==='circle';
+  const fit=circle?Math.max(inner/src.width,inner/src.height):Math.min(inner*.9/src.width,inner*.9/src.height);
+  const st={z:1,x:0,y:0},z=$('#cropZ');z.value=1;
+  $('#cropMask').style.borderRadius=circle?'50%':'18%';
+  $('#cropT').textContent=circle?'Ajusta tu foto':'Ajusta el logo';
+  const draw=()=>{x.fillStyle=circle?'#22322F':'#fff';x.fillRect(0,0,N,N);const sc=fit*st.z,w=src.width*sc,h=src.height*sc;x.drawImage(src,N/2-w/2+st.x,N/2-h/2+st.y,w,h)};
+  z.oninput=()=>{st.z=+z.value;draw()};
+  const pts=new Map();
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+  c.onpointermove=e=>{const prev=pts.get(e.pointerId);if(!prev)return;const k=N/c.getBoundingClientRect().width;
+    if(pts.size===1){st.x+=(e.clientX-prev.x)*k;st.y+=(e.clientY-prev.y)*k}
+    else{let other=null;pts.forEach((v,id)=>{if(id!==e.pointerId)other=v});if(other){const d0=Math.hypot(prev.x-other.x,prev.y-other.y),d1=Math.hypot(e.clientX-other.x,e.clientY-other.y);if(d0>4){st.z=Math.min(5,Math.max(.3,st.z*d1/d0));z.value=st.z}}}
+    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});draw()};
+  c.onpointerup=c.onpointercancel=e=>{pts.delete(e.pointerId)};
+  const close=()=>{el.hidden=true};
+  $('#cropNo').onclick=close;
+  $('#cropOk').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=256;const off=(N-inner)/2;o.getContext('2d').drawImage(c,off,off,inner,inner,0,0,256,256);
+    let d=circle?o.toDataURL('image/jpeg',.85):o.toDataURL('image/webp',.9);if(!circle&&!d.startsWith('data:image/webp'))d=o.toDataURL('image/png');close();cb(d)};
+  el.hidden=false;draw();$('#cropOk').focus();
+}
 // Foto para Personal: recorte cuadrado de 256 px
 function squareData(file,size){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=URL.createObjectURL(file)})}
-$('#meFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.photo=await squareData(f,256);persist();render();toast('Foto guardada')}catch(err){toast('No se pudo abrir esa foto','due')}e.target.value=''};
+$('#meFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const cv=await loadCanvas(f,1600);openCropper(cv,'circle',d=>{S.photo=d;persist();render();toast('Foto guardada')})}catch(err){toast('No se pudo abrir esa foto','due')}};
 $('#meDel').onclick=()=>{S.photo='';persist();render();toast('Foto quitada','due')};
 $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
 $('#exportBtn').onclick=()=>exportCSV(false);
