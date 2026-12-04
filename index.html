@@ -204,17 +204,30 @@ button{cursor:pointer}
 .panel::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.5;margin:-6px auto 0;flex:none}
 .panel .card,.panel .x,.panel .btn:not(.pri):not(.acc),.panel .field input,.panel .field select,.panel .field textarea,.panel .ai{background:var(--bg)}
 .panel>*{flex-shrink:0}
-.crop{position:fixed;inset:0;z-index:30;background:#0A1210;display:flex;align-items:center;justify-content:center;padding:16px;padding-top:calc(16px + env(safe-area-inset-top))}
+.crop{position:fixed;inset:0;z-index:30;background:#050807;color:#EEF2EF;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .crop[hidden]{display:none}
-.cropin{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;color:#EEF2EF}
-.cstage{display:flex;justify-content:center;align-items:center;min-height:200px}
-.cbox{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.ctop{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 4px}
+.ctop b{font:600 17px 'Space Grotesk',Inter,sans-serif;letter-spacing:.01em}
+.tbtn{height:44px;min-width:88px;padding:0 14px;border:0;background:transparent;color:#EEF2EF;font-size:17px;font-weight:500;border-radius:22px}
+.tbtn.ok{color:#0E1A17;background:#5FD3B3;font-weight:700;min-width:80px}
+.cstage{flex:1;display:flex;justify-content:center;align-items:center;padding:28px 24px;min-height:0}
+.chint{margin:0 0 6px;text-align:center;font-size:13px;color:#8FA09A}
+.cbot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 18px}
+.chips{display:flex;gap:6px;background:#14201D;border-radius:22px;padding:4px}
+.chips button{height:36px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:#A9B8B3;font-weight:600;font-size:14px;transition:background .2s,color .2s}
+.chips button[aria-pressed=true]{background:#EEF2EF;color:#0A1210}
+.ctools{display:flex;gap:8px;margin-left:auto}
+.ibtn{width:44px;height:44px;border-radius:22px;border:0;background:#14201D;color:#EEF2EF;display:flex;align-items:center;justify-content:center}
+.cbox{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+.cclip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cshade{position:absolute;box-shadow:0 0 0 9999px rgba(3,6,5,.7);transition:box-shadow .2s}.cbox.drag .cshade{box-shadow:0 0 0 9999px rgba(3,6,5,.45)}
 .cbox img{display:block;width:100%;height:100%;pointer-events:none}
-.crect{position:absolute;box-shadow:0 0 0 9999px rgba(5,10,9,.62);border:2px solid #fff;cursor:move;touch-action:none}
+.crect{position:absolute;outline:1px solid rgba(255,255,255,.9);cursor:move;touch-action:none}
+.crect .grid{opacity:0;transition:opacity .2s}.crect.drag .grid{opacity:1}
 .crect .circ{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.8);pointer-events:none}
 .crect .grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(to bottom,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px))}
 .hdl{position:absolute;width:44px;height:44px;touch-action:none}
-.hdl::after{content:'';position:absolute;width:22px;height:22px;border:4px solid #fff}
+.hdl::after{content:'';position:absolute;width:20px;height:20px;border:3.5px solid #fff;border-radius:2px}
 .hdl.nw{left:-22px;top:-22px;cursor:nwse-resize}.hdl.nw::after{left:18px;top:18px;border-right:0;border-bottom:0}
 .hdl.ne{right:-22px;top:-22px;cursor:nesw-resize}.hdl.ne::after{right:18px;top:18px;border-left:0;border-bottom:0}
 .hdl.sw{left:-22px;bottom:-22px;cursor:nesw-resize}.hdl.sw::after{left:18px;bottom:18px;border-right:0;border-top:0}
@@ -877,49 +890,61 @@ function trimImage(file){return new Promise((res,rej)=>{const im=new Image();im.
   im.onerror=rej;im.src=URL.createObjectURL(file)})}
 // Abre una imagen en un canvas (reducida para no gastar memoria)
 function loadCanvas(file,max){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
-// Editor de recorte, como en Fotos del iPhone: se ve la foto entera y un marco.
-// Arrastra las esquinas (o los lados) para cortar, y el marco para moverlo. Lo de afuera se borra al tocar Usar.
-function openCropper(src,shape,cb){
+// Editor de recorte (estilo propio, moderno): foto entera con un marco.
+// Esquinas para cortar, el marco se mueve con el dedo, proporción Libre / Cuadrado / Original, y girar.
+const ICON_ROT='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4h-4"/></svg>';
+const ICON_RESET='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>';
+function openCropper(src0,shape,cb){
   let el=$('#crop');
-  if(!el){document.body.insertAdjacentHTML('beforeend',`<div class="crop" id="crop" role="dialog" aria-modal="true" aria-labelledby="cropT" hidden><div class="cropin">
-    <h2 id="cropT" style="margin:0;font-size:22px">Recorta la imagen</h2><p id="cropH" style="margin:0;font-size:14px;color:#A9B8B3"></p>
+  if(!el){document.body.insertAdjacentHTML('beforeend',`<div class="crop" id="crop" role="dialog" aria-modal="true" aria-labelledby="cropT" hidden>
+    <div class="ctop"><button type="button" class="tbtn" id="cropNo">Cancelar</button><b id="cropT">Recortar</b><button type="button" class="tbtn ok" id="cropOk">Listo</button></div>
     <div class="cstage" id="cStage"></div>
-    <div class="row2"><button type="button" class="btn" id="cropNo">Cancelar</button><button type="button" class="btn" id="cropReset">Restablecer</button><button type="button" class="btn acc" id="cropOk">Usar</button></div></div></div>`);el=$('#crop')}
-  const circle=shape==='circle',square=shape!=='wide',stage=$('#cStage');
-  $('#cropT').textContent=circle?'Recorta tu foto':shape==='wide'?'Recorta el logo del negocio':'Recorta el logo';
-  $('#cropH').textContent='Arrastra las esquinas'+(square?'':' o los lados')+' para cortar. Arrastra el marco para moverlo.'+(circle?' Lo que quede dentro del círculo es tu foto.':'');
+    <p class="chint" id="cropH"></p>
+    <div class="cbot"><div class="chips" id="cChips" role="group" aria-label="Proporción"></div><div class="ctools"><button type="button" class="ibtn" id="cropRot" aria-label="Girar">${ICON_ROT}</button><button type="button" class="ibtn" id="cropReset" style="width:auto;padding:0 14px;font-weight:600;font-size:14px">Restablecer</button></div></div></div>`);el=$('#crop')}
+  const circle=shape==='circle';let src=src0;
+  let mode=circle||shape==='square'?'sq':'free';
+  const modes=circle?[]:shape==='square'?[['sq','Cuadrado'],['free','Libre'],['orig','Original']]:[['free','Libre'],['orig','Original'],['sq','Cuadrado']];
+  $('#cropT').textContent=circle?'Tu foto':shape==='wide'?'Logo del negocio':'Logo';
   el.hidden=false;
-  const maxW=Math.min(stage.clientWidth||340,380),maxH=Math.min(window.innerHeight*.55,440);
-  const sc=Math.min(maxW/src.width,maxH/src.height),W=Math.round(src.width*sc),H=Math.round(src.height*sc);
-  const url=src.toDataURL?src.toDataURL(circle?'image/jpeg':'image/png',.9):src.src;
-  stage.innerHTML=`<div class="cbox" id="cBox" style="width:${W}px;height:${H}px"><img src="${url}" alt=""><div class="crect" id="cRect"><div class="grid"></div>${circle?'<div class="circ"></div>':''}${['nw','ne','sw','se'].concat(square?[]:['n','s','w','e']).map(h=>`<div class="hdl ${h}" data-h="${h}"></div>`).join('')}</div></div>`;
-  const rectEl=$('#cRect'),MIN=48;let r;
-  const reset=()=>{if(square){const z=Math.min(W,H)*.86;r={x:(W-z)/2,y:(H-z)/2,w:z,h:z}}else r={x:W*.04,y:H*.04,w:W*.92,h:H*.92};paint()};
-  const paint=()=>{rectEl.style.left=r.x+'px';rectEl.style.top=r.y+'px';rectEl.style.width=r.w+'px';rectEl.style.height=r.h+'px'};
-  let drag=null;
-  rectEl.onpointerdown=e=>{e.preventDefault();rectEl.setPointerCapture(e.pointerId);drag={h:e.target.dataset.h||'move',x:e.clientX,y:e.clientY,r:{...r}}};
-  rectEl.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,o=drag.r,h=drag.h;let n={...o};
-    if(h==='move'){n.x=Math.min(Math.max(0,o.x+dx),W-o.w);n.y=Math.min(Math.max(0,o.y+dy),H-o.h)}
-    else if(square){
-      // esquina: mantiene el cuadrado, la esquina contraria queda fija
-      const sx=h.includes('e')?1:-1,sy=h.includes('s')?1:-1;let d=Math.max(sx*dx,sy*dy);
-      const ax=sx>0?o.x:o.x+o.w,ay=sy>0?o.y:o.y+o.h;
-      const lim=Math.min(sx>0?W-ax:ax,sy>0?H-ay:ay);let z=Math.min(Math.max(MIN,o.w+d),lim);
-      n={x:sx>0?ax:ax-z,y:sy>0?ay:ay-z,w:z,h:z};
-    }else{
-      if(h.includes('w')){const x=Math.min(Math.max(0,o.x+dx),o.x+o.w-MIN);n.w=o.w+(o.x-x);n.x=x}
-      if(h.includes('e'))n.w=Math.min(Math.max(MIN,o.w+dx),W-o.x);
-      if(h.includes('n')){const y=Math.min(Math.max(0,o.y+dy),o.y+o.h-MIN);n.h=o.h+(o.y-y);n.y=y}
-      if(h.includes('s'))n.h=Math.min(Math.max(MIN,o.h+dy),H-o.y);
-    }
-    r=n;paint()};
-  rectEl.onpointerup=rectEl.onpointercancel=()=>{drag=null};
-  reset();
-  $('#cropReset').onclick=reset;
+  const stage=$('#cStage'),MIN=48;let W,H,sc,r,rectEl,ratio;
+  const ratioOf=()=>mode==='sq'?1:mode==='orig'?src.width/src.height:0;
+  const chips=()=>{$('#cChips').innerHTML=modes.map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');$('#cChips').hidden=!modes.length;
+    $('#cChips').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;chips();build()})};
+  const paint=()=>{[rectEl,$('#cShade')].forEach(e=>{e.style.left=r.x+'px';e.style.top=r.y+'px';e.style.width=r.w+'px';e.style.height=r.h+'px'})};
+  const reset=()=>{ratio=ratioOf();if(ratio){let w=W*.9,h=w/ratio;if(h>H*.9){h=H*.9;w=h*ratio}r={x:(W-w)/2,y:(H-h)/2,w,h}}else r={x:W*.04,y:H*.04,w:W*.92,h:H*.92};paint()};
+  function build(){
+    const maxW=Math.max(200,(stage.clientWidth||360)-48),maxH=Math.max(200,(stage.clientHeight||460)-56);
+    sc=Math.min(maxW/src.width,maxH/src.height);W=Math.round(src.width*sc);H=Math.round(src.height*sc);
+    const url=src.toDataURL?src.toDataURL(circle?'image/jpeg':'image/png',.9):src.src;
+    ratio=ratioOf();
+    stage.innerHTML=`<div class="cbox" id="cBox" style="width:${W}px;height:${H}px"><img src="${url}" alt=""><div class="cclip"><div class="cshade" id="cShade"></div></div><div class="crect" id="cRect"><div class="grid"></div>${circle?'<div class="circ"></div>':''}${['nw','ne','sw','se'].concat(ratio?[]:['n','s','w','e']).map(h=>`<div class="hdl ${h}" data-h="${h}"></div>`).join('')}</div></div>`;
+    $('#cropH').textContent=ratio?'Arrastra las esquinas para recortar y el marco para moverlo':'Arrastra las esquinas o los lados para recortar';
+    rectEl=$('#cRect');let drag=null;
+    rectEl.onpointerdown=e=>{e.preventDefault();rectEl.setPointerCapture(e.pointerId);rectEl.classList.add('drag');$('#cBox').classList.add('drag');drag={h:e.target.dataset.h||'move',x:e.clientX,y:e.clientY,r:{...r}}};
+    rectEl.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,o=drag.r,h=drag.h;let n={...o};
+      if(h==='move'){n.x=Math.min(Math.max(0,o.x+dx),W-o.w);n.y=Math.min(Math.max(0,o.y+dy),H-o.h)}
+      else if(ratio){
+        // con proporción fija, la esquina contraria queda en su lugar
+        const sx=h.includes('e')?1:-1,sy=h.includes('s')?1:-1,ax=sx>0?o.x:o.x+o.w,ay=sy>0?o.y:o.y+o.h;
+        let w=o.w+Math.max(sx*dx,sy*dy*ratio);const wmax=Math.min(sx>0?W-ax:ax,(sy>0?H-ay:ay)*ratio);
+        w=Math.min(Math.max(MIN,w),wmax);const hh=w/ratio;n={x:sx>0?ax:ax-w,y:sy>0?ay:ay-hh,w,h:hh};
+      }else{
+        if(h.includes('w')){const x=Math.min(Math.max(0,o.x+dx),o.x+o.w-MIN);n.w=o.w+(o.x-x);n.x=x}
+        if(h.includes('e'))n.w=Math.min(Math.max(MIN,o.w+dx),W-o.x);
+        if(h.includes('n')){const y=Math.min(Math.max(0,o.y+dy),o.y+o.h-MIN);n.h=o.h+(o.y-y);n.y=y}
+        if(h.includes('s'))n.h=Math.min(Math.max(MIN,o.h+dy),H-o.y);
+      }
+      r=n;paint()};
+    rectEl.onpointerup=rectEl.onpointercancel=()=>{drag=null;rectEl.classList.remove('drag');$('#cBox').classList.remove('drag')};
+    reset();
+  }
+  chips();requestAnimationFrame(build);
+  $('#cropReset').onclick=()=>{src=src0;build()};
+  $('#cropRot').onclick=()=>{const c=document.createElement('canvas');c.width=src.height;c.height=src.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);src=c;build()};
   $('#cropNo').onclick=()=>{el.hidden=true};
   $('#cropOk').onclick=()=>{
     const sx=r.x/sc,sy=r.y/sc,sw=r.w/sc,sh=r.h/sc,o=document.createElement('canvas');
-    if(square){o.width=o.height=circle?512:256}else{const k=Math.min(1,800/sw);o.width=Math.round(sw*k);o.height=Math.round(sh*k)}
+    if(circle){o.width=o.height=512}else{const k=Math.min(1,(shape==='wide'?800:400)/Math.max(sw,sh));o.width=Math.max(1,Math.round(sw*k));o.height=Math.max(1,Math.round(sh*k))}
     o.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,o.width,o.height);
     let d=circle?o.toDataURL('image/jpeg',.85):o.toDataURL('image/webp',.9);if(!circle&&!d.startsWith('data:image/webp'))d=o.toDataURL('image/png');
     el.hidden=true;cb(d)};
