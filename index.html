@@ -54,6 +54,63 @@ body{zoom:var(--z,1)}
 .hrowb{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.hleft{font-size:15px;color:#B9C7C2;white-space:nowrap}.hleft b{color:var(--on-deep);font-weight:700}
 .hero .big{font-size:clamp(34px,10vw,44px);font-weight:700;margin:0;line-height:1}
 .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc-ink);border-radius:4px;transition:width .4s}
+.dayc{position:relative;background:var(--card);border-radius:24px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;overflow:hidden}
+.dc-l{display:flex;flex-direction:column;line-height:1}
+.dc-wd{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.dc-n{font:700 64px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:4px 0 2px}
+.dc-m{font-size:15px;color:var(--mute)}
+.dc-b{grid-column:1/-1;font-size:15px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.dc-b .tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--seg)}
+.wx{width:96px;height:86px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.wx .sc{position:absolute;inset:0 0 22px}
+.wx .tmp{font:600 17px 'Space Grotesk',sans-serif;position:relative}
+.wxbtn{height:44px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:13px;padding:0 12px}
+.src{position:absolute;right:12px;bottom:6px;font-size:10px;color:var(--mute);opacity:.7}
+.sun{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#FFC94D;box-shadow:0 0 18px 4px rgba(255,201,77,.45)}
+.sun::before{content:'';position:absolute;inset:-12px;border-radius:50%;background:repeating-conic-gradient(rgba(255,201,77,.85) 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px);animation:spin 14s linear infinite}
+.moon{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;box-shadow:-7px 4px 0 0 #E8E2C8}
+.cloud{position:absolute;width:44px;height:16px;border-radius:10px;background:#C9D3DA;animation:drift 7s ease-in-out infinite alternate}
+.cloud::before,.cloud::after{content:'';position:absolute;background:inherit;border-radius:50%}
+.cloud::before{width:20px;height:20px;left:7px;top:-10px}.cloud::after{width:24px;height:24px;left:18px;top:-14px}
+.cloud.dk{background:#8E9AA4}
+.drop{position:absolute;width:2px;height:10px;border-radius:2px;background:#7FB6F2;animation:fall .8s linear infinite;opacity:.9}
+.flake{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;animation:fall 2.4s linear infinite}
+.bolt{position:absolute;left:46px;top:30px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:16px solid #FFD54F;animation:flash 3s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes drift{from{transform:translateX(-5px)}to{transform:translateX(6px)}}
+@keyframes fall{from{transform:translateY(-6px);opacity:0}20%{opacity:.9}to{transform:translateY(30px);opacity:0}}
+@keyframes flash{0%,86%,100%{opacity:0}88%,92%{opacity:1}}
+.carr{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;margin:0 -20px;padding-left:20px;padding-right:20px;scrollbar-width:none}
+.carr::-webkit-scrollbar{display:none}
+.cd{flex:none;scroll-snap-align:center;width:56px;height:78px;border-radius:18px;border:1.5px solid transparent;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);transition:transform .2s,background .2s}
+.cd small{font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase}
+.cd b{font:700 20px 'Space Grotesk',sans-serif}
+.cd .dots{display:flex;gap:2px;height:6px}.cd .dots i{width:6px;height:6px;border-radius:3px}
+.cd.today{border-color:var(--acc-ink)}
+.cd.late{border-color:var(--late)}
+.cd.sel{background:var(--ink);color:var(--bg);transform:translateY(-2px)}.cd.sel small{color:var(--bg);opacity:.75}
+.dpanel{display:flex;flex-direction:column;gap:8px}
+.dpanel h3{margin:4px 0 0;font-size:16px}
+.mic.orb{animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 10px 24px rgba(20,35,31,.28),0 0 0 0 rgba(95,211,179,.0)}50%{box-shadow:0 10px 24px rgba(20,35,31,.28),0 0 0 10px rgba(95,211,179,.18)}}
+.aorb{position:relative;width:84px;height:84px;margin:4px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9BE8D2,var(--acc) 60%,#1D7A63);box-shadow:0 8px 30px rgba(47,169,138,.35)}
+.aorb i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--acc-ink);opacity:0}
+.aorb[data-st=idle]{animation:orbBreath 3.4s ease-in-out infinite}
+.aorb[data-st=listen] i{animation:ripple 1.6s ease-out infinite}.aorb[data-st=listen] i:nth-child(2){animation-delay:.5s}.aorb[data-st=listen] i:nth-child(3){animation-delay:1s}
+.aorb[data-st=think]{background:conic-gradient(from 0deg,#9BE8D2,var(--acc),#1D7A63,#9BE8D2);animation:spin 1s linear infinite}
+.aorb[data-st=talk]{animation:talk .45s ease-in-out infinite alternate}
+.aorb-t{text-align:center;font-size:13px;color:var(--mute);margin:-4px 0 0}
+@keyframes orbBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes ripple{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+@keyframes talk{from{transform:scale(.96)}to{transform:scale(1.1)}}
+.avb{position:fixed;z-index:6;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9BE8D2,var(--acc) 60%,#1D7A63);box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:none;animation:orbBreath 3.4s ease-in-out infinite}
+.avb[hidden]{display:none}
+.confetti{position:fixed;inset:0;z-index:40;pointer-events:none}
+.picker{position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;flex-direction:column;gap:16px;padding:calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));overflow:auto}
+.picker[hidden]{display:none}
+.pick{border:2px solid var(--line);background:var(--card);border-radius:22px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.pick b{font:700 20px 'Space Grotesk',sans-serif}
+.pick:focus-visible,.pick:hover{border-color:var(--acc-ink)}
 .lbl{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
 .list{display:flex;flex-direction:column;gap:8px}
 .irow{display:flex;align-items:center;gap:8px}.irow .item{flex:1}
@@ -90,6 +147,11 @@ body{zoom:var(--z,1)}
 <div id="installTip" hidden style="padding:12px 20px 0"><div class="banner s-due" style="justify-content:space-between;align-items:center"><span><b>Estás en Safari.</b> Aquí los datos son distintos a los de la app del ícono de inicio. Usa el ícono; si no lo tienes, toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>.</span><button class="x" id="tipClose" aria-label="Cerrar aviso" style="width:36px;height:36px;border-radius:18px;border:0;background:transparent;font-size:18px;color:inherit">✕</button></div></div>
 
 <section class="view" id="v-home">
+<div id="dyn" hidden style="display:flex;flex-direction:column;gap:12px">
+<div class="dayc" id="dayCard"></div>
+<div class="carr" id="carr" aria-label="Días"></div>
+<div class="dpanel" id="dayPanel"></div>
+</div>
 <div class="hero">
 <div class="row"><span>Pagado este mes</span><span id="hCount"></span></div>
 <div class="hrowb"><p class="big num" id="hTotal">$0</p><span class="hleft">falta <b class="num" id="hLeft"></b></span></div>
@@ -126,6 +188,7 @@ body{zoom:var(--z,1)}
 .card{background:var(--card);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .hrow{display:flex;flex-direction:column;gap:6px}.hrow .t{display:flex;justify-content:space-between;font-size:14px}
 .mini{flex:1;background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:13px}.mini div{display:flex;justify-content:space-between;gap:6px}.mini span{color:var(--mute)}
+.bars.big{height:200px}.bars.big .st{height:170px;max-width:22px}.bars .v{font-size:9px;color:var(--mute);height:12px;white-space:nowrap}
 .bars{display:flex;gap:3px;align-items:flex-end;height:110px}.bars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}.bars .st{width:100%;max-width:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:1px;height:96px}.bars i{display:block;border-radius:3px}.bars small{font-size:10px;color:var(--mute)}
 .hbar{height:10px;border-radius:5px;background:var(--seg)}.hbar i{display:block;height:100%;border-radius:5px;background:var(--acc-ink)}
 </style>
@@ -133,7 +196,7 @@ body{zoom:var(--z,1)}
 <div class="pills" style="padding:0" role="group" aria-label="Periodo"><button data-per="month" aria-pressed="true">Este mes</button><button data-per="year" aria-pressed="false">Este año</button></div>
 <div class="hero" id="sGen"></div>
 <div class="row2" id="sKinds"></div>
-<p class="lbl">Próximos pagos</p>
+<p class="lbl" id="sNextL">Próximos pagos</p>
 <div class="card" id="sNext" style="padding:4px 18px;gap:0"></div>
 <div class="card" id="sChart"></div>
 <div class="card"><b id="sByT" style="font-size:15px">En qué se va el dinero</b><div id="sRows" style="display:flex;flex-direction:column;gap:12px"></div></div>
@@ -158,6 +221,19 @@ body{zoom:var(--z,1)}
 <h3 style="margin:0">Tu foto para Personal</h3>
 <div style="display:flex;align-items:center;gap:14px"><img id="mePrev" class="avatar" alt="Tu foto" hidden><span class="note">Sale arriba cuando estás en Personal. Sin foto, ese espacio queda en blanco.</span></div>
 <div class="row2"><label class="btn" style="cursor:pointer">Elegir foto<input id="meFile" type="file" accept="image/*" hidden></label><button class="btn" id="meDel" hidden>Quitar foto</button></div>
+</div>
+<div class="card">
+<h3 style="margin:0">Modo de la app</h3>
+<div class="pills" style="padding:0" role="group" aria-label="Modo"><button data-mode="classic">Clásico</button><button data-mode="dynamic">Dinámico</button></div>
+<p class="note">Clásico: sencillo, con calendario y listas. Dinámico: con el día en grande, el clima, un carrusel de días, animaciones y el asistente. Las funciones son las mismas.</p>
+<div id="dynOpts" style="display:flex;flex-direction:column;gap:10px">
+<span class="note" style="font-weight:600;color:var(--ink)">Asistente</span>
+<div class="pills" style="padding:0;flex-wrap:wrap" role="group" aria-label="Asistente"><button data-av="bubble">Burbuja</button><button data-av="none">Sin asistente</button></div>
+<div class="pills" style="padding:0;flex-wrap:wrap" role="group" aria-label="Tamaño del asistente"><button data-avs="s">Chico</button><button data-avs="m">Mediano</button><button data-avs="l">Grande</button></div>
+<p class="note">Arrastra la burbuja a donde no estorbe; la app recuerda el lugar. Tócala para hablar o escribir.</p>
+<button class="btn" id="wxForget">Quitar mi ubicación del clima</button>
+<p class="note">Clima: datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo.com</a>. La ubicación se usa solo para pedir el clima y se guarda en este teléfono.</p>
+</div>
 </div>
 <div class="card">
 <h3 style="margin:0">Facilidad de uso</h3>
@@ -266,6 +342,15 @@ body{zoom:var(--z,1)}
 .thumb{width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:var(--card)}
 .minis{display:flex;align-items:flex-end;gap:6px;height:70px}.minis i{flex:1;max-width:22px;border-radius:5px 5px 2px 2px;background:var(--acc-ink);opacity:.75;min-height:3px}
 </style>
+<button class="avb" id="avatar" aria-label="Asistente: hablar o escribir" hidden></button>
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickT" hidden>
+<h1 id="pickT" style="margin:0;font-size:28px">¿Cómo quieres ver tu app?</h1>
+<p class="note" style="font-size:15px">Las dos tienen las mismas funciones. Puedes cambiar después en Ajustes.</p>
+<button class="pick" data-pick="classic"><b>Clásico</b><span class="note" style="font-size:14px">Sencillo y claro: lista de pagos, calendario del mes y botones grandes. Casi sin animaciones.</span>
+<span style="display:flex;gap:6px"><i style="flex:1;height:10px;border-radius:5px;background:var(--seg)"></i><i style="flex:2;height:10px;border-radius:5px;background:var(--seg)"></i><i style="flex:1;height:10px;border-radius:5px;background:var(--seg)"></i></span></button>
+<button class="pick" data-pick="dynamic"><b>Dinámico</b><span class="note" style="font-size:14px">Moderno: el día en grande con el clima, un carrusel de días, animaciones, confeti al pagar y un asistente animado.</span>
+<span style="display:flex;gap:8px;align-items:center"><span style="font:700 34px 'Space Grotesk',sans-serif">4</span><span class="sun" style="position:relative;left:auto;top:auto;margin:0 10px"></span><i style="flex:1;height:10px;border-radius:5px;background:var(--acc)"></i></span></button>
+</div>
 <div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
 
 <script>
@@ -285,7 +370,7 @@ const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
 const APP_VERSION='2026.12.04 · fase 4';
-const S={bills:[],pays:[],kind:'negocio',calKind:'all',view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
+const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
 const LS='pagosfijos-v1';
 // IndexedDB guarda mucho más que localStorage (las fotos de comprobantes ocupan espacio).
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('pagosfijos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -426,6 +511,7 @@ function render(){
   document.documentElement.classList.toggle('personal',top&&pers);
   {const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=top&&pers?'#1C2D44':'#14231F'}
   $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
+  renderDyn();
   if(S.view==='home')renderHome();if(S.view==='cal')renderCal();if(S.view==='sum')renderSum();if(S.view==='set')renderSet();
 }
 const CHECK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -512,6 +598,20 @@ function renderSum(){
   $('#sChart').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Gasto por mes</b><span class="note">últimos 12 meses</span></div>
   <div class="bars" role="img" aria-label="Gasto por mes, Negocio y Personal">${ser.map((x,i)=>`<div><div class="st" title="${MES[x.mm.getMonth()]}: ${money(x.n+x.p)}"><i style="height:${x.p/mx*96}px;background:var(--due);opacity:${i===11?1:.6}"></i><i style="height:${x.n/mx*96}px;background:var(--acc-ink);opacity:${i===11?1:.6}"></i></div><small>${MES[x.mm.getMonth()][0].toUpperCase()}</small></div>`).join('')}</div>
   <div style="display:flex;gap:14px;font-size:12px;color:var(--mute)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--acc-ink)"></i> Negocio</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--due)"></i> Personal</span><span style="margin-left:auto">${MES[t.getMonth()]}: ${esc(money(curT))}</span></div>`;
+  const yr=S.per==='year';$('#sNext').hidden=yr;$('#sNextL').hidden=yr;$('#sKinds').hidden=false;
+  // Este año: total del año arriba y gráfica grande de enero a diciembre
+  if(yr){const y=t.getFullYear(),ms=Array.from({length:12},(_,i)=>new Date(y,i,1)),ys=ms.map(mm=>({mm,n:tot('negocio',mm),p:tot('personal',mm)}));
+    const yN=ys.reduce((s,x)=>s+x.n,0),yP=ys.reduce((s,x)=>s+x.p,0),yT=yN+yP,used=ys.filter(x=>x.n+x.p>0),top=used.slice().sort((a,c)=>(c.n+c.p)-(a.n+a.p))[0];
+    const k=v=>v>=1000?'$'+(v/1000).toFixed(1)+'k':'$'+Math.round(v);
+    $('#sGen').innerHTML=`<span style="font-size:13px;color:#B9C7C2">Total pagado en ${y} · Negocio + Personal</span><p class="big num" style="margin:0">${esc(money(yT))}</p>
+    <span style="font-size:13px;color:#B9C7C2">${used.length?`Promedio por mes: ${esc(money(yT/used.length))}${top?` · Mes más alto: ${MES[top.mm.getMonth()]} (${esc(money(top.n+top.p))})`:''}`:'Todavía no hay pagos este año.'}</span>
+    <span style="font-size:13px;color:#B9C7C2">Falta por pagar hoy: <b style="color:#F4F1EA">${esc(money(g.pend+g.late))}</b>${g.late?` · vencido <b style="color:#F4A38E">${esc(money(g.late))}</b>`:''}</span>`;
+    const share=v=>yT?Math.round(v/yT*100)+'%':'0%';
+    $('#sKinds').innerHTML=`<div class="mini"><b style="font-size:14px">Negocio</b><b class="num" style="font-size:20px;color:var(--acc-ink)">${esc(money(yN))}</b><span>${share(yN)} del año</span></div><div class="mini"><b style="font-size:14px">Personal</b><b class="num" style="font-size:20px;color:var(--due)">${esc(money(yP))}</b><span>${share(yP)} del año</span></div>`;
+    const my=Math.max(1,...ys.map(x=>x.n+x.p));
+    $('#sChart').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:15px">Mes por mes · ${y}</b><span class="note">por fecha de pago</span></div>
+    <div class="bars big" role="img" aria-label="Gasto de cada mes de ${y}">${ys.map(x=>{const v=x.n+x.p,cur=x.mm.getMonth()===t.getMonth(),fut=x.mm>curMonth();return `<div><span class="v">${v?k(v):''}</span><div class="st" title="${MES[x.mm.getMonth()]}: ${money(v)}"><i style="height:${x.p/my*170}px;background:var(--due);opacity:${cur?1:.65}"></i><i style="height:${x.n/my*170}px;background:var(--acc-ink);opacity:${cur?1:.65}"></i>${fut?'<i style="height:4px;background:var(--seg)"></i>':''}</div><small style="${cur?'color:var(--ink);font-weight:700':''}">${MES[x.mm.getMonth()].slice(0,3)}</small></div>`}).join('')}</div>
+    <div style="display:flex;gap:14px;font-size:12px;color:var(--mute)"><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--acc-ink)"></i> Negocio</span><span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--due)"></i> Personal</span></div>`}
   const ps=paysInPeriod();
   $('#sByT').textContent='En qué se va el dinero · '+per;
   const by=billsOf('all').map(b=>({b,v:ps.filter(p=>p.billId===b.id).reduce((s,p)=>s+(Number(p.amount)||0),0)})).filter(x=>x.v>0).sort((a,c)=>c.v-a.v).slice(0,8);
@@ -525,7 +625,11 @@ function renderSum(){
   if(dups.length)al=`<div class="warn"><b>Posibles duplicados (${dups.length})</b>${dups.slice(0,5).map(d=>`<span>${esc(payLabel(d.a))} y ${esc(payLabel(d.b))} tienen ${esc(d.t)}.</span>`).join('')}<span>Revísalos; la app no borra nada sola.</span></div>`+al;
   $('#sAlerts').innerHTML=al;
 }
-function renderSet(){$('#speakToggle').checked=S.speak;$('#rmToggle').checked=!!S.rm;
+function renderSet(){$('#speakToggle').checked=S.speak;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(S.mode||'classic'))));
+  document.querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.av===(S.avatar||'bubble'))));
+  document.querySelectorAll('[data-avs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avs===(S.avSize||'m'))));
+  $('#dynOpts').hidden=S.mode!=='dynamic';$('#rmToggle').checked=!!S.rm;
   document.querySelectorAll('[data-tz]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tz===+(S.tz||1))));
   {const biz=S.bizLogo==='none'?'':(S.bizLogo||'logo.webp');$('#bizPrev').innerHTML=biz?`<img src="${esc(biz)}" alt="Logo del negocio" style="max-width:100%;max-height:100%">`:'<span class="note">En blanco</span>';$('#bizDel').hidden=!biz}$('#ver').textContent='Versión '+APP_VERSION;
   $('#mePrev').hidden=!S.photo;if(S.photo)$('#mePrev').src=S.photo;$('#meDel').hidden=!S.photo;
@@ -535,8 +639,8 @@ const histOf=b=>S.pays.filter(p=>p.billId===b.id).sort((a,c)=>a.month<c.month?-1
 
 /* ---------- sheets ---------- */
 let lastFocus=null;
-function openSheet(html){lastFocus=document.activeElement;$('#panel').innerHTML=html;$('#sheet').hidden=false;const f=$('#panel').querySelector('input,textarea,button');f&&f.focus()}
-function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function openSheet(html){lastFocus=document.activeElement;$('#panel').innerHTML=html;$('#sheet').hidden=false;renderAvatar();const f=$('#panel').querySelector('input,textarea,button');f&&f.focus()}
+function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';renderAvatar();lastFocus&&lastFocus.focus&&lastFocus.focus()}
 function toast(msg,kind='ok'){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner toast s-'+kind;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top));z-index:20;max-width:440px;width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.2)';d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 const head=t=>`<div class="ph"><h2 id="sheetTitle">${esc(t)}</h2><button class="x" data-act="close" aria-label="Cerrar">✕</button></div>`;
 
@@ -835,15 +939,92 @@ function createPending(kind,en){const n=pendingNew;if(!n)return'';pendingNew=nul
   const kn=kind==='personal'?'Personal':(en?'Business':'Negocio');
   const r=en?`Saved ${nb.name} in ${kn} and logged ${money(p.amount)}. It repeats every ${nb.day}.`:`Guardé ${nb.name} en ${kn} y registré ${money(p.amount)}. Se repite cada día ${nb.day}.`;
   addMsg('ai',r,`<button class="btn" data-act="edit" data-id="${esc(nb.id)}" style="margin-top:8px;height:44px">${en?'Add website':'Agregar sitio web'}</button>`);speak(r,en);return r}
-function speak(t,en){if(!S.speak||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang=en?'en-US':'es-US';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(t,en){if(!S.speak||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang=en?'en-US':'es-US';u.onend=()=>orbState('idle');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function addMsg(who,text,extra=''){const c=$('#chat');if(!c)return;const d=document.createElement('div');d.className=who;d.textContent=text;if(extra){const w=document.createElement('div');w.innerHTML=extra;d.appendChild(w)}c.appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'})}
 function openVoice(){
-  openSheet(head('Habla o escribe')+`<div class="chat" id="chat"><div class="ai">Dime algo como: "Pagué la luz hoy, 180 dólares", "¿Ya pagué la basura?" o "Agrega el agua, se paga el 15". También en inglés.</div></div>
+  openSheet(head('Habla o escribe')+(dyn()?'<div class="aorb" id="aorb" data-st="idle" aria-hidden="true"><i></i><i></i><i></i></div><p class="aorb-t" id="aorbT" aria-live="polite">Lista para ayudarte</p>':'')+`<div class="chat" id="chat"><div class="ai">Dime algo como: "Pagué la luz hoy, 180 dólares", "¿Ya pagué la basura?" o "Agrega el agua, se paga el 15". También en inglés.</div></div>
   <form id="voiceForm" style="display:flex;gap:8px;align-items:flex-end"><label class="field" style="flex:1">Mensaje<textarea id="vText" rows="2" placeholder="Toca aquí y usa el micrófono del teclado"></textarea></label>
   <button class="btn pri" type="submit" style="height:48px">Enviar</button></form>`);
-  $('#voiceForm').onsubmit=e=>{e.preventDefault();const v=$('#vText').value;$('#vText').value='';handleText(v)};
+  $('#voiceForm').onsubmit=e=>{e.preventDefault();const v=$('#vText').value;$('#vText').value='';
+    if(!dyn()||!v.trim()){handleText(v);return}
+    orbState('think');setTimeout(()=>{handleText(v);orbState('talk');if(!S.speak)setTimeout(()=>orbState('idle'),1600)},reduced()?0:650)};
+  $('#vText').addEventListener('input',()=>{if(dyn())orbState($('#vText').value?'listen':'idle')});
+  $('#vText').addEventListener('focus',()=>{if(dyn())orbState('listen')});
+  $('#vText').addEventListener('blur',()=>{if(dyn()&&$('#aorb')&&$('#aorb').dataset.st==='listen')orbState('idle')});
   $('#vText').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#voiceForm').requestSubmit()}});
 }
+
+/* ---------- modo Dinámico ---------- */
+const dyn=()=>S.mode==='dynamic';
+const reduced=()=>!!S.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Pagos de un día concreto (de la categoría que estás viendo)
+function dayBills(d){const m=new Date(d.getFullYear(),d.getMonth(),1);return kindBills().filter(b=>dueIn(b,m)&&+dueDate(b,m)===+d).map(b=>({b,st:status(b,m),m}))}
+let carrDone=false;
+function renderDyn(){
+  const on=dyn()&&S.view==='home';$('#dyn').hidden=!on;
+  $('#micBtn').classList.toggle('orb',dyn()&&!reduced());
+  renderAvatar();
+  if(!on)return;
+  const t=today(),sel=S.daySel?parseYmd(S.daySel):t;
+  // Tarjeta del día: día de la semana chico, número grande, clima y lo que hay que pagar hoy
+  const tb=dayBills(t),tot=tb.reduce((s,x)=>s+(x.st.k==='ok'?0:(needOf(x.b,x.st.p)||dueAmt(x.b,x.st.p)||0)),0);
+  const late=kindBills().filter(b=>debtOf(b,curMonth()).owe>0).length;
+  let sum=tb.length?`Hoy: ${tb.length} ${tb.length===1?'pago':'pagos'} · ${money(tot)}`:'Nada vence hoy';
+  if(!tb.length){const nx=kindBills().map(b=>{for(let i=0;i<2;i++){const mm=addMonth(curMonth(),i);if(!dueIn(b,mm))continue;const dd=dueDate(b,mm),p=recOf(b,ym(mm));if(dd>t&&!isPaid(b,p))return{b,dd}}return null}).filter(Boolean).sort((a,c)=>a.dd-c.dd)[0];if(nx)sum+=` · próximo: ${nx.b.name} el ${nx.dd.getDate()}`}
+  $('#dayCard').innerHTML=`<div class="dc-l"><span class="dc-wd">${DIA[t.getDay()]}</span><span class="dc-n">${t.getDate()}</span><span class="dc-m">${MES[t.getMonth()]} ${t.getFullYear()}</span></div>
+  <div class="wx" id="wx">${wxHTML()}</div>
+  <div class="dc-b"><span>${esc(sum)}</span>${late?`<span class="tag t-late">${late} con atraso</span>`:''}</div>${wxData()?'<span class="src">Open-Meteo</span>':''}`;
+  // Carrusel de días: 7 días atrás y 30 adelante
+  let h='';for(let i=-7;i<=30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),bs=dayBills(d);
+    const dots=bs.slice(0,3).map(x=>`<i class="d-${x.st.k}"></i>`).join(''),lt=bs.some(x=>x.st.k==='late');
+    const lab=`${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}${bs.length?', '+bs.length+(bs.length===1?' pago':' pagos'):''}${lt?', vencido':''}`;
+    h+=`<button class="cd${+d===+t?' today':''}${lt?' late':''}${+d===+sel?' sel':''}" data-cd="${ymd(d)}" aria-label="${esc(lab)}" aria-pressed="${+d===+sel}"><small>${DIA[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><span class="dots">${dots}</span></button>`}
+  const carr=$('#carr'),keep=carr.scrollLeft;carr.innerHTML=h;
+  if(!carrDone){carrDone=true;requestAnimationFrame(()=>{const el=carr.querySelector('.cd.today');if(el)el.scrollIntoView({inline:'center',block:'nearest',behavior:reduced()?'auto':'smooth'})})}else carr.scrollLeft=keep;
+  // Panel del día elegido
+  const bs=dayBills(sel),st=k=>bs.filter(x=>x.st.k===k).length;
+  const totSel=bs.reduce((s,x)=>s+(x.st.k==='ok'?paidAmt(x.st.p):(needOf(x.b,x.st.p)||dueAmt(x.b,x.st.p)||0)),0);
+  const title=(+sel===+t?'Hoy · ':'')+DIA[sel.getDay()]+' '+sel.getDate()+' de '+MES[sel.getMonth()];
+  $('#dayPanel').innerHTML=`<h3>${esc(title[0].toUpperCase()+title.slice(1))}</h3>`+(bs.length?`<p class="note">${bs.length} ${bs.length===1?'pago':'pagos'} · ${esc(money(totSel))} · ${st('ok')} pagado · ${st('late')} vencido · ${bs.length-st('ok')-st('late')} pendiente</p>`+bs.map(x=>itemHTML(x.b,x.st,x.m)).join(''):'<div class="empty" style="padding:14px">Nada vence este día.</div>')+`<button class="btn" data-act="addDay2">+ Agregar pago para este día</button>`;
+}
+// ---------- clima (Open-Meteo, sin clave; la ubicación se queda en el teléfono) ----------
+const WXK='pf-wx';
+const wxData=()=>{try{return JSON.parse(localStorage.getItem(WXK)||'null')}catch(e){return null}};
+function wxKind(c,day){if([95,96,99].includes(c))return'storm';if((c>=71&&c<=77)||c===85||c===86)return'snow';if((c>=51&&c<=67)||(c>=80&&c<=82))return'rain';if(c===3||c===45||c===48)return'cloud';if(c===1||c===2)return day?'partly':'cloudnight';return day?'sun':'moon'}
+const WXNAME={storm:'Tormenta',snow:'Nieve',rain:'Lluvia',cloud:'Nublado',partly:'Parcialmente nublado',cloudnight:'Nubes',sun:'Soleado',moon:'Despejado'};
+function wxScene(k){const dr=(n,cls,spd)=>Array.from({length:n},(_,i)=>`<i class="${cls}" style="left:${20+i*(56/n)}px;top:${34+(i%2)*4}px;animation-delay:${(i*spd).toFixed(2)}s"></i>`).join('');
+  const cl=(x,y,dk)=>`<i class="cloud${dk?' dk':''}" style="left:${x}px;top:${y}px"></i>`;
+  return {sun:'<i class="sun"></i>',moon:'<i class="moon"></i>',partly:'<i class="sun" style="left:38%;top:40%"></i>'+cl(36,34),cloudnight:'<i class="moon" style="left:38%;top:38%"></i>'+cl(36,34),cloud:cl(16,26)+cl(40,36,1),rain:cl(26,20,1)+dr(5,'drop',.16),snow:cl(26,20)+dr(5,'flake',.45),storm:cl(26,18,1)+'<i class="bolt"></i>'+dr(4,'drop',.2)}[k]||''}
+function wxHTML(){const w=wxData();if(!w||!w.data)return`<button class="wxbtn" data-act="wx">Ver el clima</button>`;
+  const k=wxKind(w.data.code,w.data.day);if(Date.now()-w.t>36e5&&!wxBusy)setTimeout(()=>fetchWeather(w.lat,w.lon),0);
+  return`<div class="sc" role="img" aria-label="${WXNAME[k]}, ${Math.round(w.data.temp)} grados">${wxScene(k)}</div><span class="tmp">${Math.round(w.data.temp)}°</span>`}
+let wxBusy=false;
+async function fetchWeather(lat,lon){wxBusy=true;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,is_day&temperature_unit=fahrenheit`);const j=await r.json();
+  if(j&&j.current){localStorage.setItem(WXK,JSON.stringify({lat,lon,t:Date.now(),data:{temp:j.current.temperature_2m,code:j.current.weather_code,day:!!j.current.is_day}}));renderDyn()}}catch(e){}finally{wxBusy=false}}
+function askWeather(){if(!navigator.geolocation){toast('Este teléfono no da la ubicación','due');return}
+  navigator.geolocation.getCurrentPosition(p=>fetchWeather(p.coords.latitude,p.coords.longitude),()=>toast('Sin permiso de ubicación no se puede mostrar el clima','due'),{maximumAge:36e5,timeout:15000})}
+// ---------- celebraciones ----------
+function dynCelebrate(b){
+  if(!dyn()||reduced())return;
+  const allPaid=b&&kindBills().filter(x=>dueIn(x,curMonth())).every(x=>isPaid(x,recOf(x,ym(curMonth())))||(recOf(x,ym(curMonth()))||{}).skipped)&&kindBills().every(x=>leftOf(x)<=0);
+  const c=document.createElement('canvas');c.className='confetti';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+  const W=c.width=innerWidth*2,H=c.height=innerHeight*2,x=c.getContext('2d'),N=allPaid?150:60,dur=allPaid?1700:950;
+  const cols=['#5FD3B3','#F2C27A','#8DB4F0','#F4A38E','#EEF2EF'],ps=Array.from({length:N},()=>({x:W/2+(Math.random()-.5)*W*.2,y:H*.55,vx:(Math.random()-.5)*28,vy:-Math.random()*40-18,s:8+Math.random()*10,r:Math.random()*6,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();(function f(now){const k=(now-t0)/dur;x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=1.6;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.globalAlpha=Math.max(0,1-k);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(k<1)requestAnimationFrame(f);else c.remove()})(t0);
+  if(allPaid)setTimeout(()=>toast('¡Todo pagado este mes!'),400);
+}
+// ---------- asistente: burbuja arrastrable ----------
+function renderAvatar(){const a=$('#avatar'),on=dyn()&&S.avatar!=='none'&&(S.view==='home'||S.view==='cal')&&$('#sheet').hidden;a.hidden=!on;if(!on)return;
+  const sz={s:48,m:60,l:76}[S.avSize||'m'];a.style.width=a.style.height=sz+'px';
+  const pos=S.avPos||{x:.9,y:.8};a.style.left=Math.round(pos.x*(innerWidth-sz))+'px';a.style.top=Math.round(pos.y*(innerHeight-sz))+'px'}
+(()=>{const a=$('#avatar');let d=null;
+  a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,l:a.offsetLeft,t:a.offsetTop,moved:false}};
+  a.onpointermove=e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6)d.moved=true;if(!d.moved)return;
+    const sz=a.offsetWidth;a.style.left=Math.min(innerWidth-sz,Math.max(0,d.l+dx))+'px';a.style.top=Math.min(innerHeight-sz-80,Math.max(0,d.t+dy))+'px'};
+  a.onpointerup=e=>{if(!d)return;const sz=a.offsetWidth;if(d.moved){S.avPos={x:a.offsetLeft/Math.max(1,innerWidth-sz),y:a.offsetTop/Math.max(1,innerHeight-sz)};persist()}else openVoice();d=null};
+  addEventListener('resize',()=>renderAvatar());})();
+// Estados del asistente en la ventana de voz: reposo, escucha, pensando, respondiendo
+function orbState(st){const o=$('#aorb');if(!o)return;o.dataset.st=st;const t=$('#aorbT');if(t)t.textContent={idle:'Lista para ayudarte',listen:'Escuchando…',think:'Pensando…',talk:'Respondiendo…'}[st]}
 
 /* ---------- avisos en el calendario del iPhone (.ics) ---------- */
 const icsEsc=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
@@ -896,6 +1077,11 @@ async function exportCSV(all){
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const k=e.target.closest('[data-kind]');if(k&&k.closest('#pills')){if(S.view==='cal'){S.calKind=k.dataset.kind}else S.kind=k.dataset.kind;persist();render();return}
+  const md=e.target.closest('[data-mode]');if(md){S.mode=md.dataset.mode;persist();render();return}
+  const pk=e.target.closest('[data-pick]');if(pk){S.mode=pk.dataset.pick;$('#picker').hidden=true;persist();render();toast(S.mode==='dynamic'?'Modo Dinámico. Puedes cambiarlo en Ajustes.':'Modo Clásico. Puedes cambiarlo en Ajustes.');return}
+  const av=e.target.closest('[data-av]');if(av){S.avatar=av.dataset.av;persist();render();return}
+  const avs=e.target.closest('[data-avs]');if(avs){S.avSize=avs.dataset.avs;persist();render();return}
+  const cd=e.target.closest('[data-cd]');if(cd){S.daySel=cd.dataset.cd;renderDyn();return}
   const tz=e.target.closest('[data-tz]');if(tz){S.tz=+tz.dataset.tz;persist();render();return}
   const per=e.target.closest('[data-per]');if(per){S.per=per.dataset.per;render();return}
   const tab=e.target.closest('.tab');if(tab){S.view=tab.dataset.view;render();window.scrollTo(0,0);return}
@@ -910,6 +1096,8 @@ document.addEventListener('click',e=>{
     mBack:()=>openBill(id),
     mPaid:()=>{const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b)return;if(isPaid(b,p)){openBill(id);return}
       if(isVar(b)||dueAmt(b,p)==null){openPaid(id,m);return}payMonth(b,m,needOf(b,p),m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);openBill(id);toast('Pagado ✓ '+mesTxt(m))},
+    addDay2:()=>{const d=parseYmd(S.daySel||ymd(today()));openBillForm({kind:S.kind,remind:3,day:d.getDate(),start:ym(d)})},
+    wx:()=>askWeather(),
     addDay:()=>{const d=S.calSel||today();openBillForm({kind:S.calKind==='all'?S.kind:S.calKind,remind:3,day:d.getDate(),start:ym(S.calMonth)})},
     openB:()=>openBill(id,m),
     icsOne:()=>{const b=S.bills.find(x=>x.id===id);if(b)exportICS([b],'aviso-'+squash(b.name||'pago')+'.ics')},
@@ -1026,6 +1214,7 @@ $('#meFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 $('#bizFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const cv=await trimImage(f);openCropper(cv,'wide',d=>{S.bizLogo=d;persist();render();toast('Logo guardado')})}catch(err){toast('No se pudo abrir esa imagen','due')}};
 $('#bizDel').onclick=()=>{S.bizLogo='none';persist();render();toast('Logo quitado','due')};
 $('#meDel').onclick=()=>{S.photo='';persist();render();toast('Foto quitada','due')};
+$('#wxForget').onclick=()=>{try{localStorage.removeItem(WXK)}catch(e){}render();toast('Ubicación del clima borrada','due')};
 $('#rmToggle').onchange=e=>{S.rm=e.target.checked;persist();render()};
 $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
 $('#exportBtn').onclick=()=>exportCSV(false);
@@ -1044,7 +1233,7 @@ $('#tipClose').onclick=()=>{$('#installTip').hidden=true;try{sessionStorage.setI
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 render();
-loadState().then(render);
+loadState().then(()=>{render();if(!S.mode)$('#picker').hidden=false});
 // Al volver a la app, refresca los estados (vence hoy, atrasado…)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 }
