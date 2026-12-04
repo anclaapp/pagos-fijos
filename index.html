@@ -71,7 +71,7 @@ button{cursor:pointer}
 .banner{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
 </style>
 <div class="app">
-<div class="brand" id="brand"><img id="brandLogo" src="logo.webp" alt="Uncle Bill's Diner" width="900" height="413"><img id="brandPhoto" class="avatar" alt="Tu foto" hidden></div>
+<div class="brand" id="brand"><img id="brandLogo" src="logo.webp" alt="Logo del negocio"><img id="brandPhoto" class="avatar" alt="Tu foto" hidden></div>
 <header class="top">
 <h1 id="title">Pagos</h1>
 <button class="addr" id="addBtn" aria-label="Nuevo pago">+</button>
@@ -144,6 +144,11 @@ button{cursor:pointer}
 <p class="note" id="icsNote">Si cambias una fecha o agregas un pago, vuelve a tocar el botón. Si no aparece Calendario al compartir, escoge Guardar en Archivos y abre el archivo desde ahí.</p>
 </div>
 <div class="card">
+<h3 style="margin:0">Logo del negocio</h3>
+<div style="display:flex;align-items:center;gap:14px"><div id="bizPrev" style="width:120px;height:60px;flex:none;border-radius:12px;background:var(--seg);display:flex;align-items:center;justify-content:center;overflow:hidden"></div><span class="note">Sale arriba cuando estás en Negocio. Sin logo, ese espacio queda en blanco.</span></div>
+<div class="row2"><label class="btn" style="cursor:pointer">Elegir logo<input id="bizFile" type="file" accept="image/*" hidden></label><button class="btn" id="bizDel">Quitar logo</button></div>
+</div>
+<div class="card">
 <h3 style="margin:0">Tu foto para Personal</h3>
 <div style="display:flex;align-items:center;gap:14px"><img id="mePrev" class="avatar" alt="Tu foto" hidden><span class="note">Sale arriba cuando estás en Personal. Sin foto, ese espacio queda en blanco.</span></div>
 <div class="row2"><label class="btn" style="cursor:pointer">Elegir foto<input id="meFile" type="file" accept="image/*" hidden></label><button class="btn" id="meDel" hidden>Quitar foto</button></div>
@@ -202,7 +207,7 @@ button{cursor:pointer}
 .crop{position:fixed;inset:0;z-index:30;background:#0A1210;display:flex;align-items:center;justify-content:center;padding:20px}
 .crop[hidden]{display:none}
 .cropin{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;color:#EEF2EF}
-.cropbox{position:relative;width:100%;aspect-ratio:1;border-radius:4px;overflow:hidden}
+.cropbox{position:relative;width:100%;aspect-ratio:1;border-radius:4px;overflow:hidden;background:#22322F}
 .cropbox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .cropmask{position:absolute;inset:6%;pointer-events:none;box-shadow:0 0 0 999px rgba(5,10,9,.6);border:2px solid rgba(255,255,255,.85)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -246,13 +251,13 @@ const LS='pagosfijos-v1';
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('pagosfijos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const st=t.objectStore('kv');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
-const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||''});
+const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||''});
 function persist(){
   idb.set('state',snapshot()).catch(()=>{});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
-  try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
+  try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bizLogo:S.bizLogo&&S.bizLogo!=='none'?'':S.bizLogo,bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
-function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||''}
+function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||''}
 // Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
 // Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
 function migrate(){
@@ -372,8 +377,10 @@ function render(){
   document.querySelectorAll('#pills [data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kv));
   $('#pills [data-kind=all]').hidden=S.view!=='cal';$('#pills').hidden=!top;
   // Logo del diner en Negocio; en Personal, la foto si existe (sin foto queda en blanco)
-  $('#brandLogo').hidden=pers;$('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
-  $('#brand').hidden=!top||(pers&&!S.photo);
+  // Logo del negocio: el que elijas en Ajustes; sin elegir, el del diner; 'none' = en blanco
+  const biz=S.bizLogo==='none'?'':(S.bizLogo||'logo.webp');if(biz&&$('#brandLogo').getAttribute('src')!==biz)$('#brandLogo').src=biz;
+  $('#brandLogo').hidden=pers||!biz;$('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
+  $('#brand').hidden=!top||(pers?!S.photo:!biz);
   $('#addBtn').hidden=S.view!=='home';
   $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
   if(S.view==='home')renderHome();if(S.view==='cal')renderCal();if(S.view==='sum')renderSum();if(S.view==='set')renderSet();
@@ -473,7 +480,8 @@ function renderSum(){
   billsOf('all').forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&dueAmt(b,p)>0);if(h.length<3)return;const last=dueAmt(b,h[h.length-1]),prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+dueAmt(b,p),0)/prev.length;const pct=Math.round((last-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
   $('#sAlerts').innerHTML=al;
 }
-function renderSet(){$('#speakToggle').checked=S.speak;$('#ver').textContent='Versión '+APP_VERSION;
+function renderSet(){$('#speakToggle').checked=S.speak;
+  {const biz=S.bizLogo==='none'?'':(S.bizLogo||'logo.webp');$('#bizPrev').innerHTML=biz?`<img src="${esc(biz)}" alt="Logo del negocio" style="max-width:100%;max-height:100%">`:'<span class="note">En blanco</span>';$('#bizDel').hidden=!biz}$('#ver').textContent='Versión '+APP_VERSION;
   $('#mePrev').hidden=!S.photo;if(S.photo)$('#mePrev').src=S.photo;$('#meDel').hidden=!S.photo;
   const ar=S.bills.filter(b=>b.archived);$('#archCard').hidden=!ar.length;
   $('#archList').innerHTML=ar.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(b.name)} <small class="note">${b.kind==='personal'?'Personal':'Negocio'}</small></span><button class="btn" data-act="unarch" data-id="${esc(b.id)}" style="height:44px">Restaurar</button></div>`).join('')}
@@ -864,12 +872,13 @@ function openCropper(src,shape,cb){
     <div class="cropbox"><canvas id="cropCan" width="600" height="600" aria-label="Vista del recorte"></canvas><div class="cropmask" id="cropMask"></div></div>
     <label class="field" style="color:#A9B8B3">Tamaño<input id="cropZ" type="range" min="0.3" max="5" step="0.01" value="1" style="height:auto;padding:0;accent-color:#2FA98A"></label>
     <div class="row2"><button type="button" class="btn" id="cropNo">Cancelar</button><button type="button" class="btn acc" id="cropOk">Usar</button></div></div></div>`);el=$('#crop')}
-  const c=$('#cropCan'),x=c.getContext('2d'),N=600,inner=N*.88,circle=shape==='circle';
-  const fit=circle?Math.max(inner/src.width,inner/src.height):Math.min(inner*.9/src.width,inner*.9/src.height);
+  const c=$('#cropCan'),x=c.getContext('2d'),N=600,circle=shape==='circle',wide=shape==='wide',RW=N*.88,RH=wide?N*.44:N*.88;
+  const fit=circle?Math.max(RW/src.width,RH/src.height):Math.min(RW*.92/src.width,RH*.92/src.height);
+  const mk=$('#cropMask');mk.style.inset=wide?`${(N-RH)/2/N*100}% 6%`:'6%';
   const st={z:1,x:0,y:0},z=$('#cropZ');z.value=1;
-  $('#cropMask').style.borderRadius=circle?'50%':'18%';
-  $('#cropT').textContent=circle?'Ajusta tu foto':'Ajusta el logo';
-  const draw=()=>{x.fillStyle=circle?'#22322F':'#fff';x.fillRect(0,0,N,N);const sc=fit*st.z,w=src.width*sc,h=src.height*sc;x.drawImage(src,N/2-w/2+st.x,N/2-h/2+st.y,w,h)};
+  mk.style.borderRadius=circle?'50%':wide?'14px':'18%';
+  $('#cropT').textContent=circle?'Ajusta tu foto':wide?'Ajusta el logo del negocio':'Ajusta el logo';
+  const draw=()=>{x.clearRect(0,0,N,N);if(!wide){x.fillStyle=circle?'#22322F':'#fff';x.fillRect(0,0,N,N)}const sc=fit*st.z,w=src.width*sc,h=src.height*sc;x.drawImage(src,N/2-w/2+st.x,N/2-h/2+st.y,w,h)};
   z.oninput=()=>{st.z=+z.value;draw()};
   const pts=new Map();
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})};
@@ -880,13 +889,15 @@ function openCropper(src,shape,cb){
   c.onpointerup=c.onpointercancel=e=>{pts.delete(e.pointerId)};
   const close=()=>{el.hidden=true};
   $('#cropNo').onclick=close;
-  $('#cropOk').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=256;const off=(N-inner)/2;o.getContext('2d').drawImage(c,off,off,inner,inner,0,0,256,256);
+  $('#cropOk').onclick=()=>{const o=document.createElement('canvas');o.width=wide?600:256;o.height=wide?300:256;o.getContext('2d').drawImage(c,(N-RW)/2,(N-RH)/2,RW,RH,0,0,o.width,o.height);
     let d=circle?o.toDataURL('image/jpeg',.85):o.toDataURL('image/webp',.9);if(!circle&&!d.startsWith('data:image/webp'))d=o.toDataURL('image/png');close();cb(d)};
   el.hidden=false;draw();$('#cropOk').focus();
 }
 // Foto para Personal: recorte cuadrado de 256 px
 function squareData(file,size){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=URL.createObjectURL(file)})}
 $('#meFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const cv=await loadCanvas(f,1600);openCropper(cv,'circle',d=>{S.photo=d;persist();render();toast('Foto guardada')})}catch(err){toast('No se pudo abrir esa foto','due')}};
+$('#bizFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const cv=await trimImage(f);openCropper(cv,'wide',d=>{S.bizLogo=d;persist();render();toast('Logo guardado')})}catch(err){toast('No se pudo abrir esa imagen','due')}};
+$('#bizDel').onclick=()=>{S.bizLogo='none';persist();render();toast('Logo quitado','due')};
 $('#meDel').onclick=()=>{S.photo='';persist();render();toast('Foto quitada','due')};
 $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
 $('#exportBtn').onclick=()=>exportCSV(false);
