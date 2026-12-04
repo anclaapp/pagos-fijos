@@ -16,7 +16,7 @@
 <style>
 /* VOICE calm, exact, money-tool  IDEA a ledger card in your pocket  PICTURE the month's progress card + list
    COLOUR deep green, cream, teal accent; amber/red only for status  TYPE Space Grotesk numbers, Inter text  LAYOUT one phone column, bottom tabs */
-:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0F1A17);--card:light-dark(#FBFAF6,#18282A);--ink:light-dark(#14231F,#EEF2EF);--mute:light-dark(#4A5A55,#A9B8B3);--line:light-dark(#E3DED2,#2A3B38);--deep:light-dark(#14231F,#1F3530);--on-deep:#F4F1EA;--acc:#2FA98A;--acc-ink:light-dark(#1D7A63,#5FD3B3);--ok-bg:light-dark(#CDEFE3,#173F34);--ok:light-dark(#0F5A47,#8EE3C8);--due-bg:light-dark(#FBE2BC,#3E2E12);--due:light-dark(#7A4A06,#F2C27A);--late-bg:light-dark(#F6CFC4,#45201A);--late:light-dark(#8A2A12,#F4A38E);--seg:light-dark(#E3DED2,#22322F);--sheet:light-dark(#FFFFFF,#22383A)}
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0F1A17);--card:light-dark(#FBFAF6,#18282A);--ink:light-dark(#14231F,#EEF2EF);--mute:light-dark(#4A5A55,#A9B8B3);--line:light-dark(#E3DED2,#2A3B38);--deep:light-dark(#14231F,#1F3530);--on-deep:#F4F1EA;--acc:#2FA98A;--acc-ink:light-dark(#1D7A63,#5FD3B3);--ok-bg:light-dark(#CDEFE3,#173F34);--ok:light-dark(#0F5A47,#8EE3C8);--due-bg:light-dark(#FBE2BC,#3E2E12);--due:light-dark(#7A4A06,#F2C27A);--late-bg:light-dark(#F6CFC4,#45201A);--late:light-dark(#8A2A12,#F4A38E);--seg:light-dark(#E3DED2,#22322F);--sheet:light-dark(#FFFFFF,#22383A);--ring:light-dark(#A9B8B3,#4A5A55)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -30,27 +30,34 @@ button{cursor:pointer}
 <body>
 <style>
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:96px}
-.brand{display:flex;justify-content:center;padding:12px 20px 0}.brand[hidden]{display:none}
-.brand img{width:min(150px,40vw);height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.22))}
-.top{padding:16px 20px 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.kick{margin:0;font-size:13px;font-weight:600;color:var(--acc-ink)}
-.top h1{margin:2px 0 0;font-size:30px;line-height:1.05}
+.brand{display:flex;justify-content:center;padding:14px 20px 0}.brand[hidden]{display:none}
+.brand #brandLogo{width:min(120px,34vw);height:auto;filter:drop-shadow(0 6px 12px rgba(0,0,0,.22))}
+.me{width:72px;height:72px;border-radius:36px;object-fit:cover;flex:none;background:var(--seg)}
+.top{padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{margin:0;font-size:28px;line-height:1.1}
+.addr{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:26px;line-height:1;flex:none;display:flex;align-items:center;justify-content:center;padding:0 0 2px}
+.pills{display:flex;gap:6px;padding:10px 20px 0}
+.pills button{height:40px;padding:0 15px;border-radius:20px;border:0;background:transparent;color:var(--mute);font-weight:600;font-size:14px;transition:background .25s,color .25s}
+.pills button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .seg{display:flex;background:var(--seg);border-radius:14px;padding:4px;margin:12px 20px 0}
 .seg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .view{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .hero{background:var(--deep);color:var(--on-deep);border-radius:24px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
 .hero .row{display:flex;justify-content:space-between;font-size:14px;color:#B9C7C2}
-.hero .left{font-size:15px;color:var(--on-deep)}
+.hrowb{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.hleft{font-size:15px;color:#B9C7C2;white-space:nowrap}.hleft b{color:var(--on-deep);font-weight:700}
 .hero .big{font-size:clamp(34px,10vw,44px);font-weight:700;margin:0;line-height:1}
 .bar{height:8px;border-radius:4px;background:#2C443E;overflow:hidden}.bar i{display:block;height:100%;background:#5FD3B3;border-radius:4px;transition:width .4s}
 .lbl{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
 .list{display:flex;flex-direction:column;gap:8px}
 .irow{display:flex;align-items:center;gap:8px}.irow .item{flex:1}
-.chk{width:48px;height:48px;flex:none;border-radius:24px;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--mute)}
-.chk.on{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
-.item{display:flex;align-items:center;gap:14px;background:var(--card);border:0;border-radius:18px;padding:12px 16px;text-align:left;width:100%}
-.tile{width:44px;height:44px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font:700 18px 'Space Grotesk',sans-serif}
+.chk{width:46px;height:46px;flex:none;border-radius:23px;border:2px solid var(--ring);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.chk.on{background:var(--acc-ink);border-color:transparent;color:var(--bg)}.chk.c-due{border-color:var(--due);color:var(--due)}.chk.c-late{border-color:var(--late);color:var(--late)}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid transparent;border-radius:18px;padding:11px 14px;text-align:left;width:100%;transition:border-color .25s}
+.item.st-due{border-color:var(--due)}.item.st-late{border-color:var(--late)}.item.st-ok{border-color:var(--acc-ink)}
+.item.st-due .amt{color:var(--due)}.item.st-late .amt{color:var(--late)}.item.st-ok .amt{color:var(--acc-ink)}
+.tile{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;font:700 17px 'Space Grotesk',sans-serif;background:var(--seg);color:var(--mute);overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:contain;background:#fff}
 .s-ok{background:var(--ok-bg);color:var(--ok)}.s-part,.s-confirm{background:var(--due-bg);color:var(--due)}.s-due{background:var(--due-bg);color:var(--due)}.s-late{background:var(--late-bg);color:var(--late)}.s-wait,.s-skip,.s-off,.s-auth{background:var(--seg);color:var(--mute)}
 .t-ok{color:var(--ok)}.t-part,.t-confirm{color:var(--due)}.t-due{color:var(--due)}.t-late{color:var(--late)}.t-wait,.t-skip,.t-off,.t-auth{color:var(--mute)}
 .item .mid{flex:1;display:flex;flex-direction:column;gap:2px}.item b{font-size:16px}.item small{font-size:13px;font-weight:600}
@@ -64,12 +71,13 @@ button{cursor:pointer}
 .banner{border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;display:flex;gap:10px;align-items:flex-start}
 </style>
 <div class="app">
-<div class="brand" id="brand"><img src="logo.webp" alt="Uncle Bill's Diner" width="900" height="413"></div>
+<div class="brand" id="brand"><img id="brandLogo" src="logo.webp" alt="Uncle Bill's Diner" width="900" height="413"><img id="brandPhoto" class="me" alt="Tu foto" hidden></div>
 <header class="top">
-<div><p class="kick" id="kick"></p><h1 id="title">Pagos del mes</h1></div>
-<button class="btn" id="addBtn" style="height:44px;border-radius:999px">+ Nuevo</button>
+<h1 id="title">Pagos</h1>
+<button class="addr" id="addBtn" aria-label="Nuevo pago">+</button>
 </header>
-<div class="seg" role="group" aria-label="Tipo de pagos">
+<div class="pills" id="pills" role="group" aria-label="Categoría">
+<button data-kind="all" aria-pressed="false" hidden>Todo</button>
 <button data-kind="negocio" aria-pressed="true">Negocio</button>
 <button data-kind="personal" aria-pressed="false">Personal</button>
 </div>
@@ -78,10 +86,8 @@ button{cursor:pointer}
 <section class="view" id="v-home">
 <div class="hero">
 <div class="row"><span>Pagado este mes</span><span id="hCount"></span></div>
-<p class="big num" id="hTotal">$0</p>
+<div class="hrowb"><p class="big num" id="hTotal">$0</p><span class="hleft">falta <b class="num" id="hLeft"></b></span></div>
 <div class="bar"><i id="hBar" style="width:0"></i></div>
-<div class="row left"><span>Falta por pagar</span><b class="num" id="hLeft"></b></div>
-<div class="row"><span id="hMissing"></span></div>
 </div>
 <div id="alerts"></div>
 <p class="lbl">Este mes</p>
@@ -132,6 +138,11 @@ button{cursor:pointer}
 <p class="note" id="icsNote">Si cambias una fecha o agregas un pago, vuelve a tocar el botón. Si no aparece Calendario al compartir, escoge Guardar en Archivos y abre el archivo desde ahí.</p>
 </div>
 <div class="card">
+<h3 style="margin:0">Foto para Personal</h3>
+<div style="display:flex;align-items:center;gap:14px"><img id="mePrev" class="me" alt="Tu foto" hidden><span class="note">Sale arriba cuando estás en Personal. Sin foto, ese espacio queda en blanco.</span></div>
+<div class="row2"><label class="btn" style="cursor:pointer">Elegir foto<input id="meFile" type="file" accept="image/*" hidden></label><button class="btn" id="meDel" hidden>Quitar foto</button></div>
+</div>
+<div class="card">
 <h3 style="margin:0">Voz</h3>
 <label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Contestar en voz alta<input type="checkbox" id="speakToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
 <p class="note">Habla en español o inglés. En el iPhone toca el cuadro de texto y usa el micrófono del teclado para dictar.</p>
@@ -156,6 +167,7 @@ button{cursor:pointer}
 <label class="btn" style="cursor:pointer">Restaurar una copia<input id="restoreFile" type="file" accept=".json,application/json" hidden></label>
 <p class="note" id="backupNote">La copia completa incluye los comprobantes. Guárdala en Archivos o iCloud Drive.</p>
 </div>
+<p class="note" id="ver" style="text-align:center"></p>
 </section>
 
 <style>
@@ -215,19 +227,20 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const S={bills:[],pays:[],kind:'negocio',view:'home',per:'month',calMonth:today(),calSel:today(),speak:false};
+const APP_VERSION='2026.12.04 · fase 4';
+const S={bills:[],pays:[],kind:'negocio',calKind:'all',view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
 const LS='pagosfijos-v1';
 // IndexedDB guarda mucho más que localStorage (las fotos de comprobantes ocupan espacio).
 const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('pagosfijos',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   const tx=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('kv',mode);const st=t.objectStore('kv');const q=fn(st);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
   return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k))}})();
-const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||''});
+const snapshot=()=>({bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||''});
 function persist(){
   idb.set('state',snapshot()).catch(()=>{});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
-  try{localStorage.setItem(LS,JSON.stringify({...snapshot(),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
+  try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
-function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||''}
+function applyState(l){S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||''}
 // Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
 // Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
 function migrate(){
@@ -311,8 +324,8 @@ function status(b,month=today()){
   }
   if(diff<0)return{k:'late',txt:'Vencido · '+fmtShort(due)+' · hace '+nDias(-diff),diff,due};
   if(diff===0)return{k:'due',txt:'Vence hoy',diff,due};
-  if(diff<=(Number(b.remind)||3))return{k:'due',txt:'Vence en '+nDias(diff),diff,due};
-  return{k:'wait',txt:'Programado · '+fmtShort(due)+' · en '+nDias(diff),diff,due};
+  if(diff<=7)return{k:'due',txt:'Vence en '+nDias(diff),diff,due};
+  return{k:'wait',txt:'Programado · vence el '+due.getDate(),diff,due};
 }
 // Un pago a un mes concreto (se suma a lo que ya tenía ese mes)
 function payMonth(b,m,amount,date,realDue,txn){
@@ -339,24 +352,32 @@ const kindBills=()=>S.bills.filter(b=>!b.archived&&(b.kind||'negocio')===S.kind)
 
 /* ---------- render ---------- */
 function render(){
-  document.querySelectorAll('.seg [data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===S.kind));
-  document.querySelectorAll('.tab').forEach(t=>t.dataset.view===S.view?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
+    document.querySelectorAll('.tab').forEach(t=>t.dataset.view===S.view?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
   ['home','cal','sum','set'].forEach(v=>$('#v-'+v).hidden=v!==S.view);
-  const t=today();
-  $('#brand').hidden=S.kind!=='negocio';
-  $('#kick').textContent=MES[t.getMonth()][0].toUpperCase()+MES[t.getMonth()].slice(1)+' '+t.getFullYear()+' · '+(S.kind==='negocio'?"Uncle Bill's Diner":'Personal');
-  $('#title').textContent={home:'Pagos del mes',cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
+  const t=today(),kv=S.view==='cal'?S.calKind:S.kind,pers=kv==='personal',top=S.view==='home'||S.view==='cal';
+  document.querySelectorAll('#pills [data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kv));
+  $('#pills [data-kind=all]').hidden=S.view!=='cal';$('#pills').hidden=!top;
+  // Logo del diner en Negocio; en Personal, la foto si existe (sin foto queda en blanco)
+  $('#brandLogo').hidden=pers;$('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
+  $('#brand').hidden=!top||(pers&&!S.photo);
+  $('#addBtn').hidden=S.view!=='home';
+  $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
   if(S.view==='home')renderHome();if(S.view==='cal')renderCal();if(S.view==='sum')renderSum();if(S.view==='set')renderSet();
 }
 const CHECK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CLOCK='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>';
+// Logo de la compañía (se guarda una vez en el servicio); sin logo, la letra
+const tileHTML=b=>`<div class="tile">${b.logo?`<img src="${esc(b.logo)}" alt="">`:esc((b.name||'?').charAt(0).toUpperCase())}</div>`;
 function itemHTML(b,st,month){
   const mo=month||today(),m=ym(mo),p=st.p,on=st.k==='ok';
   let amt=on||st.k==='part'?(on?money(paidAmt(p)):money(dueAmt(b,p))):amtTxt(b,p,dueAmt(b,p));
   let txt=st.txt,k=st.k,act=on?'quickUndo':'quickPay',lbl=on?'Quitar pagado':(k==='confirm'||k==='auth'?'Confirmar cobro':'Marcar como pagado');
   // Si debe meses anteriores, la tarjeta lo dice y el círculo abre el registro de abono
   if(ym(mo)===ym(curMonth())){const d=debtOf(b,ym(mo)===ym(curMonth())?curMonth():mo);if(d.owe>0&&d.before>0){k='late';txt='Debes '+money(d.owe)+(d.total>d.owe?' de '+money(d.total):'')+' · '+d.n+(d.n===1?' mes':' meses');amt=money(d.owe);act='paid';lbl='Registrar pago'}}
-  const chk=(k==='skip'||k==='off')?'':`<button class="chk${on&&act==='quickUndo'?' on':''}" data-act="${act}" data-id="${esc(b.id)}" data-month="${esc(m)}" aria-label="${lbl}: ${esc(b.name)}">${CHECK}</button>`;
-  return `<div class="irow"><button class="item" data-bill="${esc(b.id)}" data-month="${esc(m)}"><div class="tile s-${k}">${esc((b.name||'?').charAt(0).toUpperCase())}</div><div class="mid"><b>${esc(b.name)}</b><small class="t-${k}">${esc(txt)}</small></div><span class="amt">${esc(amt)}</span></button>${chk}</div>`;
+  const sc=k==='late'?'late':(k==='due'||k==='part'||k==='confirm')?'due':k==='ok'?'ok':'';
+  const icon=on&&act==='quickUndo'?CHECK:(k==='confirm'||k==='auth')?CLOCK:'';
+  const chk=(k==='skip'||k==='off')?'':`<button class="chk${on&&act==='quickUndo'?' on':''}${sc==='due'||sc==='late'?' c-'+sc:''}" data-act="${act}" data-id="${esc(b.id)}" data-month="${esc(m)}" aria-label="${lbl}: ${esc(b.name)}">${icon}</button>`;
+  return `<div class="irow"><button class="item${sc?' st-'+sc:''}" data-bill="${esc(b.id)}" data-month="${esc(m)}">${tileHTML(b)}<div class="mid"><b>${esc(b.name)}</b><small class="t-${k}">${esc(txt)}</small></div><span class="amt">${esc(amt)}</span></button>${chk}</div>`;
 }
 // Abonos hechos en un periodo (por fecha real de pago)
 function partsIn(ids,test){const out=[];S.pays.forEach(p=>{if(!ids.has(p.billId)||p.skipped)return;(p.parts||[]).forEach(x=>{if(test(String(x.date||'')))out.push({billId:p.billId,month:p.month,amount:Number(x.amt)||0,date:x.date})})});return out}
@@ -372,15 +393,10 @@ function renderHome(){
   $('#hTotal').textContent=money(partsIn(ids,d=>d.startsWith(mm)).reduce((s,x)=>s+x.amount,0));
   $('#hBar').style.width=(active.length?paid.length/active.length*100:0)+'%';
   $('#hLeft').textContent=money(rows.reduce((s,r)=>s+r.left,0));
-  const miss=rows.filter(r=>r.left>0||['late','due','wait','part','confirm','auth'].includes(r.st.k)).map(r=>r.b.name);
-  $('#hMissing').textContent=active.length?(miss.length?'Falta: '+miss.join(', '):'¡Todo pagado este mes!'):'Agrega tus pagos con + Nuevo o el micrófono';
-  const late=rows.filter(r=>r.st.k==='late'||r.debt.owe>0),conf=rows.filter(r=>r.st.k==='confirm'),due=rows.filter(r=>r.st.k==='due');
+  // Sin avisos repetidos: el color de cada tarjeta ya dice su estado
   let a='';
-  if(late.length)a+=`<div class="banner s-late">Atrasado: ${esc(late.map(r=>r.b.name).join(', '))}</div>`;
-  if(conf.length)a+=`<div class="banner s-due" style="margin-top:8px">Confirma si se cobró: ${esc(conf.map(r=>r.b.name).join(', '))}</div>`;
-  if(due.length)a+=`<div class="banner s-due" style="margin-top:8px">Vence pronto: ${esc(due.map(r=>r.b.name+' ('+r.st.txt.toLowerCase()+')').join(', '))}</div>`;
   // Recordatorio de copia: si hay pagos y hace más de 30 días sin copia
-  const lastB=S.lastBackup||S.since;if(S.bills.length&&lastB&&(today()-parseYmd(lastB))/864e5>30)a+=`<div class="banner s-due" style="margin-top:8px;justify-content:space-between;align-items:center"><span>Hace más de un mes que no guardas una copia de tus datos.</span><button class="btn" data-act="goBackup" style="height:40px;flex:none">Guardar</button></div>`;
+  const lastB=S.lastBackup||S.since;if(S.bills.length&&lastB&&(today()-parseYmd(lastB))/864e5>30)a+=`<div class="banner s-due" style="justify-content:space-between;align-items:center"><span>Hace más de un mes que no guardas una copia de tus datos.</span><button class="btn" data-act="goBackup" style="height:40px;flex:none">Guardar</button></div>`;
   $('#alerts').innerHTML=a;
 }
 function renderCal(){
@@ -418,7 +434,8 @@ function renderSum(){
   kindBills().forEach(b=>{const h=histOf(b).filter(p=>!p.skipped&&dueAmt(b,p)>0);if(h.length<3)return;const last=dueAmt(b,h[h.length-1]),prev=h.slice(0,-1),avg=prev.reduce((s,p)=>s+dueAmt(b,p),0)/prev.length;const pct=Math.round((last-avg)/avg*100);if(pct>=10)al+=`<div class="banner s-due"><b>${esc(b.name)}</b>&nbsp;subió ${pct}% sobre su promedio.</div>`});
   $('#sAlerts').innerHTML=al;
 }
-function renderSet(){$('#speakToggle').checked=S.speak;
+function renderSet(){$('#speakToggle').checked=S.speak;$('#ver').textContent='Versión '+APP_VERSION;
+  $('#mePrev').hidden=!S.photo;if(S.photo)$('#mePrev').src=S.photo;$('#meDel').hidden=!S.photo;
   const ar=S.bills.filter(b=>b.archived);$('#archCard').hidden=!ar.length;
   $('#archList').innerHTML=ar.map(b=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(b.name)} <small class="note">${b.kind==='personal'?'Personal':'Negocio'}</small></span><button class="btn" data-act="unarch" data-id="${esc(b.id)}" style="height:44px">Restaurar</button></div>`).join('')}
 const histOf=b=>S.pays.filter(p=>p.billId===b.id).sort((a,c)=>a.month<c.month?-1:1);
@@ -713,7 +730,7 @@ async function exportCSV(all){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  const k=e.target.closest('[data-kind]');if(k&&k.closest('.seg')){S.kind=k.dataset.kind;persist();render();return}
+  const k=e.target.closest('[data-kind]');if(k&&k.closest('#pills')){if(S.view==='cal'){S.calKind=k.dataset.kind}else S.kind=k.dataset.kind;persist();render();return}
   const per=e.target.closest('[data-per]');if(per){S.per=per.dataset.per;render();return}
   const tab=e.target.closest('.tab');if(tab){S.view=tab.dataset.view;render();window.scrollTo(0,0);return}
   const day=e.target.closest('.day');if(day){S.calSel=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth(),+day.dataset.day);renderCal();return}
@@ -747,6 +764,10 @@ $('#addBtn').onclick=()=>openBillForm();
 $('#micBtn').onclick=openVoice;
 $('#calPrev').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()-1,1);S.calSel=S.calMonth;renderCal()};
 $('#calNext').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+1,1);S.calSel=S.calMonth;renderCal()};
+// Foto para Personal: recorte cuadrado de 256 px
+function squareData(file,size){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const m=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,size,size);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+$('#meFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{S.photo=await squareData(f,256);persist();render();toast('Foto guardada')}catch(err){toast('No se pudo abrir esa foto','due')}e.target.value=''};
+$('#meDel').onclick=()=>{S.photo='';persist();render();toast('Foto quitada','due')};
 $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
 $('#exportBtn').onclick=()=>exportCSV(false);
 $('#exportAll').onclick=()=>exportCSV(true);
