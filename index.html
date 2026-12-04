@@ -16,7 +16,7 @@
 <style>
 /* VOICE calm, exact, money-tool  IDEA a ledger card in your pocket  PICTURE the month's progress card + list
    COLOUR deep green, cream, teal accent; amber/red only for status  TYPE Space Grotesk numbers, Inter text  LAYOUT one phone column, bottom tabs */
-:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0F1A17);--card:light-dark(#FBFAF6,#18282A);--ink:light-dark(#14231F,#EEF2EF);--mute:light-dark(#4A5A55,#A9B8B3);--line:light-dark(#E3DED2,#2A3B38);--deep:light-dark(#14231F,#1F3530);--on-deep:#F4F1EA;--acc:#2FA98A;--acc-ink:light-dark(#1D7A63,#5FD3B3);--ok-bg:light-dark(#CDEFE3,#173F34);--ok:light-dark(#0F5A47,#8EE3C8);--due-bg:light-dark(#FBE2BC,#3E2E12);--due:light-dark(#7A4A06,#F2C27A);--late-bg:light-dark(#F6CFC4,#45201A);--late:light-dark(#8A2A12,#F4A38E);--seg:light-dark(#E3DED2,#22322F)}
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0F1A17);--card:light-dark(#FBFAF6,#18282A);--ink:light-dark(#14231F,#EEF2EF);--mute:light-dark(#4A5A55,#A9B8B3);--line:light-dark(#E3DED2,#2A3B38);--deep:light-dark(#14231F,#1F3530);--on-deep:#F4F1EA;--acc:#2FA98A;--acc-ink:light-dark(#1D7A63,#5FD3B3);--ok-bg:light-dark(#CDEFE3,#173F34);--ok:light-dark(#0F5A47,#8EE3C8);--due-bg:light-dark(#FBE2BC,#3E2E12);--due:light-dark(#7A4A06,#F2C27A);--late-bg:light-dark(#F6CFC4,#45201A);--late:light-dark(#8A2A12,#F4A38E);--seg:light-dark(#E3DED2,#22322F);--sheet:light-dark(#FFFFFF,#22383A)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -164,9 +164,11 @@ button{cursor:pointer}
 </div>
 
 <style>
-.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,18,16,.45)}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sheet[hidden]{display:none}
-.panel{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;animation:up .25s ease-out}
+.panel{background:var(--sheet);border-top:1px solid var(--line);box-shadow:0 -12px 40px rgba(0,0,0,.45);width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;animation:up .25s ease-out}
+.panel::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:var(--mute);opacity:.5;margin:-6px auto 0;flex:none}
+.panel .card,.panel .x,.panel .btn:not(.pri):not(.acc),.panel .field input,.panel .field select,.panel .field textarea,.panel .ai{background:var(--bg)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}.ph h2{margin:0;font-size:24px}
 .x{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);font-size:20px}
@@ -357,7 +359,7 @@ function openBill(id,monthStr){
   const max=Math.max(1,...h.map(x=>Number(x.amount)||0));
   const url=safeUrl(b.url);
   openSheet(head(b.name)+`
-  <p class="banner s-${st.k}" style="margin:0">${esc(st.txt)} · ${esc(MES[month.getMonth()])}</p>
+  <p class="banner s-${st.k}" style="margin:0">${esc(st.txt)}${ym(month)!==ym(today())?' · '+esc(MES[month.getMonth()]):''}</p>
   <div class="card" style="padding:4px 18px;gap:0">
   <div class="kv"><span>Monto</span><b class="num">${esc(money(p&&!p.skipped?p.amount:b.amount))}</b></div>
   <div class="kv"><span>Se paga</span><b>Cada día ${esc(b.day)}</b></div>
