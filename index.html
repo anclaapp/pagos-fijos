@@ -16,7 +16,10 @@
 <style>
 /* VOICE calm, exact, money-tool  IDEA a ledger card in your pocket  PICTURE the month's progress card + list
    COLOUR deep green, cream, teal accent; amber/red only for status  TYPE Space Grotesk numbers, Inter text  LAYOUT one phone column, bottom tabs */
-:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0F1A17);--card:light-dark(#FBFAF6,#18282A);--ink:light-dark(#14231F,#EEF2EF);--mute:light-dark(#4A5A55,#A9B8B3);--line:light-dark(#E3DED2,#2A3B38);--deep:light-dark(#14231F,#1F3530);--on-deep:#F4F1EA;--acc:#2FA98A;--acc-ink:light-dark(#1D7A63,#5FD3B3);--ok-bg:light-dark(#CDEFE3,#173F34);--ok:light-dark(#0F5A47,#8EE3C8);--due-bg:light-dark(#FBE2BC,#3E2E12);--due:light-dark(#7A4A06,#F2C27A);--late-bg:light-dark(#F6CFC4,#45201A);--late:light-dark(#8A2A12,#F4A38E);--seg:light-dark(#E3DED2,#22322F);--sheet:light-dark(#FFFFFF,#22383A);--ring:light-dark(#A9B8B3,#4A5A55)}
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#0F1A17);--card:light-dark(#FBFAF6,#18282A);--ink:light-dark(#14231F,#EEF2EF);--mute:light-dark(#4A5A55,#A9B8B3);--line:light-dark(#E3DED2,#2A3B38);--deep:light-dark(#14231F,#1F3530);--on-deep:#F4F1EA;--acc:#2FA98A;--acc-ink:light-dark(#1D7A63,#5FD3B3);--ok-bg:light-dark(#CDEFE3,#173F34);--ok:light-dark(#0F5A47,#8EE3C8);--due-bg:light-dark(#FBE2BC,#3E2E12);--due:light-dark(#7A4A06,#F2C27A);--late-bg:light-dark(#F6CFC4,#45201A);--late:light-dark(#8A2A12,#F4A38E);--seg:light-dark(#E3DED2,#22322F);--sheet:light-dark(#FFFFFF,#22383A);--ring:light-dark(#A9B8B3,#4A5A55);--paid:light-dark(#1D7A63,#5FD3B3)}
+/* Personal: mismo diseño, con fondo y acento azul suave para saber de un vistazo dónde estás */
+:root.personal{--bg:light-dark(#EEF2F8,#0D1621);--card:light-dark(#FAFBFD,#162332);--line:light-dark(#DCE3EE,#283749);--deep:light-dark(#1B2A40,#1C2D44);--acc:#5B8FD9;--acc-ink:light-dark(#2F5E9E,#8DB4F0);--seg:light-dark(#DCE3EE,#1E2B3C);--sheet:light-dark(#FFFFFF,#1E3048)}
+body{transition:background-color .3s}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -47,15 +50,15 @@ button{cursor:pointer}
 .hero .row{display:flex;justify-content:space-between;font-size:14px;color:#B9C7C2}
 .hrowb{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.hleft{font-size:15px;color:#B9C7C2;white-space:nowrap}.hleft b{color:var(--on-deep);font-weight:700}
 .hero .big{font-size:clamp(34px,10vw,44px);font-weight:700;margin:0;line-height:1}
-.bar{height:8px;border-radius:4px;background:#2C443E;overflow:hidden}.bar i{display:block;height:100%;background:#5FD3B3;border-radius:4px;transition:width .4s}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc-ink);border-radius:4px;transition:width .4s}
 .lbl{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
 .list{display:flex;flex-direction:column;gap:8px}
 .irow{display:flex;align-items:center;gap:8px}.irow .item{flex:1}
 .chk{width:46px;height:46px;flex:none;border-radius:23px;border:2px solid var(--ring);background:transparent;display:flex;align-items:center;justify-content:center;color:var(--mute)}
-.chk.on{background:var(--acc-ink);border-color:transparent;color:var(--bg)}.chk.c-due{border-color:var(--due);color:var(--due)}.chk.c-late{border-color:var(--late);color:var(--late)}
+.chk.on{background:var(--paid);border-color:transparent;color:var(--bg)}.chk.c-due{border-color:var(--due);color:var(--due)}.chk.c-late{border-color:var(--late);color:var(--late)}
 .item{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid transparent;border-radius:18px;padding:11px 14px;text-align:left;width:100%;transition:border-color .25s}
-.item.st-due{border-color:var(--due)}.item.st-late{border-color:var(--late)}.item.st-ok{border-color:var(--acc-ink)}
-.item.st-due .amt{color:var(--due)}.item.st-late .amt{color:var(--late)}.item.st-ok .amt{color:var(--acc-ink)}
+.item.st-due{border-color:var(--due)}.item.st-late{border-color:var(--late)}.item.st-ok{border-color:var(--paid)}
+.item.st-due .amt{color:var(--due)}.item.st-late .amt{color:var(--late)}.item.st-ok .amt{color:var(--paid)}
 .tile{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;font:700 17px 'Space Grotesk',sans-serif;background:var(--seg);color:var(--mute);overflow:hidden}
 .tile img{width:100%;height:100%;object-fit:contain;background:#fff}
 .s-ok{background:var(--ok-bg);color:var(--ok)}.s-part,.s-confirm{background:var(--due-bg);color:var(--due)}.s-due{background:var(--due-bg);color:var(--due)}.s-late{background:var(--late-bg);color:var(--late)}.s-wait,.s-skip,.s-off,.s-auth{background:var(--seg);color:var(--mute)}
@@ -223,6 +226,7 @@ button{cursor:pointer}
 .cshade{position:absolute;box-shadow:0 0 0 9999px rgba(3,6,5,.7);transition:box-shadow .2s}.cbox.drag .cshade{box-shadow:0 0 0 9999px rgba(3,6,5,.45)}
 .cbox img{display:block;width:100%;height:100%;pointer-events:none}
 .crect{position:absolute;outline:1px solid rgba(255,255,255,.9);cursor:move;touch-action:none}
+.cbox{cursor:default}
 .crect .grid{opacity:0;transition:opacity .2s}.crect.drag .grid{opacity:1}
 .crect .circ{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(255,255,255,.8);pointer-events:none}
 .crect .grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px)),linear-gradient(to bottom,transparent 33%,rgba(255,255,255,.35) 33%,rgba(255,255,255,.35) calc(33% + 1px),transparent calc(33% + 1px),transparent 66%,rgba(255,255,255,.35) 66%,rgba(255,255,255,.35) calc(66% + 1px),transparent calc(66% + 1px))}
@@ -408,6 +412,8 @@ function render(){
   $('#brandLogo').hidden=pers||!biz;$('#brandPhoto').hidden=!pers||!S.photo;if(S.photo&&$('#brandPhoto').getAttribute('src')!==S.photo)$('#brandPhoto').src=S.photo;
   $('#brand').hidden=!top||(pers?!S.photo:!biz);
   $('#addBtn').hidden=S.view!=='home';
+  document.documentElement.classList.toggle('personal',top&&pers);
+  {const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=top&&pers?'#1C2D44':'#14231F'}
   $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes'}[S.view];
   if(S.view==='home')renderHome();if(S.view==='cal')renderCal();if(S.view==='sum')renderSum();if(S.view==='set')renderSet();
 }
@@ -902,15 +908,16 @@ function openCropper(src0,shape,cb){
     <p class="chint" id="cropH"></p>
     <div class="cbot"><div class="chips" id="cChips" role="group" aria-label="Proporción"></div><div class="ctools"><button type="button" class="ibtn" id="cropRot" aria-label="Girar">${ICON_ROT}</button><button type="button" class="ibtn" id="cropReset" style="width:auto;padding:0 14px;font-weight:600;font-size:14px">Restablecer</button></div></div></div>`);el=$('#crop')}
   const circle=shape==='circle';let src=src0;
-  let mode=circle||shape==='square'?'sq':'free';
-  const modes=circle?[]:shape==='square'?[['sq','Cuadrado'],['free','Libre'],['orig','Original']]:[['free','Libre'],['orig','Original'],['sq','Cuadrado']];
+  let mode=shape==='square'?'sq':'free';
+  const modes=circle?[['free','Libre'],['sq','Cuadrado']]:shape==='square'?[['sq','Cuadrado'],['free','Libre'],['orig','Original']]:[['free','Libre'],['orig','Original'],['sq','Cuadrado']];
   $('#cropT').textContent=circle?'Tu foto':shape==='wide'?'Logo del negocio':'Logo';
   el.hidden=false;
   const stage=$('#cStage'),MIN=48;let W,H,sc,r,rectEl,ratio;
   const ratioOf=()=>mode==='sq'?1:mode==='orig'?src.width/src.height:0;
   const chips=()=>{$('#cChips').innerHTML=modes.map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');$('#cChips').hidden=!modes.length;
     $('#cChips').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;chips();build()})};
-  const paint=()=>{[rectEl,$('#cShade')].forEach(e=>{e.style.left=r.x+'px';e.style.top=r.y+'px';e.style.width=r.w+'px';e.style.height=r.h+'px'})};
+  const paint=()=>{[rectEl,$('#cShade')].forEach(e=>{e.style.left=r.x+'px';e.style.top=r.y+'px';e.style.width=r.w+'px';e.style.height=r.h+'px'});
+    const ci=rectEl.querySelector('.circ');if(ci){const m=Math.min(r.w,r.h);ci.style.cssText=`inset:auto;width:${m}px;height:${m}px;left:${(r.w-m)/2}px;top:${(r.h-m)/2}px`}};
   const reset=()=>{ratio=ratioOf();if(ratio){let w=W*.9,h=w/ratio;if(h>H*.9){h=H*.9;w=h*ratio}r={x:(W-w)/2,y:(H-h)/2,w,h}}else r={x:W*.04,y:H*.04,w:W*.92,h:H*.92};paint()};
   function build(){
     const maxW=Math.max(200,(stage.clientWidth||360)-48),maxH=Math.max(200,(stage.clientHeight||460)-56);
@@ -918,10 +925,21 @@ function openCropper(src0,shape,cb){
     const url=src.toDataURL?src.toDataURL(circle?'image/jpeg':'image/png',.9):src.src;
     ratio=ratioOf();
     stage.innerHTML=`<div class="cbox" id="cBox" style="width:${W}px;height:${H}px"><img src="${url}" alt=""><div class="cclip"><div class="cshade" id="cShade"></div></div><div class="crect" id="cRect"><div class="grid"></div>${circle?'<div class="circ"></div>':''}${['nw','ne','sw','se'].concat(ratio?[]:['n','s','w','e']).map(h=>`<div class="hdl ${h}" data-h="${h}"></div>`).join('')}</div></div>`;
-    $('#cropH').textContent=ratio?'Arrastra las esquinas para recortar y el marco para moverlo':'Arrastra las esquinas o los lados para recortar';
-    rectEl=$('#cRect');let drag=null;
-    rectEl.onpointerdown=e=>{e.preventDefault();rectEl.setPointerCapture(e.pointerId);rectEl.classList.add('drag');$('#cBox').classList.add('drag');drag={h:e.target.dataset.h||'move',x:e.clientX,y:e.clientY,r:{...r}}};
-    rectEl.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,o=drag.r,h=drag.h;let n={...o};
+    $('#cropH').textContent=(ratio?'Arrastra las esquinas':'Arrastra las esquinas o los lados')+' para recortar, y el marco para moverlo. Con dos dedos lo agrandas o achicas.'+(circle?' El círculo muestra cómo queda tu foto.':'');
+    rectEl=$('#cRect');const box=$('#cBox'),pts=new Map();let drag=null,pinch=null;
+    const loc=e=>{const b=box.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
+    const setDrag=on=>{rectEl.classList.toggle('drag',on);box.classList.toggle('drag',on)};
+    const fitRect=n=>{n.w=Math.min(n.w,W);n.h=Math.min(n.h,H);n.x=Math.min(Math.max(0,n.x),W-n.w);n.y=Math.min(Math.max(0,n.y),H-n.h);return n};
+    box.onpointerdown=e=>{e.preventDefault();box.setPointerCapture(e.pointerId);pts.set(e.pointerId,loc(e));setDrag(true);
+      if(pts.size===2){drag=null;const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),r:{...r}};return}
+      if(pts.size>2)return;
+      const hd=e.target.dataset&&e.target.dataset.h,p=loc(e),inside=p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
+      drag=hd||inside?{h:hd||'move',x:p.x,y:p.y,r:{...r}}:null};
+    box.onpointermove=e=>{if(!pts.has(e.pointerId))return;e.preventDefault();const p=loc(e);pts.set(e.pointerId,p);
+      if(pinch&&pts.size>=2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch.d<4)return;const k=d/pinch.d,o=pinch.r;
+        let w=Math.max(MIN,o.w*k),h=ratio?w/ratio:Math.max(MIN,o.h*k);if(w>W){w=W;if(ratio)h=w/ratio}if(h>H){h=H;if(ratio)w=h*ratio}
+        r=fitRect({x:o.x+o.w/2-w/2,y:o.y+o.h/2-h/2,w,h});paint();return}
+      if(!drag)return;const dx=p.x-drag.x,dy=p.y-drag.y,o=drag.r,h=drag.h;let n={...o};
       if(h==='move'){n.x=Math.min(Math.max(0,o.x+dx),W-o.w);n.y=Math.min(Math.max(0,o.y+dy),H-o.h)}
       else if(ratio){
         // con proporción fija, la esquina contraria queda en su lugar
@@ -935,16 +953,18 @@ function openCropper(src0,shape,cb){
         if(h.includes('s'))n.h=Math.min(Math.max(MIN,o.h+dy),H-o.y);
       }
       r=n;paint()};
-    rectEl.onpointerup=rectEl.onpointercancel=()=>{drag=null;rectEl.classList.remove('drag');$('#cBox').classList.remove('drag')};
+    box.onpointerup=box.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size){drag=null;setDrag(false)}else if(pts.size===1){const [q]=[...pts.values()];drag={h:'move',x:q.x,y:q.y,r:{...r}}}};
     reset();
   }
   chips();requestAnimationFrame(build);
+  const stopG=e=>e.preventDefault();document.addEventListener('gesturestart',stopG);document.addEventListener('gesturechange',stopG);
+  const closeG=()=>{document.removeEventListener('gesturestart',stopG);document.removeEventListener('gesturechange',stopG)};
   $('#cropReset').onclick=()=>{src=src0;build()};
   $('#cropRot').onclick=()=>{const c=document.createElement('canvas');c.width=src.height;c.height=src.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);src=c;build()};
-  $('#cropNo').onclick=()=>{el.hidden=true};
-  $('#cropOk').onclick=()=>{
+  $('#cropNo').onclick=()=>{el.hidden=true;closeG()};
+  $('#cropOk').onclick=()=>{closeG();
     const sx=r.x/sc,sy=r.y/sc,sw=r.w/sc,sh=r.h/sc,o=document.createElement('canvas');
-    if(circle){o.width=o.height=512}else{const k=Math.min(1,(shape==='wide'?800:400)/Math.max(sw,sh));o.width=Math.max(1,Math.round(sw*k));o.height=Math.max(1,Math.round(sh*k))}
+    if(circle){o.width=o.height=512;const m=Math.min(sw,sh);o.getContext('2d').drawImage(src,sx+(sw-m)/2,sy+(sh-m)/2,m,m,0,0,512,512);el.hidden=true;cb(o.toDataURL('image/jpeg',.85));return}else{const k=Math.min(1,(shape==='wide'?800:400)/Math.max(sw,sh));o.width=Math.max(1,Math.round(sw*k));o.height=Math.max(1,Math.round(sh*k))}
     o.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,o.width,o.height);
     let d=circle?o.toDataURL('image/jpeg',.85):o.toDataURL('image/webp',.9);if(!circle&&!d.startsWith('data:image/webp'))d=o.toDataURL('image/png');
     el.hidden=true;cb(d)};
