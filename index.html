@@ -72,6 +72,17 @@ body{transition:background-color .3s}
 .winsum{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.winsum b{font:600 30px/1.1 'Space Grotesk',sans-serif}
 .inwin .backbtn{display:none!important}.inwin{display:flex;flex-direction:column;gap:12px;padding:0!important}
 .winonly{display:none}.inwin .winonly{display:flex}
+.wxw{margin-top:12px;display:grid;grid-template-columns:64px auto 1fr;align-items:center;gap:10px;width:min(340px,100%);padding:8px 16px 8px 8px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font:inherit;text-align:left;cursor:pointer;text-shadow:none}
+.wxw:active{transform:scale(.98)}
+.wxa{width:96px;height:86px;transform:scale(.66);transform-origin:left center;margin-right:-32px}
+.wxt{display:flex;flex-direction:column;line-height:1.1}.wxt b{font:500 34px/1 'Space Grotesk',sans-serif}.wxt span{font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
+.wxr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}.wxr .pp{color:#9FD2FF}.wxr .more{color:#fff;font-weight:700}
+.wxscene{position:relative;margin:-6px -20px 0;padding:18px 20px 22px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;color:#fff}
+.wxscene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wxscene .big{position:relative;font:200 84px/1 'Space Grotesk',sans-serif;margin:6px 0}.wxscene>span,.wxscene>div{position:relative}
+.wxscene .wx{transform:scale(1.15);margin:0 auto -6px}
+.wdet{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wdet .card{padding:14px 16px;gap:6px}.wdet small{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.wdet b{font:500 26px/1.1 'Space Grotesk',sans-serif}.wdet span{font-size:13px;color:var(--mute)}
 .wxhero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 0 10px;text-shadow:0 1px 12px rgba(0,0,0,.25)}
 .wh-name{font:600 17px/1.2 Inter,sans-serif;letter-spacing:.01em}
 .wh-big{font:300 clamp(64px,22vw,92px)/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.03em;margin:4px 0 2px}
@@ -528,7 +539,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.04 · etapa 2.4';
+const APP_VERSION='2026.12.04 · etapa 2.5';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return ''})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -1328,8 +1339,8 @@ function wxHTML(){const w=wxData();if(!w||!w.data)return`<button class="wxbtn" d
   const k=wxKind(w.data.code,w.data.day);if(Date.now()-w.t>18e5&&!wxBusy)setTimeout(()=>fetchWeather(w.lat,w.lon),0);
   return`<div class="sc" role="img" aria-label="${WXNAME[k]}, ${Math.round(w.data.temp)} grados">${wxScene(k)}</div><span class="tmp">${Math.round(w.data.temp)}°</span>`}
 let wxBusy=false;
-async function fetchWeather(lat,lon){wxBusy=true;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=24&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=7&timezone=auto&timeformat=unixtime&temperature_unit=fahrenheit`);const j=await r.json();const dd=j&&j.daily||{};
-  if(j&&j.current){localStorage.setItem(WXK,JSON.stringify({lat,lon,t:Date.now(),data:{temp:j.current.temperature_2m,code:j.current.weather_code,day:!!j.current.is_day,hi:(dd.temperature_2m_max||[])[0],lo:(dd.temperature_2m_min||[])[0],pp:(dd.precipitation_probability_max||[])[0],
+async function fetchWeather(lat,lon){wxBusy=true;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,uv_index,surface_pressure,visibility&wind_speed_unit=mph&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=24&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset,uv_index_max&forecast_days=7&timezone=auto&timeformat=unixtime&temperature_unit=fahrenheit`);const j=await r.json();const dd=j&&j.daily||{};
+  if(j&&j.current){localStorage.setItem(WXK,JSON.stringify({lat,lon,t:Date.now(),data:{temp:j.current.temperature_2m,code:j.current.weather_code,day:!!j.current.is_day,hi:(dd.temperature_2m_max||[])[0],lo:(dd.temperature_2m_min||[])[0],pp:(dd.precipitation_probability_max||[])[0],feel:j.current.apparent_temperature,hum:j.current.relative_humidity_2m,wind:j.current.wind_speed_10m,wdir:j.current.wind_direction_10m,uv:j.current.uv_index,pres:j.current.surface_pressure,vis:j.current.visibility,rise:((dd.sunrise||[])[0]||0)*1000,set:((dd.sunset||[])[0]||0)*1000,uvmax:(dd.uv_index_max||[])[0],
     hours:((j.hourly||{}).time||[]).map((t,i)=>({t:t*1000,tp:j.hourly.temperature_2m[i],c:j.hourly.weather_code[i],p:j.hourly.precipitation_probability[i]||0,d:!!j.hourly.is_day[i]})),
     days:(dd.time||[]).map((t,i)=>{const x=new Date(t*1000);return{dt:ymd(new Date(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate())),hi:dd.temperature_2m_max[i],lo:dd.temperature_2m_min[i],p:dd.precipitation_probability_max[i]||0,c:dd.weather_code[i]}})}}));renderDyn();renderSky()}}catch(e){}finally{wxBusy=false}}
 function askWeather(){if(!navigator.geolocation){toast('Este teléfono no da la ubicación','due');return}
@@ -1397,11 +1408,32 @@ function wico(k){const c='<path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 
 function winWx(){const w=wxData();if(!w||!w.data){askWeather();return}const d=w.data,k=wxKind(d.code,d.day),H=d.hours||[],D=d.days||[];
   const hrs=H.map((h,i)=>`<div><small>${i===0?'Ahora':new Date(h.t).toLocaleTimeString('es-US',{hour:'numeric'}).replace(/\s/g,'').replace('a.m.','am').replace('p.m.','pm')}</small>${wico(wxKind(h.c,h.d))}<span class="pp">${h.p>=20?h.p+' %':''}</span><span>${Math.round(h.tp)}°</span></div>`).join('');
   const lo=Math.min(...D.map(x=>x.lo)),hi=Math.max(...D.map(x=>x.hi)),sp=Math.max(1,hi-lo);
-  const days=D.map((x,i)=>`<div><span>${i===0?'Hoy':DIA[parseYmd(x.dt).getDay()].slice(0,3).replace(/^./,c=>c.toUpperCase())}</span>${wico(wxKind(x.c,true))}<span class="pp">${x.p>=20?x.p+' %':''}</span><span class="lo">${Math.round(x.lo)}°</span><span style="display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center"><span class="rng"><i style="left:${(x.lo-lo)/sp*100}%;right:${100-(x.hi-lo)/sp*100}%"></i></span><b style="text-align:right">${Math.round(x.hi)}°</b></span></div>`).join('');
-  openSheet(head('Clima')+`<div class="wbig"><span>${esc(WXNAME[k])}</span><b>${Math.round(d.temp)}°</b><span>Máx ${Math.round(d.hi)}° · Mín ${Math.round(d.lo)}°</span></div>`
+  const days=D.map((x,i)=>`<div style="grid-template-columns:44px 30px 40px 40px 1fr"><span>${i===0?'Hoy':DIA[parseYmd(x.dt).getDay()].slice(0,3).replace(/^./,c=>c.toUpperCase())}</span>${wico(wxKind(x.c,true))}<span class="pp">${x.p>=20?x.p+' %':''}</span><span class="lo">${Math.round(x.lo)}°</span><span style="display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center"><span class="rng"><i style="left:${(x.lo-lo)/sp*100}%;right:${100-(x.hi-lo)/sp*100}%"></i></span><b style="text-align:right">${Math.round(x.hi)}°</b></span></div>`).join('');
+  const hm=t=>t?new Date(t).toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'}):'—',dirs=['N','NE','E','SE','S','SO','O','NO'],uvTxt=u=>u<3?'Bajo':u<6?'Moderado':u<8?'Alto':u<11?'Muy alto':'Extremo';
+  const tile=(t,v,n)=>`<div class="card"><small>${t}</small><b>${v}</b>${n?`<span>${n}</span>`:''}</div>`;
+  const det=[d.feel!=null?tile('Sensación',Math.round(d.feel)+'°',Math.abs(d.feel-d.temp)<2?'Parecida a la temperatura real':d.feel<d.temp?'Se siente más frío por el viento o la humedad':'Se siente más calor por la humedad'):'',
+    d.hum!=null?tile('Humedad',Math.round(d.hum)+' %',''):'',
+    d.wind!=null?tile('Viento',Math.round(d.wind)+' mph',d.wdir!=null?'Desde el '+dirs[Math.round(d.wdir/45)%8]:''):'',
+    d.uvmax!=null?tile('Índice UV',Math.round(d.uvmax),uvTxt(d.uvmax)+' hoy'):'',
+    d.rise?tile('Amanecer',hm(d.rise),'Atardecer: '+hm(d.set)):'',
+    d.pp!=null?tile('Lluvia hoy',Math.round(d.pp)+' %','Probabilidad máxima'):'',
+    d.pres!=null?tile('Presión',Math.round(d.pres*0.02953*100)/100+' inHg',''):'',
+    d.vis!=null?tile('Visibilidad',Math.round(d.vis/1609)+' mi',''):''].join('');
+  const base=skyKind().replace('-n',''),c=SKIES[base]||SKIES.partly,night=skyKind().endsWith('-n')||!d.day;
+  openSheet(head('Clima')+`<div class="wxscene" style="background:linear-gradient(180deg,${night?shade(c[0]):c[0]},${night?shade(c[1]):c[1]})"><canvas id="wxFx"></canvas>
+    <div class="wx" aria-hidden="true"><span class="sc">${wxScene(k)}</span></div><span style="font-weight:600;font-size:18px">${esc(WXNAME[k])}</span><div class="big">${Math.round(d.temp)}°</div><span style="font-weight:600">Máx ${Math.round(d.hi)}° · Mín ${Math.round(d.lo)}°</span></div>`
     +(hrs?`<div class="card" style="gap:8px"><span class="note" style="font-weight:600">Próximas horas</span><div class="hours">${hrs}</div></div>`:'')
-    +(days?`<div class="card" style="gap:4px"><span class="note" style="font-weight:600">Próximos 7 días</span><div class="days7">${days.replace(/<div><span>/g,'<div style="grid-template-columns:44px 30px 40px 40px 1fr"><span>')}</div></div>`:'')
-    +`<button class="btn" data-act="wxRefresh">Actualizar con mi ubicación</button><p class="note" style="text-align:center">Datos del clima: Open-Meteo. Actualizado ${new Date(w.t).toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'})}.</p>`,true)}
+    +(days?`<div class="card" style="gap:4px"><span class="note" style="font-weight:600">Próximos 7 días</span><div class="days7">${days}</div></div>`:'')
+    +(det?`<div class="wdet">${det}</div>`:'')
+    +`<button class="btn" data-act="wxRefresh">Actualizar con mi ubicación</button><p class="note" style="text-align:center">Datos del clima: Open-Meteo. Actualizado ${new Date(w.t).toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'})}.</p>`,true);
+  sceneFx($('#wxFx'),base)}
+// Lluvia o nieve animada dentro de un recuadro (la misma de la pantalla, en pequeño)
+function sceneFx(cv,kind){if(!cv||reduced()||!['rain','snow','storm'].includes(kind))return;const x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=cv.width=cv.offsetWidth*dpr,H=cv.height=cv.offsetHeight*dpr,snow=kind==='snow';
+  const ps=Array.from({length:snow?40:70},()=>({x:Math.random()*W,y:Math.random()*H,v:snow?(0.5+Math.random())*dpr:(7+Math.random()*6)*dpr,l:(8+Math.random()*10)*dpr,r:(1+Math.random()*2)*dpr,o:snow?.6:.3+Math.random()*.25,s:Math.random()*6}));
+  (function f(t){if(!document.body.contains(cv))return;x.clearRect(0,0,W,H);x.lineCap='round';
+    for(const p of ps){p.y+=p.v;if(!snow)p.x-=p.v*.18;if(p.y>H){p.y=-p.l;p.x=Math.random()*W*1.1}
+      if(snow){x.fillStyle=`rgba(255,255,255,${p.o})`;x.beginPath();x.arc(p.x+Math.sin(t/900+p.s)*6*dpr,p.y,p.r,0,7);x.fill()}else{x.strokeStyle=`rgba(215,230,250,${p.o})`;x.lineWidth=1.1*dpr;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.l*.18,p.y+p.l);x.stroke()}}
+    requestAnimationFrame(f)})(0)}
 // Encabezado grande, como en una app de clima: lo que falta pagar este mes, y el clima del día
 function heroHTML(){const list=kindBills(),m=curMonth(),rows=list.filter(b=>dueIn(b,m)).map(b=>({b,st:status(b,m)}));
   const left=list.reduce((a,b)=>a+leftOf(b),0),nm=rows.filter(r=>!['ok','skip','off'].includes(r.st.k)&&dueAmt(r.b,r.st.p)==null).length;
@@ -1411,7 +1443,7 @@ function heroHTML(){const list=kindBills(),m=curMonth(),rows=list.filter(b=>dueI
   const big=`<button class="tapable" data-act="winOwe" aria-label="Ver lo que falta pagar">`+(done?`<div class="wh-big txt">Todo pagado</div>`:left>0?`<div class="wh-big num">${esc(money(r2(left)).replace(/\.00$/,''))}</div>`:`<div class="wh-big txt">${nm} sin monto</div>`);
   const cond=done?'este mes':left>0?'por pagar este mes'+(nm?' + '+nm+' sin monto':''):(rows.length?'por definir este mes':'sin pagos este mes');
   const w=wxData();let wx;
-  if(w&&w.data){const k=wxKind(w.data.code,w.data.day),d=w.data;wx=`<div class="wh-wx" style="flex-direction:column;gap:0;cursor:pointer" role="button" tabindex="0" data-act="winWx" aria-label="Ver el clima de hoy y de la semana"><span>${esc(WXNAME[k])} · ${Math.round(d.temp)}°${d.hi!=null?` · Máx ${Math.round(d.hi)}° · Mín ${Math.round(d.lo)}°`:''}</span>${d.pp>=30?`<span style="font-size:13px;color:var(--mute)">${Math.round(d.pp)} % de probabilidad de ${k==='snow'?'nieve':'lluvia'}</span>`:''}</div>`;if(Date.now()-w.t>18e5&&!wxBusy)setTimeout(()=>fetchWeather(w.lat,w.lon),0)}
+  if(w&&w.data){const k=wxKind(w.data.code,w.data.day),d=w.data;wx=`<button class="wxw" data-act="winWx" aria-label="Clima: ${esc(WXNAME[k])}, ${Math.round(d.temp)} grados. Toca para ver el pronóstico."><span class="wx wxa" aria-hidden="true"><span class="sc">${wxScene(k)}</span></span><span class="wxt"><b>${Math.round(d.temp)}°</b><span>${esc(WXNAME[k])}</span></span><span class="wxr">${d.hi!=null?`<span>Máx ${Math.round(d.hi)}° · Mín ${Math.round(d.lo)}°</span>`:''}${d.pp>=20?`<span class="pp">${Math.round(d.pp)} % ${k==='snow'?'nieve':'lluvia'}</span>`:''}<span class="more">Pronóstico ›</span></span></button>`;if(Date.now()-w.t>18e5&&!wxBusy)setTimeout(()=>fetchWeather(w.lat,w.lon),0)}
   else wx=`<div class="wh-wx"><button data-act="wx">Ver el clima de hoy</button></div>`;
   return `<div class="wh-name">${esc(name)}</div>${big}<div class="wh-cond">${esc(cond)}</div></button><button class="tapable wh-hl" data-act="winPaid">Pagado ${esc(money(r2(paidAmt)))} · ${paid} de ${rows.length} ›</button>${wx}`}
 // ---------- celebraciones ----------
