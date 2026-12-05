@@ -410,7 +410,9 @@ body{zoom:var(--z,1)}
 .setg{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .setr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
 .setr+.setr{border-top:1px solid var(--line)}.setr:active{background:rgba(255,255,255,.06)}
-.setr .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;background:var(--ic,#3A4A5C)}
+.setr .ic{position:relative;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:radial-gradient(120% 120% at 30% 20%,var(--a),var(--b) 70%);box-shadow:0 4px 14px -3px var(--b),inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.18)}
+.setr .ic::after{content:'';position:absolute;top:3px;left:7px;width:16px;height:8px;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.setr .ic svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .setr .tx{flex:1;min-width:0}.setr small{display:block;color:var(--mute);font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .setr .chev{color:var(--mute);font-size:20px}
 .setgt{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:6px 4px -6px}
@@ -1132,6 +1134,12 @@ function openBillForm(b){
     const nb={id:b.id||uid(),name:String(f.get('name')).trim(),kind:f.get('kind'),amount:isNaN(amt)?null:amt,day,remind:Math.max(0,parseInt(f.get('remind'))||0),url:safeUrl(f.get('url')),createdAt:b.createdAt||new Date().toISOString(),freq:f.get('freq')||'m',start:/^\d{4}-\d{2}$/.test(String(f.get('start')))?String(f.get('start')):ym(today()),auto:f.get('auto')==='on',var:f.get('var')==='1',logo:logoData};
     if(!nb.name)return;S.kind=nb.kind;saveDoc('bills',nb);closeSheet();toast('Guardado: '+nb.name);};
 }
+// Suscripciones conocidas: botón para abrir el servicio (su app si está instalada, o su página)
+const SUBS=[[/netflix/,'Netflix','https://www.netflix.com/'],[/disney/,'Disney+','https://www.disneyplus.com/'],[/hulu/,'Hulu','https://www.hulu.com/'],[/\bmax\b|hbo/,'Max','https://play.max.com/'],
+ [/prime|amazon video/,'Prime Video','https://www.amazon.com/gp/video/storefront'],[/youtube/,'YouTube','https://www.youtube.com/'],[/spotify/,'Spotify','https://open.spotify.com/'],[/apple (tv|music|one)|icloud/,'Apple','https://tv.apple.com/'],
+ [/peacock/,'Peacock','https://www.peacocktv.com/'],[/paramount/,'Paramount+','https://www.paramountplus.com/'],[/spectrum/,'Spectrum TV','https://watch.spectrum.net/'],[/xfinity|comcast/,'Xfinity Stream','https://www.xfinity.com/stream/'],
+ [/vix/,'ViX','https://vix.com/'],[/sling/,'Sling TV','https://watch.sling.com/'],[/fubo/,'Fubo','https://www.fubo.tv/'],[/directv/,'DIRECTV Stream','https://stream.directv.com/'],[/pandora/,'Pandora','https://www.pandora.com/'],[/audible/,'Audible','https://www.audible.com/'],[/crunchyroll/,'Crunchyroll','https://www.crunchyroll.com/']];
+const subOf=b=>{const n=norm(b.name||'');for(const [re,name,url] of SUBS)if(re.test(n))return{name,url};return null};
 function openBill(id,monthStr){
   const b=S.bills.find(x=>x.id===id);if(!b)return;
   const month=monthStr?parseYmd(monthStr+'-01'):today(),m=ym(month);
@@ -1157,6 +1165,7 @@ function openBill(id,monthStr){
   ${p&&p.inv?`<div class="card" style="padding:4px 18px;gap:0"><div class="kv"><span>Factura</span><b class="num">${esc(p.inv)}</b></div></div>`:''}
   ${p&&p.note?`<div class="card" style="gap:4px"><span class="note" style="font-weight:600">Notas</span><span style="white-space:pre-wrap">${esc(p.note)}</span></div>`:''}
   ${hasFiles(p)?`<div class="files" data-files="${esc(p.id)}" aria-label="Comprobantes"></div>`:''}
+  ${subOf(b)?`<a class="btn acc" href="${esc(subOf(b).url)}" target="_blank" rel="noopener">▶ Abrir ${esc(subOf(b).name)}</a>`:''}
   ${url?`<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Abrir enlace de pago ↗</a>`:`<button class="btn" data-act="edit" data-id="${esc(b.id)}">Agregar enlace de pago</button>`}
   ${actions}
   <p class="lbl">Historial de pagos</p>
@@ -1935,16 +1944,25 @@ function addMenu(cal){const d=cal?(S.calSel||today()):parseYmd(S.daySel||ymd(tod
    <button class="evi" data-act="evNew" data-from="${cal?'cal':'addDay2'}"><span class="e">🎂</span><span><b>Cumpleaños o recordatorio</b><small>Para el ${esc(lab)} · se repite cada año</small></span></button>
    <button class="evi" data-act="addFree"><span class="e">✏️</span><span><b>Un pago en otra fecha</b><small>Eliges el día en el formulario</small></span></button>`)}
 // Ajustes compactos: una lista; cada opción abre su ventana con lo de siempre (se mueve la misma tarjeta, así todo sigue funcionando)
-const SETG=[['Avisos',[['Avisos en el teléfono','🔔','#E5484D'],['Avisos en el Calendario','📅','#E8833A']]],
- ['Tú',[['Tu negocio','🏪','#2E9E7A'],['Tu foto para Personal','👤','#3A6BB0']]],
- ['La app',[['Modo de la app','✨','#6A4FD1'],['Facilidad de uso','🔠','#3A7BD5'],['Idioma de noticias y TV','🌐','#1F8FA6','Idioma'],['Voz','🎙️','#B5468F'],['Código para abrir la app','🔒','#5B6472']]],
- ['Tus datos',[['Respaldo automático','☁️','#2F80ED'],['Respaldo en un archivo','💾','#4A5BD1'],['Dónde se guarda','📦','#8A6A3A'],['Pagos archivados','🗂️','#6B7280'],['Lector de comprobantes','🧾','#3E8E5E'],['Privacidad','🛡️','#4B5563']]]];
+const SI={bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/>',
+ store:'<path d="M4 9.5 5.5 4h13L20 9.5a2.7 2.7 0 0 1-5.3.6 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 9.5z"/><path d="M5.5 12v8h13v-8M10 20v-4.5h4V20"/>',user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',text:'<path d="M4 18 8.5 6h1L14 18M5.5 14h6.5"/><path d="M15 18l2.8-7h.4L21 18M15.9 15.6h4.2"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5S14.6 18.1 12 20.5C9.4 18.1 8.2 15.3 8.2 12S9.4 5.9 12 3.5z"/>',mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/>',cloud:'<path d="M7 18.5h10.5a4 4 0 0 0 .4-8A6 6 0 0 0 6.3 9.6 4.5 4.5 0 0 0 7 18.5z"/><path d="M12 16v-5M9.8 13l2.2-2.2 2.2 2.2"/>',
+ file:'<path d="M7 3.5h7l4.5 4.5v12.5H7z"/><path d="M14 3.5V8h4.5M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5"/>',box:'<path d="M12 3 20 7.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3 12 11.6l8-4.3M12 11.6V21"/>',
+ arch:'<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 9.5h8M8 12.5h8M8 15.5h5"/>',
+ shield:'<path d="M12 3 19.5 6v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/>'};
+const SETG=[['Avisos',[['Avisos en el teléfono','bell','#FF6B6B','#C2185B'],['Avisos en el Calendario','cal','#FFB347','#E8590C']]],
+ ['Tú',[['Tu negocio','store','#4FD1A5','#0E8F6E'],['Tu foto para Personal','user','#6FA8FF','#3A4FD1']]],
+ ['La app',[['Modo de la app','spark','#C08BFF','#6A3FD1'],['Facilidad de uso','text','#5EC8FF','#1F6FD1'],['Idioma de noticias y TV','globe','#3FE0D0','#0E7C8C','Idioma'],['Voz','mic','#FF8AD8','#B5268F'],['Código para abrir la app','lock','#A7B4C8','#4B5563']]],
+ ['Tus datos',[['Respaldo automático','cloud','#7FC8FF','#2F6FED'],['Respaldo en un archivo','file','#9FA8FF','#4A3FD1'],['Dónde se guarda','box','#F2C27A','#A0662A'],['Pagos archivados','arch','#B8C0CC','#5B6472'],['Lector de comprobantes','scan','#7FE0A0','#2E8B57'],['Privacidad','shield','#9AD0FF','#36598C']]]];
+const setIcon=(k,a,b)=>`<span class="ic" style="--a:${a};--b:${b}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[k]||''}</svg></span>`;
 let setParked=null,setParkedT=null;
 function setCards(){const m={};document.querySelectorAll('#v-set>.card, #setHost>.card').forEach(c=>{const h=c.querySelector('h3');if(h)m[h.textContent.trim()]=c});return m}
 function setList(){const sec=$('#v-set');if(!sec)return;const M=setCards();let box=$('#setList');if(!box){box=document.createElement('div');box.id='setList';box.style.cssText='display:flex;flex-direction:column;gap:14px';sec.prepend(box)}
   Object.values(M).forEach(c=>{if(c.parentElement===sec)c.classList.add('setc')});
-  box.innerHTML=SETG.map(([g,rows])=>{const r=rows.filter(([t])=>M[t]&&!M[t].hidden);return r.length?`<div class="setgt">${g}</div><div class="setg">${r.map(([t,ic,col,lab])=>`<button class="setr" data-act="setOpen" data-t="${esc(t)}"><span class="ic" style="--ic:${col}">${ic}</span><span class="tx">${esc(lab||t)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`:''}).join('')}
-function setOpen(t){const c=setCards()[t];if(!c)return;const row=SETG.flatMap(g=>g[1]).find(r=>r[0]===t);openSheet(head(row&&row[3]||t)+'<div id="setHost"></div>');$('#setHost').appendChild(c);setParked=c;setParkedT=t}
+  box.innerHTML=SETG.map(([g,rows])=>{const r=rows.filter(([t])=>M[t]&&!M[t].hidden);return r.length?`<div class="setgt">${g}</div><div class="setg">${r.map(([t,ic,a,b,lab])=>`<button class="setr" data-act="setOpen" data-t="${esc(t)}">${setIcon(ic,a,b)}<span class="tx">${esc(lab||t)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`:''}).join('')}
+function setOpen(t){const c=setCards()[t];if(!c)return;const row=SETG.flatMap(g=>g[1]).find(r=>r[0]===t);openSheet(head(row&&row[4]||t)+'<div id="setHost"></div>');$('#setHost').appendChild(c);setParked=c;setParkedT=t}
 function setPark(){if(setParked){const sec=$('#v-set');if(sec)sec.appendChild(setParked);setParked.classList.add('setc');setParked=null}}
 // Giro 3D del carrusel de días: las tarjetas de los lados se inclinan y se hacen un poco más pequeñas, como si dieran vuelta
 function wheel(el){if(!el||el._wheel)return;el._wheel=1;let q=0;
