@@ -111,8 +111,19 @@ body{transition:background-color .3s}
 .kdots button{width:9px;height:9px;border-radius:5px;border:0;padding:0;background:var(--ring);opacity:.5;cursor:pointer}.kdots button[aria-pressed=true]{opacity:1;background:var(--ink);width:22px}
 .kdots span{margin-left:4px;letter-spacing:.04em;text-transform:uppercase}
 :root.dyn[data-view=home] #pills{display:none}:root.dyn[data-view=home] #kdots{display:flex}
-:root.dyn body{background:linear-gradient(180deg,#152232 0%,#0F1722 60%) fixed}
-:root.dyn.personal body{background:linear-gradient(180deg,#142139 0%,#0E1626 60%) fixed}
+:root.dyn body{background:#0B1416}
+/* Cada sección con su color: verde azulado para Negocio, azul suave para Personal; se cruzan al deslizar */
+:root.dyn body::before,:root.dyn body::after{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;transition:opacity .45s ease}
+:root.dyn body::before{background:radial-gradient(120% 70% at 50% 0%,#1E6B5C 0%,#123F38 38%,#0B1A1C 75%)}
+:root.dyn body::after{background:radial-gradient(120% 70% at 50% 0%,#3A6BB0 0%,#21406E 38%,#0E1A2E 75%);opacity:0}
+:root.dyn.personal body::before{opacity:0}:root.dyn.personal body::after{opacity:1}
+:root.rm.dyn body::before,:root.rm.dyn body::after{transition:none}
+:root.dyn{--acc-ink:#8BE8CB}:root.dyn.personal{--acc-ink:#A9CBFF}
+:root.dyn:not(.personal) .item,:root.dyn:not(.personal) .dayc,:root.dyn:not(.personal) .card,:root.dyn:not(.personal) .hero{background:rgba(8,38,34,.5)}
+:root.dyn.personal .item,:root.dyn.personal .dayc,:root.dyn.personal .card,:root.dyn.personal .hero{background:rgba(14,30,62,.5)}
+:root.dyn[data-view=wx] body::before,:root.dyn[data-view=wx] body::after{opacity:0}
+:root.dyn .kdots button[aria-pressed=true]{background:var(--acc-ink)}:root.dyn .kdots span{color:var(--acc-ink)}
+:root.dyn .wh-name{color:var(--acc-ink)}
 #v-home.sw-l{animation:swl .28s ease}#v-home.sw-r{animation:swr .28s ease}
 @keyframes swl{from{transform:translateX(40px);opacity:.3}}@keyframes swr{from{transform:translateX(-40px);opacity:.3}}:root.rm #v-home{animation:none!important}
 .tab[data-view=wx]{display:none}:root.dyn .tab[data-view=wx]{display:flex}
@@ -607,7 +618,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.05 · prueba clima 1';
+const APP_VERSION='2026.12.05 · prueba clima 2';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return 'https://pagos-fijos.scorpionblue780.workers.dev'})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
