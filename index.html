@@ -361,9 +361,25 @@ body{zoom:var(--z,1)}
 .evi .e{font-size:26px;flex:none}.evi b{display:block;font-size:16px}.evi small{display:block;color:var(--mute);font-size:13px;font-weight:600}
 :root.dyn .evi{background:rgba(80,20,50,.38);border-color:rgba(255,122,182,.35)}
 :root.dyn #v-cal .winonly{display:none!important}
+/* Anillo de pagos pendientes */
+.ring{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 0 2px}
+.ring svg{width:190px;height:190px;transform:rotate(-90deg);overflow:visible}
+.ring .bg{fill:none;stroke:rgba(255,255,255,.14);stroke-width:16}
+.ring .fg{fill:none;stroke:var(--rc);stroke-width:16;stroke-linecap:round;filter:drop-shadow(0 0 10px var(--rc));animation:rfill 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rfill{from{stroke-dashoffset:var(--rl)}}
+.ring .in{position:absolute;top:6px;left:50%;width:190px;height:190px;margin-left:-95px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring .in b{font:300 72px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}.ring .in b.ok{font-size:64px}
+.ring .in span{font-size:15px;font-weight:700;margin-top:4px}
+.ring .hint{font-size:13px;font-weight:600;color:var(--mute)}
+.ring.big svg,.ring.big .in{width:210px;height:210px}.ring.big .in{margin-left:-105px}
+.owe-t{text-align:center;display:flex;flex-direction:column;gap:2px}.owe-t b{font:600 30px/1.1 'Space Grotesk',sans-serif}.owe-t span{color:var(--mute);font-weight:600;font-size:14px}
+.stg>*{animation:stgin .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stgin{from{opacity:0;transform:translateY(14px)}}
 /* Fondo del calendario según el mes y sus días festivos */
-.sart{animation:sfloat 7s ease-in-out infinite}
-.sart circle{animation:stw 2.4s ease-in-out infinite alternate}.sart circle:nth-child(2n){animation-delay:1.2s}
+canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
+.caltile.fx,.cal.fx{background:var(--sbg)!important;border-color:rgba(255,255,255,.16)!important}
+.caltile.fx::after,.cal.fx::after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.35))}
+.caltile.fx>*:not(canvas),.cal.fx>*:not(canvas){position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 @keyframes sfloat{50%{transform:translateY(5px) rotate(-2deg)}}@keyframes stw{to{opacity:.45}}
 .bday{position:relative;height:150px;margin:-4px -4px 4px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#5B2A86,#E5487F 60%,#F7A44A);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center}
 .bday b{position:relative;z-index:2;font:700 24px/1.15 'Space Grotesk',sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.25)}.bday small{position:relative;z-index:2;font-weight:700;opacity:.9}
@@ -375,7 +391,7 @@ body{zoom:var(--z,1)}
 :root.rm .bday .bl,:root.rm .bday .cf{display:none}
 .caltile,.cal{position:relative;overflow:hidden}
 .sart{position:absolute;right:-14px;top:-10px;width:150px;height:150px;opacity:.5;pointer-events:none;z-index:0}
-.caltile>*:not(.sart),.cal>*:not(.sart){position:relative;z-index:1}
+.caltile>*:not(.sart):not(canvas),.cal>*:not(.sart):not(canvas){position:relative;z-index:1}
 .cal .sart{width:190px;height:190px;right:-20px;top:-26px;opacity:.38}
 .hol{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 11px;border-radius:99px;background:var(--seg);font-size:13px;font-weight:700;color:var(--ink)}
 .holl{display:flex;flex-direction:column;gap:6px;padding:0 8px 10px}
@@ -397,7 +413,6 @@ body{zoom:var(--z,1)}
 <div class="pills" id="calViews" style="padding:0;align-self:flex-start" role="group" aria-label="Vista del calendario"><button data-calv="month">Mes</button><button data-calv="days">Días</button></div>
 <div id="calDays" hidden style="display:flex;flex-direction:column;gap:12px"><div class="dtrack" id="calTrack" role="group" aria-label="Días. Desliza a los lados para cambiar de día."></div><div class="dpanel" id="calPanel"></div></div>
 <div class="cal" id="calMonthBox">
-<span id="calArt"></span>
 <div class="head"><button id="calPrev" aria-label="Mes anterior">‹</button><b id="calTitle" class="num"></b><button id="calNext" aria-label="Mes siguiente">›</button></div>
 <div class="grid" id="calGrid"></div>
 <div class="holl" id="calHol"></div>
@@ -487,6 +502,8 @@ body{zoom:var(--z,1)}
 <div class="pills" style="padding:0" role="group" aria-label="Tamaño de letra"><button data-tz="1">Normal</button><button data-tz="1.12">Grande</button><button data-tz="1.25">Muy grande</button></div>
 <label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Reducir movimiento<input type="checkbox" id="rmToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
 <p class="note">Quita las animaciones y el confeti. También se activa solo si lo tienes activado en el iPhone.</p>
+<label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Sonido al abrir el calendario<input type="checkbox" id="sfxToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+<p class="note">Un sonido corto del mes: campanitas en diciembre, fuegos artificiales en julio y septiembre.</p>
 </div>
 <div class="card">
 <h3 style="margin:0">Idioma de noticias y TV</h3>
@@ -676,7 +693,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.05 · en vivo';
+const APP_VERSION='2026.12.05 · calendario';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return 'https://pagos-fijos.scorpionblue780.workers.dev'})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -688,14 +705,14 @@ const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{cons
   return{get:k=>tx('kv','readonly',s=>s.get(k)),set:(k,v)=>tx('kv','readwrite',s=>s.put(v,k)),del:k=>tx('kv','readwrite',s=>s.delete(k)),
     fget:id=>tx('files','readonly',s=>s.get(id)),fput:r=>tx('files','readwrite',s=>s.put(r)),fdel:id=>tx('files','readwrite',s=>s.delete(id)),
     fall:()=>tx('files','readonly',s=>s.getAll()),fclear:()=>tx('files','readwrite',s=>s.clear())}})();
-const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',push:S.push||null,bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null,lang:S.lang||'es',events:S.events||[]});
+const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',push:S.push||null,bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null,lang:S.lang||'es',events:S.events||[],sfx:S.sfx!==false});
 let persistWarned=false,dataVer=0;
 function persist(){dataVer++;
   idb.set('state',snapshot()).then(()=>{persistWarned=false;if(typeof schedulePushSync==='function')schedulePushSync()}).catch(()=>{if(!persistWarned){persistWarned=true;toast('No se pudo guardar en este teléfono. Haz una copia completa en Ajustes.','late')}});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
   try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bizLogo:S.bizLogo&&S.bizLogo!=='none'?'':S.bizLogo,bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
-function applyState(l){S.dv=l.dv||0;S.bizName=l.bizName||'';S.push=l.push||null;S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null;S.lang=l.lang||'es';S.events=Array.isArray(l.events)?l.events:[]}
+function applyState(l){S.dv=l.dv||0;S.bizName=l.bizName||'';S.push=l.push||null;S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null;S.lang=l.lang||'es';S.events=Array.isArray(l.events)?l.events:[];S.sfx=l.sfx!==false}
 // Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
 // Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
 function migrate(){
@@ -727,6 +744,7 @@ async function loadState(){
   let l=null;try{l=await idb.get('state')}catch(e){}
   if(!l){try{l=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}
   if(l){applyState(l);upgrade();migrate();await migrateFiles();persist()}else S.dv=3;
+  try{const nq=new URLSearchParams(location.search).get('n');if(nq){history.replaceState(null,'',location.pathname);setTimeout(()=>openFromNotif(nq),600)}}catch(e){}
   try{S.hasUndo=!!(await idb.get('copia-antes-de-restaurar'))}catch(e){}
   if(!S.since){S.since=ymd(today());persist()}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -893,7 +911,7 @@ function renderHome(){
 function renderCal(){
   const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
   $('#calTitle').textContent=MES[mo][0].toUpperCase()+MES[mo].slice(1)+' '+y;
-  {const H=holidays(y,mo),z=SEASON[mo];$('#calArt').innerHTML=seasonSVG(mo);$('#calMonthBox').style.setProperty('--hc',z?z.c:'#E8B04A');
+  {const H=holidays(y,mo),z=SEASON[mo];{const bx=$('#calMonthBox'),old=bx.querySelector('canvas.sfx');if(!old||old.dataset.m!=String(mo)){old&&old.remove();bx.insertAdjacentHTML('afterbegin',seasonSVG(mo))}}$('#calMonthBox').style.setProperty('--hc',z?z.c:'#E8B04A');
    $('#calHol').innerHTML=H.length?H.map(h=>`<span class="hol">${h.e} ${h.d} de ${MES[mo]} · ${esc(h.n)}</span>`).join(''):''}
   const HSET=new Set(holidays(y,mo).map(h=>h.d));
   const first=(new Date(y,mo,1).getDay()+6)%7,n=daysIn(y,mo),bills=billsOf(S.calKind);
@@ -914,7 +932,7 @@ function renderCal(){
   $('#calList').innerHTML=hd+ev+(list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):ev?'':'<div class="empty">Nada vence este día.</div>')}
   $('#calAdd').textContent=list.length?'+ Agregar otro pago este día':'+ Agregar pago para este día';
   document.querySelectorAll('[data-calkind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.calkind===S.calKind));
-  renderCalDays();
+  renderCalDays();fxMount();
 }
 function paysInPeriod(){
   const t=today(),ids=new Set(billsOf('all').map(b=>b.id)),key=S.per==='month'?ym(t):String(t.getFullYear());
@@ -972,7 +990,7 @@ function renderSum(){
   if(dups.length)al=`<div class="warn"><b>Posibles duplicados (${dups.length})</b>${dups.slice(0,5).map(d=>`<span>${esc(payLabel(d.a))} y ${esc(payLabel(d.b))} tienen ${esc(d.t)}.</span>`).join('')}<span>Revísalos; la app no borra nada sola.</span></div>`+al;
   $('#sAlerts').innerHTML=al;
 }
-function renderSet(){$('#speakToggle').checked=S.speak;
+function renderSet(){$('#speakToggle').checked=S.speak;$('#sfxToggle').checked=S.sfx!==false;
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(S.mode||'classic'))));
   document.querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.av===(S.avatar||'bubble'))));
   document.querySelectorAll('[data-avs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avs===(S.avSize||'m'))));
@@ -1462,7 +1480,7 @@ function renderDyn(){
   $('#micBtn').classList.toggle('orb',dyn()&&!reduced());
   renderAvatar();
   if(!on)return;
-  $('#wxHero').innerHTML=heroHTML();$('#calTile').innerHTML=calTileHTML();$('#sumTile').innerHTML=sumTileHTML();
+  $('#wxHero').innerHTML=heroHTML();$('#calTile').innerHTML=calTileHTML();setTimeout(fxMount,0);$('#sumTile').innerHTML=sumTileHTML();
   const sel=S.daySel?parseYmd(S.daySel):today(),list=kindBills(),tr=$('#dayTrack');
   {const sig=[dataVer,S.kind,ymd(today()),S.mode].join('|');if(tr.dataset.sig!==sig){tr.dataset.keep=tr.scrollLeft;tr.innerHTML=trackHTML(list,sel);tr.dataset.sig=sig;tr.dataset.redrawn='1'}}if(!$('.dnav[data-for="dayTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('dayTrack'));
   mountTrack(tr,'home',sel,dt=>{S.daySel=dt;$('#dayPanel').innerHTML=panelHTML(kindBills(),parseYmd(dt),'addDay2')});
@@ -1510,6 +1528,8 @@ async function nwsObs(lat,lon){try{const w=wxData();if(!w||!w.data)return;let st
     const cur=wxData()||w;if(w.nwsPlace){cur.nwsPlace=w.nwsPlace;if(!cur.place&&!cur.manual){cur.place=w.nwsPlace;if(S.view==='wx'&&$('#wxPlace'))$('#wxPlace').textContent=cur.place}}cur.station=w.station;cur.stName=w.stName;cur.stLat=w.stLat;cur.stLon=w.stLon;cur.obs=w.obs;if(cur.data)cur.data.code=w.data.code;localStorage.setItem(WXK,JSON.stringify(cur))}catch(e){}}
 // ---------- Clima: sección propia con Resumen, En vivo, Noticias y Radar ----------
 const IS_TEST=/prueba/.test(location.hostname);
+function openFromNotif(tag){const m=/^ev_(.+)_(\d{4})_[ad]$/.exec(tag||'');if(!m)return;const e=(S.events||[]).find(x=>x.id===m[1]);if(!e)return;const d=new Date(+m[2],e.m,e.d);if(e.type==='bday')bdaySheet(e,d);else evForm(e,d)}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.n)openFromNotif(ev.data.n)})}catch(e){}
 if(location.hostname==='localhost')setTimeout(()=>{window.__S=()=>S},0);
 function setKind(k){if(k===S.kind)return;const dir=k==='personal'?'sw-l':'sw-r';S.kind=k;persist();render();const h=$('#v-home');h.classList.remove('sw-l','sw-r');void h.offsetWidth;h.classList.add(dir)}
 // Deslizar a los lados en Pagos cambia entre Negocio y Personal
@@ -1696,7 +1716,70 @@ const SEASON={
  2:{t:'San Patricio',c:'#3BAA5C',svg:'<g fill="#3BAA5C"><circle cx="70" cy="56" r="20"/><circle cx="104" cy="56" r="20"/><circle cx="87" cy="84" r="20"/></g><path d="M87 72q6 30-8 54" stroke="#2E7D4A" stroke-width="6" fill="none" stroke-linecap="round"/>'},
  1:{t:'San Valentín',c:'#E5484D',svg:'<path d="M84 120S40 92 40 62a20 20 0 0144-8 20 20 0 0144 8c0 30-44 58-44 58z" fill="#E5484D"/><path d="M128 50s-14-9-14-18a6.5 6.5 0 0114-3 6.5 6.5 0 0114 3c0 9-14 18-14 18z" fill="#F7B2C4"/>'},
  0:{t:'Año Nuevo',c:'#E8B04A',svg:'<g fill="#E8B04A"><path d="M60 30l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M110 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g><g><rect x="30" y="80" width="6" height="12" fill="#4A90E2" transform="rotate(20 33 86)"/><rect x="120" y="96" width="6" height="12" fill="#E5484D" transform="rotate(-30 123 102)"/><rect x="80" y="108" width="6" height="12" fill="#7BC67B" transform="rotate(45 83 114)"/><rect x="96" y="30" width="6" height="12" fill="#E86A92" transform="rotate(-15 99 36)"/></g><path d="M66 70l8 46h12l8-46z" fill="#F5E6B3" opacity=".9"/>'}};
-const seasonSVG=m=>{const z=SEASON[m];return z?`<svg class="sart" viewBox="0 0 150 150" aria-hidden="true">${z.svg}</svg>`:''};
+// Fondos animados del mes: partículas con profundidad y brillo (nieve y luces, fuegos artificiales, hojas, pétalos...)
+const FX={0:{k:'fw',c:['#FFD86B','#FFF1C1','#F5B942'],bg:'linear-gradient(160deg,#1A1630,#2B2245 55%,#3B2A18)'},
+ 1:{k:'bokeh',c:['#FF5C8A','#FF9AB8','#E0335F','#FFD1DE'],up:1,bg:'linear-gradient(160deg,#2A0F1E,#4A1530 60%,#22101C)'},
+ 2:{k:'bokeh',c:['#3DDC84','#9BF5B9','#1FA35C','#E9D57A'],bg:'linear-gradient(160deg,#08261A,#0F3D29 60%,#0A1F17)'},
+ 3:{k:'petal',c:['#FFC7DA','#FFE3EC','#F7A8C4','#FFFFFF'],bg:'linear-gradient(160deg,#1C2340,#33315A 60%,#1D2234)'},
+ 4:{k:'petal',c:['#FF8FB1','#FFC2D4','#FFD86B','#FFFFFF'],bg:'linear-gradient(160deg,#2B1430,#46204A 60%,#1F1426)'},
+ 5:{k:'sun',c:['#FFD27A','#FFB547','#FFF2CF'],bg:'linear-gradient(160deg,#10243F,#1E3E66 55%,#3B3020)'},
+ 6:{k:'fw',c:['#FF4D4D','#FFFFFF','#4D8DFF'],bg:'linear-gradient(160deg,#0B1230,#131B45 60%,#0A0F24)'},
+ 7:{k:'sun',c:['#FFC857','#FF9F43','#FFF0C2'],bg:'linear-gradient(160deg,#0E2B3F,#164A63 55%,#3D2A15)'},
+ 8:{k:'fw',c:['#2ECC71','#FFFFFF','#FF4D4D','#3D7BFF'],bg:'linear-gradient(160deg,#0D1A2A,#162B3E 60%,#0B1520)'},
+ 9:{k:'ember',c:['#FF8A2B','#FFB15C','#FF5A1F','#9B59FF'],bg:'linear-gradient(160deg,#160C22,#2A1235 55%,#2B140A)'},
+ 10:{k:'leaf',c:['#E8742C','#C2401F','#F2A541','#9C5A1E'],bg:'linear-gradient(160deg,#21130A,#3A1F0F 60%,#1A100A)'},
+ 11:{k:'snow',c:['#FFD27A','#FF5A52','#3DDC84','#FFF4D6'],bg:'linear-gradient(160deg,#0B1D2E,#12304A 55%,#2A1418)'}};
+const seasonSVG=m=>FX[m]?`<canvas class="sfx" data-m="${m}" aria-hidden="true"></canvas>`:'';
+let fxRaf=0,fxLast=0;
+function fxMount(){const cs=[...document.querySelectorAll('canvas.sfx')];cs.forEach(c=>{const box=c.parentElement;if(box&&FX[c.dataset.m]){box.classList.add('fx');box.style.setProperty('--sbg',FX[c.dataset.m].bg)}});
+  if(reduced()){cs.forEach(c=>fxDraw(c,0,true));return}if(!fxRaf&&cs.length)fxRaf=requestAnimationFrame(fxTick)}
+function fxTick(t){const cs=[...document.querySelectorAll('canvas.sfx')].filter(c=>c.offsetParent);if(!cs.length||reduced()){fxRaf=0;return}
+  fxRaf=requestAnimationFrame(fxTick);if(document.hidden||t-fxLast<33)return;const dt=Math.min(.05,(t-fxLast)/1000||.033);fxLast=t;cs.forEach(c=>fxDraw(c,dt))}
+function fxDraw(c,dt,still){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const dpr=Math.min(2,devicePixelRatio||1);
+  if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c._p=null}
+  const g=c.getContext('2d'),P=FX[c.dataset.m],R=Math.random,col=()=>P.c[Math.floor(R()*P.c.length)];g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  if(!c._p){c._p=[];c._b=[];const n=P.k==='fw'?0:P.k==='snow'?55:P.k==='sun'?40:46;
+    for(let i=0;i<n;i++)c._p.push({x:R()*w,y:R()*h,z:.3+R()*.9,r:R()*6.28,vr:(R()-.5)*2,col:col(),ph:R()*6.28});
+    for(let i=0;i<(P.k==='fw'?10:9);i++)c._b.push({x:R()*w,y:R()*h*.9,s:18+R()*46,col:col(),ph:R()*6.28,v:.2+R()*.6})}
+  const T=(c._t=(c._t||0)+dt);
+  // luces difuminadas al fondo (bokeh)
+  g.globalCompositeOperation='lighter';
+  for(const b of c._b){const a=(.10+.08*Math.sin(T*b.v*2+b.ph))*(P.k==='fw'?.5:1);if(P.k!=='fw'){b.x+=Math.sin(T*.3+b.ph)*6*dt;if(P.up){b.y-=10*b.v*dt;if(b.y<-b.s)b.y=h+b.s}}
+    const rg=g.createRadialGradient(b.x,b.y,0,b.x,b.y,b.s);rg.addColorStop(0,b.col+hexA(a*2.2));rg.addColorStop(.5,b.col+hexA(a));rg.addColorStop(1,b.col+'00');g.fillStyle=rg;g.beginPath();g.arc(b.x,b.y,b.s,0,6.28);g.fill()}
+  if(P.k==='sun'){const sx=w*.82,sy=h*.12;g.save();g.translate(sx,sy);g.rotate(T*.05);for(let i=0;i<12;i++){g.rotate(Math.PI/6);const lg=g.createLinearGradient(0,0,h*1.2,0);lg.addColorStop(0,P.c[0]+'40');lg.addColorStop(1,P.c[0]+'00');g.fillStyle=lg;g.beginPath();g.moveTo(0,0);g.lineTo(h*1.2,-14);g.lineTo(h*1.2,14);g.fill()}g.restore();
+    const sg=g.createRadialGradient(sx,sy,0,sx,sy,70);sg.addColorStop(0,'#FFF6DCcc');sg.addColorStop(.3,P.c[0]+'66');sg.addColorStop(1,P.c[0]+'00');g.fillStyle=sg;g.beginPath();g.arc(sx,sy,70,0,6.28);g.fill()}
+  if(P.k==='fw'){c._r=c._r||[];c._s=c._s||[];if(!still&&(c._r.length<3&&R()<dt*2.4))c._r.push({x:w*(.15+R()*.7),y:h,vy:-(h*.9+R()*h*.5),ty:h*(.12+R()*.4),col:col()});
+    if(still&&!c._s.length)for(let k=0;k<3;k++)burst(c,w*(.2+k*.3),h*(.25+k%2*.15),P.c[k%P.c.length]);
+    c._r=c._r.filter(r=>{r.y+=r.vy*dt;g.fillStyle='#FFF2C8';g.fillRect(r.x-1,r.y,2,10);g.fillStyle='#FFF2C833';g.beginPath();g.arc(r.x,r.y,5,0,6.28);g.fill();if(r.y<=r.ty){burst(c,r.x,r.y,r.col);fwSound&&fwSound();return false}return true});
+    c._s=c._s.filter(q=>{q.vx*=.985;q.vy=q.vy*.985+40*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt*.55;if(q.l<=0)return false;const a=Math.max(0,q.l);
+      g.strokeStyle=q.col+hexA(a);g.lineWidth=2.4;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx*.09,q.y-q.vy*.09);g.stroke();g.fillStyle=q.col+hexA(a*.22);g.beginPath();g.arc(q.x,q.y,5,0,6.28);g.fill();
+      if(R()<.2){g.fillStyle='#FFFFFF'+hexA(a*.9);g.fillRect(q.x,q.y,1.5,1.5)}return true})}
+  for(const q of c._p){const z=q.z;
+    if(P.k==='snow'){q.y+=(14+30*z)*dt;q.x+=Math.sin(T*.8+q.ph)*10*z*dt;if(q.y>h+4){q.y=-4;q.x=R()*w}
+      const r=.6+1.6*z,rg=g.createRadialGradient(q.x,q.y,0,q.x,q.y,r*2.2);rg.addColorStop(0,'rgba(255,255,255,'+(.22+.45*z)+')');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.beginPath();g.arc(q.x,q.y,r*2.2,0,6.28);g.fill()}
+    else if(P.k==='leaf'||P.k==='petal'){q.y+=(16+26*z)*dt;q.x+=Math.sin(T*.9+q.ph)*22*z*dt;q.r+=q.vr*dt;if(q.y>h+12){q.y=-12;q.x=R()*w}
+      const sz=(P.k==='leaf'?6:4)+6*z;g.save();g.translate(q.x,q.y);g.rotate(q.r);g.scale(1,.55+.45*Math.sin(T*2+q.ph));g.globalCompositeOperation='source-over';
+      const lg=g.createLinearGradient(-sz,0,sz,0);lg.addColorStop(0,q.col+hexA(.55+.4*z));lg.addColorStop(1,q.col+hexA(.25));g.fillStyle=lg;g.beginPath();
+      if(P.k==='leaf'){g.moveTo(-sz,0);g.quadraticCurveTo(0,-sz*.8,sz,0);g.quadraticCurveTo(0,sz*.8,-sz,0)}else{g.ellipse(0,0,sz,sz*.6,0,0,6.28)}g.fill();g.restore();g.globalCompositeOperation='lighter'}
+    else if(P.k==='ember'){q.y-=(10+26*z)*dt;q.x+=Math.sin(T*1.4+q.ph)*14*dt;if(q.y<-6){q.y=h+6;q.x=R()*w}const a=.4+.5*Math.abs(Math.sin(T*3+q.ph)),r=1+2*z;
+      const rg=g.createRadialGradient(q.x,q.y,0,q.x,q.y,r*3);rg.addColorStop(0,q.col+hexA(a));rg.addColorStop(1,q.col+'00');g.fillStyle=rg;g.beginPath();g.arc(q.x,q.y,r*3,0,6.28);g.fill()}
+    else if(P.k==='bokeh'||P.k==='sun'){q.y-=(P.up?14:5)*z*dt;q.x+=Math.sin(T*.6+q.ph)*8*dt;if(q.y<-4){q.y=h+4;q.x=R()*w}const a=.25+.6*Math.abs(Math.sin(T*1.5+q.ph)),r=.8+1.8*z;
+      g.fillStyle=(P.k==='sun'?'#FFF4D2':q.col)+hexA(a);g.beginPath();g.arc(q.x,q.y,r,0,6.28);g.fill()}}
+  g.globalCompositeOperation='source-over'}
+function burst(c,x,y,col){const n=46+Math.floor(Math.random()*30),sp=60+Math.random()*70;for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.1,v=sp*(.6+Math.random()*.5);c._s.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col:Math.random()<.2?'#FFFFFF':col})}}
+const hexA=a=>Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
+// Sonido corto del mes (unos 2 segundos, suave). Solo al abrir el calendario y si está activado en Ajustes
+let actx=null,fwSound=null,fwBudget=0;
+function aud(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function bell(a,t,f,v){const o=a.createOscillator(),o2=a.createOscillator(),gn=a.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.76;
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.005);gn.gain.exponentialRampToValueAtTime(.0008,t+.6);o.connect(gn);o2.connect(gn);gn.connect(a.destination);o.start(t);o2.start(t);o.stop(t+.65);o2.stop(t+.65)}
+function boom(a,t,v){const len=a.sampleRate*1.1,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)*(Math.random()<.02?3:1);
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=900+Math.random()*600;gn.gain.value=v;src.connect(f);f.connect(gn);gn.connect(a.destination);src.start(t)}
+function seasonSound(m){if(S.sfx===false||S.rm)return;const a=aud();if(!a)return;const t=a.currentTime+.05,k=FX[m]&&FX[m].k;
+  if(m===11){[0,.12,.24,.5,.62,.74,1.0,1.12,1.24,1.5].forEach((d,i)=>{bell(a,t+d,2093+(i%3)*262,.05);bell(a,t+d+.03,3136,.025)})}
+  else if(k==='fw'){fwBudget=3;fwSound=()=>{if(fwBudget-->0){const b=aud();b&&boom(b,b.currentTime,.25)}else fwSound=null};boom(a,t+.15,.25);boom(a,t+.9,.18)}
+  else{[0,.18,.36,.6].forEach((d,i)=>bell(a,t+d,[1047,1319,1568,2093][i],.035))}}
+
 function holNext(y,m,day){const H=holidays(y,m);if(!H.length)return null;return H.find(h=>h.d>=day)||H[H.length-1]}
 // Cumpleaños y recordatorios que se repiten cada año
 const evKind=k=>(S.events||[]).filter(e=>k==='all'||e.kind===k);
@@ -1751,9 +1834,13 @@ function sumTileHTML(){const m=curMonth(),ids=new Set(billsOf('all').map(b=>b.id
 function winView(v){openSheet(head(v==='cal'?'Calendario · '+(S.calKind==='negocio'?'Negocio':S.calKind==='personal'?'Personal':'Todo'):'Resumen')+'<div id="winHost"></div>',true);
   const sec=$('#v-'+v);$('#winHost').appendChild(sec);sec.classList.add('inwin');sec.hidden=false;S.win=v;v==='cal'?renderCal():renderSum()}
 const monthRows=()=>{const m=curMonth();return kindBills().filter(b=>dueIn(b,m)||debtOf(b,m).owe>0).map(b=>({b,st:status(b,m),m}))};
-function winOwe(){const rows=monthRows().filter(r=>!['ok','skip','off'].includes(r.st.k)).sort((a,b)=>dueDate(a.b,a.m)-dueDate(b.b,b.m)),left=kindBills().reduce((a,b)=>a+leftOf(b),0);
-  openSheet(head('Por pagar en '+MES[curMonth().getMonth()])+`<div class="winsum"><b class="num">${esc(money(r2(left)))}</b><span class="note">${rows.length} ${rows.length===1?'pago':'pagos'}${owedTxt(rows).includes('sin monto')?' · incluye pagos sin monto':''}</span></div>`
-    +(rows.length?rows.map(r=>itemHTML(r.b,r.st,r.m)).join(''):'<div class="empty">Todo está pagado este mes.</div>'),true)}
+function winOwe(){const m=curMonth(),all=kindBills().filter(b=>dueIn(b,m)).map(b=>({b,st:status(b,m),m}));
+  const rows=monthRows().filter(r=>!['ok','skip','off'].includes(r.st.k)).sort((a,b)=>dueDate(a.b,a.m)-dueDate(b.b,b.m)),left=kindBills().reduce((a,b)=>a+leftOf(b),0);
+  const paidAmt=all.reduce((a,r)=>a+((r.st.p&&r.st.p.amount)||0),0),okN=all.filter(r=>r.st.k==='ok').length,nm=owedTxt(rows).includes('sin monto');
+  openSheet(head('Pagos de '+MES[m.getMonth()])+ringHTML(all,true)
+    +`<div class="owe-t"><b class="num">${left>0?'Te faltan '+esc(money(r2(left))):rows.length?'Falta poner el monto':'¡Todo pagado!'}</b><span>Ya pagaste ${esc(money(r2(paidAmt)))} · ${okN} de ${all.filter(r=>r.st.k!=='off').length} pagos${nm?' · hay pagos sin monto':''}</span></div>`
+    +`<div class="stg" style="display:flex;flex-direction:column;gap:10px">${rows.length?(()=>{let i=0;return rows.map(r=>itemHTML(r.b,r.st,r.m).replace(/^\s*<(\w+)/,`<$1 style="animation-delay:${.25+.08*i++}s"`)).join('')})():'<div class="empty">Todo está pagado este mes. 🎉</div>'}</div>`
+    +(okN?`<button class="btn" data-act="winPaid">Ver lo que ya pagaste (${okN}) ›</button>`:''),true)}
 function winPaid(){const m=curMonth(),rows=monthRows().filter(r=>r.st.k==='ok'||(r.st.p&&r.st.p.amount>0)),tot=rows.reduce((a,r)=>a+((r.st.p&&r.st.p.amount)||0),0);
   openSheet(head('Pagado en '+MES[m.getMonth()])+`<div class="winsum"><b class="num">${esc(money(r2(tot)))}</b><span class="note">${rows.filter(r=>r.st.k==='ok').length} de ${monthRows().filter(r=>dueIn(r.b,m)).length} pagos completos</span></div>`
     +(rows.length?rows.map(r=>itemHTML(r.b,r.st,r.m)).join(''):'<div class="empty">Todavía no hay pagos este mes.</div>'),true)}
@@ -1814,6 +1901,16 @@ function sceneFx(cv,kind){if(!cv||reduced()||!['rain','snow','storm'].includes(k
       if(snow){x.fillStyle=`rgba(255,255,255,${p.o})`;x.beginPath();x.arc(p.x+Math.sin(t/900+p.s)*6*dpr,p.y,p.r,0,7);x.fill()}else{x.strokeStyle=`rgba(215,230,250,${p.o})`;x.lineWidth=1.1*dpr;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.l*.18,p.y+p.l);x.stroke()}}
     requestAnimationFrame(f)})(0)}
 // Encabezado grande, como en una app de clima: lo que falta pagar este mes, y el clima del día
+// Anillo: cuántos pagos faltan este mes; el color avisa lo más urgente (rojo atrasado, naranja vence pronto, verde todo pagado)
+function ringHTML(rows,big){const live=rows.filter(r=>r.st.k!=='off'),pend=live.filter(r=>!['ok','skip'].includes(r.st.k)),tot=live.length,done=tot-pend.length;
+  const late=pend.some(r=>r.st.k==='late'),soon=pend.some(r=>['due','confirm'].includes(r.st.k));
+  const rc=!tot?'rgba(255,255,255,.5)':!pend.length?'#34C77B':late?'#FF5A52':soon?'#FFB340':'var(--acc-ink)';
+  const R=big?92:82,C=2*Math.PI*R,f=tot?done/tot:0,sz=big?210:190,c=sz/2;
+  const center=!tot?`<b class="ok">–</b><span>Sin pagos</span>`:!pend.length?`<b class="ok">✓</b><span>Todo pagado</span>`:`<b class="num">${pend.length}</b><span>${pend.length===1?'pago pendiente':'pagos pendientes'}</span>`;
+  const lbl=!tot?'Sin pagos este mes':!pend.length?'Todo pagado este mes':pend.length+(pend.length===1?' pago pendiente':' pagos pendientes')+(late?', hay uno atrasado':'');
+  return `<button class="ring${big?' big':''}" ${big?'aria-hidden="true" tabindex="-1"':'data-act="winOwe"'} aria-label="${esc(lbl)}. Toca para ver el detalle." style="--rc:${rc};--rl:${C.toFixed(1)}">
+   <svg viewBox="0 0 ${sz} ${sz}"><circle class="bg" cx="${c}" cy="${c}" r="${R}"/>${f>0?`<circle class="fg" cx="${c}" cy="${c}" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"/>`:''}</svg>
+   <span class="in">${center}</span>${big?'':`<span class="hint">${tot?late?'Hay un pago atrasado · toca para ver':'Toca para ver el detalle':''}</span>`}</button>`}
 function heroHTML(){const list=kindBills(),m=curMonth(),rows=list.filter(b=>dueIn(b,m)).map(b=>({b,st:status(b,m)}));
   const left=list.reduce((a,b)=>a+leftOf(b),0),nm=rows.filter(r=>!['ok','skip','off'].includes(r.st.k)&&dueAmt(r.b,r.st.p)==null).length;
   const paid=rows.filter(r=>r.st.k==='ok').length,paidAmt=rows.reduce((a,r)=>a+((r.st.p&&r.st.p.amount)||0),0);
@@ -1829,7 +1926,7 @@ function heroHTML(){const list=kindBills(),m=curMonth(),rows=list.filter(b=>dueI
     <span class="r2"><span>${d.feel!=null?'Sensación '+Math.round(d.feel)+'°':''}</span><span>${d.hi!=null?'Máx '+Math.round(d.hi)+'° · Mín '+Math.round(d.lo)+'°':''}</span></span>
     <span class="r3"><span><small>Lluvia</small>${d.pp!=null?Math.round(d.pp)+' %':'—'}</span><span><small>Viento</small>${d.wind!=null?Math.round(d.wind)+' mph':'—'}</span><span class="cmp">${d.wdir!=null?compass(d.wdir,30):''}</span><span><small>Humedad</small>${d.hum!=null?Math.round(d.hum)+' %':'—'}</span><span><small>Visibilidad</small>${d.vis!=null?Math.round(d.vis/1609)+' mi':'—'}</span></span></button>`;if(Date.now()-w.t>18e5&&!wxBusy)setTimeout(()=>fetchWeather(w.lat,w.lon),0)}
   else wx=`<div class="wh-wx"><button data-act="wx">Ver el clima de hoy</button></div>`;
-  return `<div class="wh-name">${esc(name)}</div>${big}<div class="wh-cond">${esc(cond)}</div></button><button class="tapable wh-hl" data-act="winPaid">Pagado ${esc(money(r2(paidAmt)))} · ${paid} de ${rows.length} ›</button>`}
+  return `<div class="wh-name">${esc(name)}</div>`+ringHTML(rows,false)}
 // ---------- celebraciones ----------
 function dynCelebrate(b){
   if(!dyn()||reduced())return;
@@ -1932,7 +2029,7 @@ document.addEventListener('click',e=>{
     mBack:()=>openBill(id),
     mPaid:()=>{const b=S.bills.find(x=>x.id===id),p=findPay(id,m);if(!b)return;if(isPaid(b,p)){openBill(id);return}
       if(isVar(b)||dueAmt(b,p)==null){openPaid(id,m);return}payMonth(b,m,needOf(b,p),m<ym(today())?ymd(dueDate(b,parseYmd(m+'-01'))):ymd(today()),null);openBill(id);toast('Pagado ✓ '+mesTxt(m))},
-    openCal:()=>{S.calKind=S.kind;S.calMonth=curMonth();S.calSel=today();openWin(()=>winView('cal'))},
+    openCal:()=>{seasonSound(curMonth().getMonth());S.calKind=S.kind;S.calMonth=curMonth();S.calSel=today();openWin(()=>winView('cal'))},
     openSum:()=>openWin(()=>winView('sum')),
     closeCal:()=>{S.view='home';render();window.scrollTo(0,0)},
     wxRefresh:()=>{dismissSheet();askWeather()},
@@ -2071,6 +2168,7 @@ $('#meDel').onclick=()=>{S.photo='';persist();render();toast('Foto quitada','due
 $('#wxForget').onclick=()=>{try{localStorage.removeItem(WXK)}catch(e){}render();toast('Ubicación del clima borrada','due')};
 $('#rmToggle').onchange=e=>{S.rm=e.target.checked;persist();render()};
 $('#speakToggle').onchange=e=>{S.speak=e.target.checked;persist()};
+$('#sfxToggle').onchange=e=>{S.sfx=e.target.checked;persist();if(S.sfx)seasonSound(curMonth().getMonth())};
 $('#exportBtn').onclick=()=>exportCSV(false);
 $('#exportAll').onclick=()=>exportCSV(true);
 $('#icsAll').onclick=()=>exportICS(S.bills.filter(b=>!b.archived),'avisos-pagos-fijos.ics');
@@ -2176,6 +2274,11 @@ function pushItems(){const c=pushCfg(),out=[],now=Date.now(),at=(d,days)=>new Da
       if(c.before&&Number(b.remind)>0)out.push({at:at(due,-Number(b.remind)),title:b.auto?b.name+': se cobra en '+b.remind+' días':b.name+' vence en '+b.remind+' días',body:(b.auto?'Pago automático · ':'')+day+amt,tag:tag+'_a'});
       if(c.day)out.push({at:at(due,0),title:b.auto?'Hoy se cobra '+b.name:b.name+' vence hoy',body:b.auto?'Pago automático'+amt+'. Confirma el cobro en la app.':'Toca para abrir Pagos Fijos'+amt,tag:tag+'_d'});
       if(c.late)out.push({at:at(due,b.auto?GRACE+1:1),title:b.auto?'¿Se cobró '+b.name+'?':b.name+' está vencido',body:b.auto?'Confírmalo en la app'+amt:'Venció el '+day+amt,tag:tag+'_l'});}}
+  // Cumpleaños y recordatorios anuales: aviso un día antes y el mismo día
+  const t0=today();for(const e of (S.events||[])){for(const yr of [t0.getFullYear(),t0.getFullYear()+1]){let d=new Date(yr,e.m,e.d);if(d.getMonth()!==e.m)d=new Date(yr,e.m+1,0);
+    if(d<t0||d-t0>120*864e5)continue;const tg='ev_'+e.id+'_'+yr,age=e.type==='bday'&&e.y&&yr>e.y?' ('+(yr-e.y)+' años)':'';
+    if(e.type==='bday'){out.push({at:at(d,-1),title:'🎂 Mañana cumple '+e.name+age,body:'Prepárale un mensaje o un detalle',tag:tg+'_a'});out.push({at:at(d,0),title:'🎂 Hoy cumple '+e.name+age,body:'Toca para mandarle un mensaje de felicitación',tag:tg+'_d'})}
+    else{out.push({at:at(d,-1),title:'🔔 Mañana: '+e.name,body:'Recordatorio de cada año',tag:tg+'_a'});out.push({at:at(d,0),title:'🔔 Hoy: '+e.name,body:'Recordatorio de cada año',tag:tg+'_d'})}}}
   return out.filter(x=>x.at>now).sort((a,b)=>a.at-b.at).slice(0,300)}
 let pushTimer=null,pushLast='';
 function schedulePushSync(){if(!API_BASE||!pushCfg().on)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushSync(false),4000)}

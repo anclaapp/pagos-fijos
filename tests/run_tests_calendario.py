@@ -30,7 +30,7 @@ async def main():
         check('Septiembre: independencias', 'México' in h[4] and 'Centroamérica' in h[4])
         check('Marzo: San Patricio', h[5] == 'San Patricio')
         check('Pascua 2026 = 5 abr', h[6] == 5)
-        check('Dibujo del mes en el calendario', await pg.locator('#calTile .sart').count() == 1)
+        check('Fondo animado del mes en el calendario', await pg.locator('#calTile canvas.sfx').count() == 1)
         check('Próximo festivo en la tarjeta', 'Navidad' in await pg.inner_text('#calTile') or 'Guadalupe' in await pg.inner_text('#calTile') or 'Nochebuena' in await pg.inner_text('#calTile'))
         if SHOTS: await pg.screenshot(path=f'{SHOTS}/k1_pagos.png', full_page=True)
         print('2. Solo el lado elegido')

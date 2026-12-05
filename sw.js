@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra aunque no haya señal.
-const CACHE = 'pagosfijos-v2';
+const CACHE = 'pagosfijos-v3';
 const LIB = 'pagosfijos-lib-1'; // lector de comprobantes (12 MB): se guarda aparte y no se borra al actualizar la app
 const FILES = ['./', 'index.html', 'manifest.json', 'logo.webp', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'fonts/Inter.woff2', 'fonts/SpaceGrotesk.woff2'];
 
@@ -49,7 +49,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Pagos Fijos', {
-    body: d.body || '', tag: d.tag || undefined, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: './' }
+    body: d.body || '', tag: d.tag || undefined, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: './', tag: d.tag || '' }
   }));
 });
 
@@ -57,7 +57,8 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) if ('focus' in c) return c.focus();
-    return self.clients.openWindow('./');
+    const tag = (e.notification.data && e.notification.data.tag) || '';
+    for (const c of list) if ('focus' in c) { if (tag) c.postMessage({ n: tag }); return c.focus(); }
+    return self.clients.openWindow(tag ? './?n=' + encodeURIComponent(tag) : './');
   }));
 });
