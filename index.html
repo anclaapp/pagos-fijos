@@ -126,7 +126,7 @@ body{transition:background-color .3s}
 :root.dyn .wh-name{color:var(--acc-ink)}
 #v-home.sw-l{animation:swl .28s ease}#v-home.sw-r{animation:swr .28s ease}
 @keyframes swl{from{transform:translateX(40px);opacity:.3}}@keyframes swr{from{transform:translateX(-40px);opacity:.3}}:root.rm #v-home{animation:none!important}
-.tab[data-view=wx]{display:none}:root.dyn .tab[data-view=wx]{display:flex}
+.tab[data-view=wx],.tab[data-view=tv]{display:none}:root.dyn .tab[data-view=tv]{display:flex}:root.dyn .tab[data-view=wx]{display:flex}
 .wxti{height:22px;display:flex;align-items:center}.wxti svg{display:block;overflow:visible}
 .wxti .wd{animation:wxdrop 1s linear infinite;transform-box:fill-box}
 .wxti .wf{animation:wxflake 2.2s ease-in-out infinite;transform-box:fill-box}
@@ -387,6 +387,20 @@ body{zoom:var(--z,1)}
 /* Cambio de opción al deslizar */
 #panel.sw-l>*:not(.ph):not(.grab),#wxPane.sw-l{animation:swl .3s ease}#panel.sw-r>*:not(.ph):not(.grab),#wxPane.sw-r{animation:swr .3s ease}
 .seg button{transition:background .25s,color .25s,box-shadow .25s}
+/* TV en vivo */
+.tvplayer{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+.tvplayer iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tvph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;background:radial-gradient(120% 90% at 50% 0%,#24304a,#05070c)}
+.tvph b{font:700 20px 'Space Grotesk',sans-serif}.tvph span{font-size:13px;opacity:.75}
+.tvnow{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:0}.tvnow:empty{display:none}
+.tvnow b{font-size:17px}.tvnow a{color:var(--acc-ink);font-weight:700;font-size:14px;text-decoration:none}
+.tvgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tvc{position:relative;min-height:112px;border:0;border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;color:#fff;background:var(--g);font:inherit;cursor:pointer;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.18);transition:transform .2s}
+.tvc:active{transform:scale(.97)}.tvc.on{outline:3px solid #fff;outline-offset:-3px}
+.tvc .lg{font:800 26px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em}.tvc b{font-size:14px}.tvc small{font-size:11.5px;opacity:.85;font-weight:600}
+.tvc .live{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:99px}
+.tvc .live i{width:7px;height:7px;border-radius:50%;background:#FF3B30;animation:lvp 1.6s infinite}:root.rm .tvc .live i{animation:none}
+.tvsec{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 2px -4px}
 /* Fondo del calendario según el mes y sus días festivos */
 canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
 .caltile.fx,.cal.fx{background:var(--sbg)!important;border-color:rgba(255,255,255,.16)!important}
@@ -462,6 +476,12 @@ canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-ev
 <div class="wxtop"><button class="backbtn" data-act="wxClose">‹ Pagos</button><button class="wxloc" data-act="wxLoc" aria-label="Cambiar la ubicación del clima"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="wxPlace">Tu ubicación</span> ▾</button></div>
 <div class="wtabs" role="tablist" aria-label="Secciones del clima"><button role="tab" data-wt="sum">Resumen</button><button role="tab" data-wt="live">En vivo</button><button role="tab" data-wt="news">Noticias</button><button role="tab" data-wt="radar">Radar</button></div>
 <div id="wxPane" style="display:flex;flex-direction:column;gap:12px"></div>
+</section>
+<section class="view" id="v-tv" hidden>
+<div class="tvplayer" id="tvPlayer"><div class="tvph"><b>📺 TV en vivo</b><span>Elige un canal abajo para verlo aquí mismo</span></div></div>
+<div class="tvnow" id="tvNow"></div>
+<div id="tvList" style="display:flex;flex-direction:column;gap:12px"></div>
+<p class="note" style="margin:0">Transmisiones oficiales y gratuitas de cada canal en YouTube. Pueden traer los anuncios del propio video. Si un canal no está transmitiendo en ese momento, YouTube lo indica.</p>
 </section>
 <section class="view" id="v-set" hidden>
 <div class="card" id="pushCard">
@@ -588,6 +608,7 @@ canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-ev
 <button class="tab" data-view="cal"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Calendario</button>
 <button class="tab" data-view="wx" id="wxTab"><span class="wxti" id="wxTabIcon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 9.2 4.5 4.5 0 0 0 7 18z"/></svg></span>Clima</button>
 <button class="mic" id="micBtn" aria-label="Hablar o escribir"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0E1A17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+<button class="tab" data-view="tv" id="tvTab"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M8 2.5l4 3.5 4-3.5"/></svg>TV</button>
 <button class="tab" data-view="sum"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Resumen</button>
 <button class="tab" data-view="set"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg>Ajustes</button>
 </div></nav>
@@ -706,7 +727,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.05 · calendario';
+const APP_VERSION='2026.12.05 · tv';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return 'https://pagos-fijos.scorpionblue780.workers.dev'})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -861,8 +882,9 @@ const kindBills=()=>S.bills.filter(b=>!b.archived&&(b.kind||'negocio')===S.kind)
 /* ---------- render ---------- */
 function render(){
     document.querySelectorAll('.tab').forEach(t=>t.dataset.view===S.view?t.setAttribute('aria-current','page'):t.removeAttribute('aria-current'));
-  ['home','cal','sum','set','wx'].forEach(v=>$('#v-'+v).hidden=v!==S.view&&S.win!==v);
-  if(S.view==='wx'&&!dyn())S.view='home';
+  if((S.view==='wx'||S.view==='tv')&&!dyn())S.view='home';
+  ['home','cal','sum','set','wx','tv'].forEach(v=>$('#v-'+v).hidden=v!==S.view&&S.win!==v);
+  if(S.view!=='tv')tvStop();
   const t=today(),kv=S.view==='cal'?S.calKind:S.kind,pers=kv==='personal',top=S.view==='home'||S.view==='cal';
   document.querySelectorAll('#pills [data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kv));
   $('#pills [data-kind=all]').hidden=S.view!=='cal';$('#pills').hidden=!top;
@@ -877,12 +899,12 @@ function render(){
   document.documentElement.style.setProperty('--z',S.tz||1);document.documentElement.classList.toggle('rm',!!S.rm);document.documentElement.classList.toggle('dyn',dyn());document.documentElement.dataset.view=S.view;renderSky();
   document.documentElement.classList.toggle('personal',top&&pers);
   {const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=top&&pers?'#1C2D44':'#14231F'}
-  $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes',wx:'Clima'}[S.view];
+  $('#title').textContent={home:'Pagos de '+MES[t.getMonth()],cal:'Calendario',sum:'Resumen',set:'Ajustes',wx:'Clima',tv:'TV en vivo'}[S.view];
   document.querySelectorAll('#kdots [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.kind));$('#kname').textContent=S.kind==='personal'?'Personal':((S.bizName||'').trim()||'Negocio');
   {const w=wxData();if(w&&w.data){const ic=$('#wxTabIcon');const k=wxKind(w.data.code,w.data.day);if(ic.dataset.k!==k){ic.dataset.k=k;ic.innerHTML=wico3(k,26)}}}
   renderDyn();
   if(S.win==='cal')renderCal();if(S.win==='sum')renderSum();
-  if(S.view==='wx')renderWx();
+  if(S.view==='wx')renderWx();if(S.view==='tv')renderTv();
   if(S.view==='home')renderHome();if(S.view==='cal')renderCal();if(S.view==='sum')renderSum();if(S.view==='set')renderSet();
 }
 const CHECK='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -1547,10 +1569,12 @@ function swipeOpts(root,pick){let x0=0,y0=0,ok=false;
   root.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!e.target.closest(SWX);x0=t.clientX;y0=t.clientY},{passive:true});
   root.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;
     const bs=pick();if(!bs||bs.length<2)return;const i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-selected')==='true'),n=i+(dx<0?1:-1);
+    if(root.id==='wxPane'&&i===0&&dx>0){S.view='home';render();return}
     if(i<0||n<0||n>=bs.length)return;bs[n].click();const pn=root.querySelector('.panel')||root;pn.classList.remove('sw-l','sw-r');void pn.offsetWidth;pn.classList.add(dx<0?'sw-l':'sw-r');setTimeout(()=>pn.classList.remove('sw-l','sw-r'),320)},{passive:true})}
 document.addEventListener('DOMContentLoaded',()=>{});
 setTimeout(()=>{const pn=document.getElementById('panel');if(pn)swipeOpts(pn,()=>{const g=[...pn.querySelectorAll('.seg[role=group],.pills[role=group],[role=tablist]')].find(x=>x.offsetParent);return g?[...g.querySelectorAll('button')].filter(b=>b.offsetParent):null});
-  const wx=document.getElementById('wxPane');if(wx)swipeOpts(wx,()=>[...document.querySelectorAll('[data-wt]')])},0);
+  const wx=document.getElementById('wxPane');if(wx)swipeOpts(wx,()=>[...document.querySelectorAll('[data-wt]')]);
+  const tv=document.getElementById('v-tv');if(tv){let x0=0,y0=0,ok=false;tv.addEventListener('touchstart',e=>{const t=e.touches[0];ok=!e.target.closest('iframe,.tvplayer');x0=t.clientX;y0=t.clientY},{passive:true});tv.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(dx>70&&dx>2*Math.abs(dy)){S.view='wx';render()}},{passive:true})}},0);
 function openFromNotif(tag){const m=/^ev_(.+)_(\d{4})_[ad]$/.exec(tag||'');if(!m)return;const e=(S.events||[]).find(x=>x.id===m[1]);if(!e)return;const d=new Date(+m[2],e.m,e.d);if(e.type==='bday')bdaySheet(e,d);else evForm(e,d)}
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.n)openFromNotif(ev.data.n)})}catch(e){}
 if(location.hostname==='localhost')setTimeout(()=>{window.__S=()=>S},0);
@@ -1614,12 +1638,10 @@ const CHANNELS=[
   {lg:'AHORA',name:'Noticias Telemundo AHORA',note:'Noticias 24/7 con el tiempo, gratis',url:'https://www.telemundo.com/noticias',lang:'Español',g:'linear-gradient(140deg,#4A0D2E,#F0466B)'},
   {wx:1,lg:'TWC',name:'The Weather Channel',note:'Solo clima · en vivo con suscripción',url:'https://weather.com/',lang:'English',g:'linear-gradient(140deg,#062A63,#2E86DE)',sub:1}];
 const liveList=()=>{const l=S.lang||'es';if(l==='all')return l==='en'?[...CHANNELS.filter(c=>c.lang==='English'),...CHANNELS.filter(c=>c.lang!=='English')]:[...CHANNELS.filter(c=>c.lang==='Español'),...CHANNELS.filter(c=>c.lang!=='Español')];return CHANNELS.filter(c=>c.lang===(l==='en'?'English':'Español')).sort((a,b)=>(b.wx||0)-(a.wx||0))};
-function liveHTML(){const L=liveList(),l=S.lang||'es';return `<div class="chc" id="chc">`+L.map((c,i)=>`<div class="chan" style="--g:${c.g}" data-ci="${i}">${c.src?`<img class="bgimg" data-pimg="${esc(c.src)}" alt="" hidden referrerpolicy="no-referrer">`:''}
-  <div class="top"><span class="lg">${esc(c.lg)}</span><span class="live${c.sub?' sub':''}"><i></i>${c.sub?'SUSCRIPCIÓN':'EN VIVO'}</span></div>
-  <div><b>${esc(c.name)}</b><small>${esc(c.lang)} · ${esc(c.note)}</small>${c.src?`<div class="prev" data-prev="${esc(c.src)}"></div>`:''}
-  <div class="acts"><a href="${esc(c.url)}" target="_blank" rel="noopener">▶ Ver en vivo</a></div></div></div>`).join('')+`</div>
-  <div class="chdots" id="chdots">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
-  <p class="note" style="margin:0;color:rgba(255,255,255,.8)">Los canales no permiten ver su señal dentro de otras apps, así que se abren en su página oficial. Nada se reproduce solo.</p>${(S.lang||'es')==='es'?'<p class="note" style="margin:0">En español no hay un canal gratis que sea solo de clima; estos noticieros traen el pronóstico. Los canales solo de clima están en inglés (Ajustes › Idioma).</p>':''}`}
+function liveHTML(){const fw=TV.findIndex(c=>c.wx),es=(S.lang||'es')==='es';
+  return `<div class="tvplayer" id="wxTv"><button class="tvph" data-act="tvPlay" data-i="${fw}" style="border:0;font:inherit;cursor:pointer;width:100%"><b>▶ FOX Weather en vivo</b><span>Solo clima, 24 horas, gratis${es?' · en inglés':''}</span></button></div>
+  <div class="tvgrid">${tvCard(TV[fw],fw)}<a class="tvc" style="--g:linear-gradient(140deg,#062A63,#2E86DE);text-decoration:none" href="https://weather.com/" target="_blank" rel="noopener"><span class="lg">TWC</span><span><b>The Weather Channel</b><br><small>En vivo con suscripción ↗</small></span></a></div>
+  <p class="note" style="margin:0">${es?'En español no hay un canal gratis que sea solo de clima. Los noticieros en español, que traen el pronóstico, están en la pestaña TV de abajo.':'Los noticieros y otros canales están en la pestaña TV de abajo.'}</p>`}
 // Carrusel: pasa solo de un canal a otro; se detiene mientras lo tocas y no se mueve con "Reducir movimiento"
 let chTimer=null,chHold=0;
 function liveStart(){clearInterval(chTimer);const el=$('#chc');if(!el)return;
@@ -1853,6 +1875,29 @@ function calPickSheet(y){S.pickY=y;const cm=S.calMonth,t=today();
    <label class="field">O ve directo a un día<input id="pickD" type="date" value="${ymd(S.calSel||t)}"></label><button class="btn acc" data-act="pickGo">Ir a ese día</button>
    <button class="btn" data-act="calHoy">Volver a hoy</button>`)}
 function calGo(d){S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;dismissSheet();setTimeout(()=>{if($('#calGrid'))renderCal()},350)}
+// TV en vivo: transmisiones oficiales y gratuitas en YouTube, dentro de la app. Los locales que no están en YouTube se abren en su página.
+const TV=[
+  {id:'UCRwA1NUcUnwsly35ikGhp0A',lg:'T',name:'Noticias Telemundo',note:'Noticias en español',lang:'es',g:'linear-gradient(140deg,#3B1460,#D6246E)'},
+  {id:'UCUsm-fannqOY02PNN67C0KA',lg:'N+',name:'N+ (NMás)',note:'Noticias en español',lang:'es',g:'linear-gradient(140deg,#0B1F3A,#E4002B)'},
+  {id:'UCBi2mrWuNuyYy4gbM6fU18Q',lg:'abc',name:'ABC News Live',note:'Noticias 24/7',lang:'en',g:'linear-gradient(140deg,#0B0B0B,#3A3A3A)'},
+  {id:'UC8p1vwvWtl6T73JiExfWs1g',lg:'CBS',name:'CBS News 24/7',note:'Noticias 24/7',lang:'en',g:'linear-gradient(140deg,#0B2A5B,#1F5FBF)'},
+  {id:'UCeY0bbntWzzVIaj2z3QigXg',lg:'NBC',name:'NBC News NOW',note:'Noticias 24/7',lang:'en',g:'linear-gradient(140deg,#2B1B4F,#6A3FD1)'},
+  {id:'UCJg9wBPyKMNA5sRDnvzmkdg',lg:'NOW',name:'LiveNOW from FOX',note:'En vivo, sin cortes',lang:'en',g:'linear-gradient(140deg,#071A3A,#0F4FA8)'},
+  {id:'UC1FbPiXx59_ltnFVx7IxWow',lg:'FOX',name:'FOX Weather',note:'Solo clima 24/7',lang:'en',g:'linear-gradient(140deg,#0A1E4F,#1B6FE0)',wx:1}];
+const TVWEB=[
+  {lg:'T47',name:'Telemundo 47',note:'Se abre en su página',url:'https://www.telemundo47.com/en-vivo/',lang:'es',g:'linear-gradient(140deg,#3B1460,#B5175E)'},
+  {lg:'41',name:'Univision 41',note:'Se abre en su página',url:'https://www.univision.com/local/nueva-york-wxtv',lang:'es',g:'linear-gradient(140deg,#2A0F4F,#7B2FF7)'},
+  {lg:'7',name:'ABC7 New York',note:'Se abre en su página',url:'https://abc7ny.com/watch/live/',lang:'en',g:'linear-gradient(140deg,#071E4A,#2A63D4)'},
+  {lg:'PIX11',name:'PIX11',note:'Se abre en su página',url:'https://pix11.com/live/',lang:'en',g:'linear-gradient(140deg,#3A0A10,#D3203A)'}];
+const tvLang=c=>{const l=S.lang||'es';return l==='all'||c.lang===l};
+const tvCard=(c,i)=>`<button class="tvc${S.tvOn===c.id?' on':''}" style="--g:${c.g}" data-act="tvPlay" data-i="${i}" aria-label="Ver ${esc(c.name)} en vivo"><span class="live"><i></i>EN VIVO</span><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)}</small></span></button>`;
+function renderTv(){const L=TV.map((c,i)=>[c,i]).filter(([c])=>tvLang(c)),W=TVWEB.filter(tvLang);
+  $('#tvList').innerHTML=`<div class="tvsec">Ver aquí</div><div class="tvgrid">${L.map(([c,i])=>tvCard(c,i)).join('')}</div>`+(W.length?`<div class="tvsec">Canales locales</div><div class="tvgrid">${W.map(c=>`<a class="tvc" style="--g:${c.g};text-decoration:none" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)} ↗</small></span></a>`).join('')}</div>`:'')}
+function tvEmbed(id){return `<iframe src="https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(id)}&autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Transmisión en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+function tvPlay(i,box,now){const c=TV[i];if(!c)return;S.tvOn=c.id;$(box).innerHTML=tvEmbed(c.id);
+  if(now)$(now).innerHTML=`<b>${esc(c.name)}</b><a href="https://www.youtube.com/channel/${esc(c.id)}/live" target="_blank" rel="noopener">Abrir en YouTube ↗</a>`;
+  document.querySelectorAll('.tvc[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
+function tvStop(){const p=$('#tvPlayer');if(p&&p.querySelector('iframe')){p.innerHTML='<div class="tvph"><b>📺 TV en vivo</b><span>Elige un canal abajo para verlo aquí mismo</span></div>';$('#tvNow').innerHTML='';S.tvOn=null}}
 function calTileHTML(){const t=today(),m=curMonth(),first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),list=kindBills();
   const dots={};list.forEach(b=>{if(!dueIn(b,m))return;const d=dueDate(b,m).getDate(),k=status(b,m).k;(dots[d]=dots[d]||[]).push(k)});
   const col=ks=>ks.includes('late')?'var(--late)':ks.every(k=>k==='ok'||k==='skip')?'var(--paid)':ks.includes('due')||ks.includes('confirm')?'var(--due)':'var(--ring)';
@@ -2077,6 +2122,7 @@ document.addEventListener('click',e=>{
     bdSend:()=>{const t=$('#bdTxt').value.trim();if(!t)return;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('Mensaje copiado')}catch(e){}location.href='sms:&body='+encodeURIComponent(t)}},
     evSave:(b=a)=>evSave(b.dataset.id),
     evDel:(b=a)=>{S.events=(S.events||[]).filter(x=>x.id!==b.dataset.id);persist();dismissSheet();toast('Borrado');render()},liveAll:()=>{S.liveAll=true;renderWx()},wxHere:()=>{dismissSheet();askWeather()},
+    tvPlay:()=>{const i=+a.dataset.i;if(S.view==='tv')tvPlay(i,'#tvPlayer','#tvNow');else tvPlay(i,'#wxTv',null)},
     calPick:()=>calPickSheet(S.calMonth.getFullYear()),
     pickY:()=>calPickSheet(S.pickY+Number(a.dataset.d)),
     pickM:()=>{const d=new Date(S.pickY,Number(a.dataset.m),1),t=today();calGo(t.getFullYear()===d.getFullYear()&&t.getMonth()===d.getMonth()?t:d)},
