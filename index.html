@@ -127,7 +127,16 @@ body{transition:background-color .3s}
 #v-home.sw-l{animation:swl .28s ease}#v-home.sw-r{animation:swr .28s ease}
 @keyframes swl{from{transform:translateX(40px);opacity:.3}}@keyframes swr{from{transform:translateX(-40px);opacity:.3}}:root.rm #v-home{animation:none!important}
 .tab[data-view=wx]{display:none}:root.dyn .tab[data-view=wx]{display:flex}
-.wxti{height:22px;display:flex;align-items:center}.wxti svg{display:block}
+.wxti{height:22px;display:flex;align-items:center}.wxti svg{display:block;overflow:visible}
+.wxti .wd{animation:wxdrop 1s linear infinite;transform-box:fill-box}
+.wxti .wf{animation:wxflake 2.2s ease-in-out infinite;transform-box:fill-box}
+.wxti .wb{animation:wxbolt 2.6s ease-in-out infinite}
+.wxti .ws{animation:wxsun 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes wxdrop{0%{transform:translateY(-6px);opacity:0}25%{opacity:1}100%{transform:translateY(8px);opacity:0}}
+@keyframes wxflake{0%{transform:translate(0,-5px);opacity:0}30%{opacity:1}100%{transform:translate(3px,7px);opacity:0}}
+@keyframes wxbolt{0%,62%,100%{opacity:.15}66%,72%{opacity:1}69%{opacity:.4}}
+@keyframes wxsun{50%{transform:scale(1.08);opacity:.9}}
+:root.rm .wxti *{animation:none!important}
 .wxtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wxloc{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:var(--ink);font:inherit;font-weight:700;font-size:15px;border-radius:20px;padding:8px 14px;cursor:pointer;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .wtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:16px;background:rgba(0,0,0,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -1608,11 +1617,11 @@ function winDay(dt){const d=parseYmd(dt),bs=dayBills(d,kindBills()),owe=owedTxt(
 function wico3(k,size){const id='g'+Math.random().toString(36).slice(2,7);
   const defs=`<defs><radialGradient id="${id}c" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".65" stop-color="#E4EAF2"/><stop offset="1" stop-color="#A9B6C8"/></radialGradient><radialGradient id="${id}d" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#C9D2DE"/><stop offset="1" stop-color="#6E7C90"/></radialGradient><radialGradient id="${id}s" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#FFF4B0"/><stop offset=".6" stop-color="#FFC93C"/><stop offset="1" stop-color="#FF9F1A"/></radialGradient><radialGradient id="${id}m" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFF8DA"/><stop offset="1" stop-color="#D9C88A"/></radialGradient><filter id="${id}f" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0A1830" flood-opacity=".35"/></filter></defs>`;
   const cloud=(dk,dx=0,dy=0,sc=1)=>`<g transform="translate(${dx} ${dy}) scale(${sc})" filter="url(#${id}f)"><path d="M20 52h40a14 14 0 0 0 1.5-27.9A19 19 0 0 0 25 21.5 15 15 0 0 0 20 52z" fill="url(#${id}${dk?'d':'c'})"/></g>`;
-  const sun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r+7}" fill="#FFD54A" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}s)"/>`;
-  const drops=c=>`<g stroke="${c}" stroke-width="3" stroke-linecap="round">${[30,42,54].map((x,i)=>`<path d="M${x} ${58+i%2*3}l-3 9"/>`).join('')}</g>`;
-  const flakes=`<g fill="#fff">${[30,42,54].map((x,i)=>`<circle cx="${x}" cy="${62+i%2*4}" r="3"/>`).join('')}</g>`;
+  const sun=(x,y,r)=>`<g class="ws"><circle cx="${x}" cy="${y}" r="${r+7}" fill="#FFD54A" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}s)"/></g>`;
+  const drops=c=>`<g stroke="${c}" stroke-width="3" stroke-linecap="round">${[30,42,54].map((x,i)=>`<path class="wd" style="animation-delay:${i*.28}s" d="M${x} ${58+i%2*3}l-3 9"/>`).join('')}</g>`;
+  const flakes=`<g fill="#fff">${[30,42,54].map((x,i)=>`<circle class="wf" style="animation-delay:${i*.6}s" cx="${x}" cy="${62+i%2*4}" r="3"/>`).join('')}</g>`;
   const moon=`<path d="M52 12a22 22 0 1 0 14 34A18 18 0 0 1 52 12z" fill="url(#${id}m)"/>`;
-  const body={sun:sun(40,38,20),moon,partly:sun(52,26,15)+cloud(0,-6,10,.9),cloudnight:`<g transform="translate(14 -6) scale(.6)">${moon}</g>`+cloud(0,-4,10,.9),cloud:cloud(1,8,-4,.8)+cloud(0,-6,8,.95),rain:cloud(1,-2,0)+drops('#7FC4FF'),snow:cloud(0,-2,0)+flakes,storm:cloud(1,-2,0)+'<path d="M44 50l-8 12h7l-5 11 12-15h-7l5-8z" fill="#FFD23F"/>'}[k]||cloud(0);
+  const body={sun:sun(40,38,20),moon,partly:sun(52,26,15)+cloud(0,-6,10,.9),cloudnight:`<g transform="translate(14 -6) scale(.6)">${moon}</g>`+cloud(0,-4,10,.9),cloud:cloud(1,8,-4,.8)+cloud(0,-6,8,.95),rain:cloud(1,-2,0)+drops('#7FC4FF'),snow:cloud(0,-2,0)+flakes,storm:cloud(1,-2,0)+'<path class="wb" d="M44 50l-8 12h7l-5 11 12-15h-7l5-8z" fill="#FFD23F"/>'}[k]||cloud(0);
   return `<svg width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true">${defs}${body}</svg>`}
 const compass=(deg,sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/><g transform="rotate(${(deg||0)+180} 20 20)"><path d="M20 6l4 10h-8z" fill="#FF6B5B"/><path d="M20 34l-3-12h6z" fill="rgba(255,255,255,.8)"/></g></svg>`;
 // Íconos sencillos del clima
