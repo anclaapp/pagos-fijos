@@ -1,0 +1,7 @@
+# Versión de prueba de la app (dirección aparte, datos aparte). La publica .github/workflows/prueba.yml
+name = "pagos-fijos-prueba"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[assets]
+directory = "../_site"
