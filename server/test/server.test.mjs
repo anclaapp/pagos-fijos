@@ -75,5 +75,11 @@ ok('No usa descripciones que no corresponden (Telemundo)', j.items.find(n => n.l
 globalThis.fetch = async () => { throw new Error('caído'); };
 j = await (await call('GET', '/api/news?lang=all')).json();
 ok('Si las fuentes fallan, usa lo guardado', j.ok && j.items.length === 2);
+console.log('TV en vivo');
+globalThis.fetch = async u => { const s = String(u); if (s.includes('UCRwA1NUcUnwsly35ikGhp0A')) return new Response('<link rel="canonical" href="https://www.youtube.com/watch?v=abcDEF12345">"isLiveNow":true "playableInEmbed":true', { status: 200 }); if (s.includes('UC1FbPiXx59_ltnFVx7IxWow')) return new Response('<link rel="canonical" href="https://www.youtube.com/watch?v=zzzzzzzzzzz">"isLiveNow":true "playableInEmbed":false', { status: 200 }); return new Response('<link rel="canonical" href="https://www.youtube.com/channel/x">', { status: 200 }); };
+j = await (await call('GET', '/api/live')).json();
+ok('Dice qué canal transmite y su video', j.ok && j.ch.UCRwA1NUcUnwsly35ikGhp0A.live && j.ch.UCRwA1NUcUnwsly35ikGhp0A.v === 'abcDEF12345');
+ok('Marca si no se puede ver dentro de la app', j.ch.UC1FbPiXx59_ltnFVx7IxWow.live && j.ch.UC1FbPiXx59_ltnFVx7IxWow.embed === false);
+ok('Los que no transmiten quedan apagados', j.ch.UCBi2mrWuNuyYy4gbM6fU18Q.live === false && !j.ch.UCBi2mrWuNuyYy4gbM6fU18Q.v);
 console.log(`\n${pass} de ${pass + fail} pruebas del servidor pasaron.`);
 process.exit(fail ? 1 : 0);

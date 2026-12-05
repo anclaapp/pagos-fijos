@@ -218,6 +218,29 @@ async function news(req, env, lang) {
   return json(req, { ok: true, t: now, items });
 }
 
+// ---------- TV en vivo: qué canales oficiales de YouTube están transmitiendo ahora ----------
+// Solo canales de la lista (nunca uno que mande el teléfono). Se revisa como mucho cada 10 minutos.
+const LIVE_CH = ['UCRwA1NUcUnwsly35ikGhp0A', 'UCUsm-fannqOY02PNN67C0KA', 'UCBi2mrWuNuyYy4gbM6fU18Q', 'UC8p1vwvWtl6T73JiExfWs1g', 'UCeY0bbntWzzVIaj2z3QigXg', 'UCJg9wBPyKMNA5sRDnvzmkdg', 'UC1FbPiXx59_ltnFVx7IxWow'];
+function parseLive(html) {
+  const v = (String(html).match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1] || '';
+  const live = !!v && /"isLiveNow":true|"isLive":true/.test(html);
+  const embed = !/"playableInEmbed":false/.test(html);
+  return { v: live ? v : '', live, embed };
+}
+async function liveNow(req, env) {
+  const now = Date.now(), cached = await env.PF.get('live', 'json');
+  if (cached && now - cached.t < 10 * 6e4) return json(req, { ok: true, t: cached.t, ch: cached.ch });
+  const ch = {};
+  await Promise.all(LIVE_CH.map(async id => {
+    try {
+      const r = await fetch('https://www.youtube.com/channel/' + id + '/live', { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15', 'Accept-Language': 'en-US,en;q=0.8', Cookie: 'CONSENT=YES+1' } });
+      ch[id] = r.ok ? parseLive(await r.text()) : { v: '', live: false, embed: true };
+    } catch (e) { ch[id] = (cached && cached.ch[id]) || { v: '', live: false, embed: true }; }
+  }));
+  await env.PF.put('live', JSON.stringify({ t: now, ch }));
+  return json(req, { ok: true, t: now, ch });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -229,6 +252,7 @@ export default {
       if (p[1] === 'push' && p[2] === 'test' && req.method === 'POST') return pushTest(req, env);
       if (p[1] === 'vault') return vault(req, env, p.slice(2));
       if (p[1] === 'ping') return json(req, { ok: true, v: 1 });
+      if (p[1] === 'live' && req.method === 'GET') return liveNow(req, env);
       if (p[1] === 'news' && req.method === 'GET') return news(req, env, url.searchParams.get('lang') || 'all');
       return fail(req, 'ruta', 404);
     } catch (e) {

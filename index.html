@@ -420,6 +420,7 @@ body{zoom:var(--z,1)}
 :root.dyn #dayTrack{perspective:1100px;padding-top:8px;padding-bottom:12px}
 :root.dyn #dayTrack .dayc{will-change:transform;transform-style:preserve-3d;transition:box-shadow .3s}
 :root.dyn #dayTrack .dayc.on{box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.tvc.off{filter:saturate(.35) brightness(.75)}.tvc .live.idle{background:rgba(0,0,0,.45);opacity:.9}
 /* Fondo del calendario según el mes y sus días festivos */
 canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
 .caltile.fx,.cal.fx{background:var(--sbg)!important;border-color:rgba(255,255,255,.16)!important}
@@ -1662,7 +1663,7 @@ const CHANNELS=[
   {lg:'AHORA',name:'Noticias Telemundo AHORA',note:'Noticias 24/7 con el tiempo, gratis',url:'https://www.telemundo.com/noticias',lang:'Español',g:'linear-gradient(140deg,#4A0D2E,#F0466B)'},
   {wx:1,lg:'TWC',name:'The Weather Channel',note:'Solo clima · en vivo con suscripción',url:'https://weather.com/',lang:'English',g:'linear-gradient(140deg,#062A63,#2E86DE)',sub:1}];
 const liveList=()=>{const l=S.lang||'es';if(l==='all')return l==='en'?[...CHANNELS.filter(c=>c.lang==='English'),...CHANNELS.filter(c=>c.lang!=='English')]:[...CHANNELS.filter(c=>c.lang==='Español'),...CHANNELS.filter(c=>c.lang!=='Español')];return CHANNELS.filter(c=>c.lang===(l==='en'?'English':'Español')).sort((a,b)=>(b.wx||0)-(a.wx||0))};
-function liveHTML(){const fw=TV.findIndex(c=>c.wx),es=(S.lang||'es')==='es';
+function liveHTML(){liveLoad();const fw=TV.findIndex(c=>c.wx),es=(S.lang||'es')==='es';
   return `<div class="tvplayer" id="wxTv"><button class="tvph" data-act="tvPlay" data-i="${fw}" style="border:0;font:inherit;cursor:pointer;width:100%"><b>▶ FOX Weather en vivo</b><span>Solo clima, 24 horas, gratis${es?' · en inglés':''}</span></button></div>
   <div class="tvgrid">${tvCard(TV[fw],fw)}</div>
   <p class="note" style="margin:0">${es?'En español no hay un canal gratis que sea solo de clima. Los noticieros en español, que traen el pronóstico, están en la pestaña TV de abajo.':'Los noticieros y otros canales están en la pestaña TV de abajo.'}</p>`}
@@ -1914,12 +1915,17 @@ const TVWEB=[
   {lg:'41',name:'Univision 41',note:'Se abre en su página',url:'https://www.univision.com/local/nueva-york-wxtv',lang:'es',g:'linear-gradient(140deg,#2A0F4F,#7B2FF7)'},
   {lg:'7',name:'ABC7 New York',note:'Se abre en su página',url:'https://abc7ny.com/watch/live/',lang:'en',g:'linear-gradient(140deg,#071E4A,#2A63D4)'},
   {lg:'PIX11',name:'PIX11',note:'Se abre en su página',url:'https://pix11.com/live/',lang:'en',g:'linear-gradient(140deg,#3A0A10,#D3203A)'}];
+let LIVE=null;try{LIVE=JSON.parse(localStorage.getItem('pf-live')||'null')}catch(e){}
+async function liveLoad(force){if(!API_BASE)return;if(!force&&LIVE&&Date.now()-LIVE.t<5*6e4)return;try{const r=await api('GET','/api/live',null,{},15000),j=await r.json();if(j.ok){LIVE={t:Date.now(),ch:j.ch};localStorage.setItem('pf-live',JSON.stringify(LIVE));if(S.view==='tv')renderTv();else if(S.view==='wx'&&S.wxTab==='live')renderWx()}}catch(e){}}
+const liveOf=id=>LIVE&&LIVE.ch&&LIVE.ch[id]||null;
 const tvLang=c=>{const l=S.lang||'es';return l==='all'||c.lang===l};
-const tvCard=(c,i)=>`<button class="tvc${S.tvOn===c.id?' on':''}" style="--g:${c.g}" data-act="tvPlay" data-i="${i}" aria-label="Ver ${esc(c.name)} en vivo"><span class="live"><i></i>EN VIVO</span><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)}</small></span></button>`;
-function renderTv(){const L=TV.map((c,i)=>[c,i]).filter(([c])=>tvLang(c)),W=TVWEB.filter(tvLang);
+const tvCard=(c,i)=>{const L=liveOf(c.id),off=L&&!L.live;return `<button class="tvc${S.tvOn===c.id?' on':''}${off?' off':''}" style="--g:${c.g}" data-act="tvPlay" data-i="${i}" aria-label="${off?esc(c.name)+': ahora no está transmitiendo':'Ver '+esc(c.name)+' en vivo'}">${off?'<span class="live idle">AHORA NO</span>':L?'<span class="live"><i></i>EN VIVO</span>':''}<span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)}</small></span></button>`};
+function renderTv(){liveLoad();const L=TV.map((c,i)=>[c,i]).filter(([c])=>tvLang(c)),W=TVWEB.filter(tvLang);
   $('#tvList').innerHTML=`<div class="tvsec">Ver aquí</div><div class="tvgrid">${L.map(([c,i])=>tvCard(c,i)).join('')}</div>`+`<div class="tvsec">Más canales gratis</div><div class="tvgrid"><a class="tvc" style="--g:linear-gradient(140deg,#1B1B1F,#3B2A6B);text-decoration:none" href="https://pluto.tv/live-tv" target="_blank" rel="noopener"><span class="lg">Pluto</span><span><b>Pluto TV</b><br><small>Cientos de canales ↗</small></span></a><a class="tvc" style="--g:linear-gradient(140deg,#1A0F2E,#6E2BD9);text-decoration:none" href="https://tubitv.com/live" target="_blank" rel="noopener"><span class="lg">tubi</span><span><b>Tubi</b><br><small>TV en vivo gratis ↗</small></span></a></div><p class="note" style="margin:0">Se abren en su app si la tienes, o en el navegador. Son de otras empresas y traen sus propios anuncios.</p>`+(W.length?`<div class="tvsec">Canales locales</div><div class="tvgrid">${W.map(c=>`<a class="tvc" style="--g:${c.g};text-decoration:none" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)} ↗</small></span></a>`).join('')}</div>`:'')}
-function tvEmbed(id){return `<iframe src="https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(id)}&autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Transmisión en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
-function tvPlay(i,box,now){const c=TV[i];if(!c)return;S.tvOn=c.id;$(box).innerHTML=tvEmbed(c.id);
+function tvEmbed(id){const L=liveOf(id);return `<iframe src="https://www.youtube.com/embed/${L&&L.v?encodeURIComponent(L.v)+'?':'live_stream?channel='+encodeURIComponent(id)+'&'}autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Transmisión en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+function tvPlay(i,box,now){const c=TV[i];if(!c)return;const L=liveOf(c.id);
+  if(L&&!L.live){toast(c.name+' no está transmitiendo ahora. Prueba con otro canal.');return}
+  if(L&&L.live&&!L.embed){window.open('https://www.youtube.com/watch?v='+L.v,'_blank','noopener');toast(c.name+' solo se puede ver en YouTube; lo abrí allí.');return}S.tvOn=c.id;$(box).innerHTML=tvEmbed(c.id);
   if(now)$(now).innerHTML=`<b>${esc(c.name)}</b><a href="https://www.youtube.com/channel/${esc(c.id)}/live" target="_blank" rel="noopener">Abrir en YouTube ↗</a>`;
   document.querySelectorAll('.tvc[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
 function tvStop(){const p=$('#tvPlayer');if(p&&p.querySelector('iframe')){p.innerHTML='<div class="tvph"><b>📺 TV en vivo</b><span>Elige un canal abajo para verlo aquí mismo</span></div>';$('#tvNow').innerHTML='';S.tvOn=null}}
