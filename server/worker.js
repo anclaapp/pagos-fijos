@@ -5,7 +5,7 @@
 //     y no puede leer los datos ni los comprobantes.
 // Almacenamiento: KV (binding "PF"). Las llaves VAPID se crean solas la primera vez.
 
-const ORIGINS = ['https://anclaapp.github.io', 'http://localhost:8765', 'http://localhost:8799'];
+const ORIGINS = ['https://anclaapp.github.io', 'https://pagos-fijos-prueba.scorpionblue780.workers.dev', 'http://localhost:8765', 'http://localhost:8799'];
 const MAX_ITEMS = 300;          // avisos guardados por teléfono
 const MAX_FILE = 24 * 1024 * 1024;   // KV acepta hasta 25 MiB por valor
 const MAX_VAULT = 300 * 1024 * 1024; // total por respaldo
@@ -186,6 +186,38 @@ async function vault(req, env, parts) {
   return fail(req, 'ruta', 404);
 }
 
+// ---------- noticias del clima ----------
+// Solo titulares, fecha, imagen y enlace de los canales RSS públicos de cada medio (hechos para lectores de noticias).
+export const FEEDS = {
+  en: [{ src: 'PIX11', url: 'https://pix11.com/weather/feed/', all: true }],
+  es: [{ src: 'Telemundo 47', url: 'https://www.telemundo47.com/noticias/local/feed/', all: false, noDesc: true }]
+};
+const KW_ES = /(clima|tiempo|lluvi|nieve|nevad|torment|viento|inundaci|calor|fr[ií]o|temperatura|hurac[aá]n|granizo|pron[oó]stico|alerta meteorol|ola de|helad|neblina|tornado)/i;
+const unx = t => String(t || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+const tag = (x, n) => { const m = x.match(new RegExp('<' + n + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + n + '>', 'i')); return m ? m[1] : ''; };
+function parseDate(t) { t = unx(t); let d = Date.parse(t); if (isNaN(d)) d = Date.parse(t.replace(/^\w+,\s*/, '') + ' EST'); return isNaN(d) ? 0 : d; }
+export function parseFeed(xml, f, lang) {
+  return (String(xml).match(/<item[\s>][\s\S]*?<\/item>/gi) || []).map(it => {
+    const img = (it.match(/<enclosure[^>]+url="([^"]+)"[^>]*type="image/i) || it.match(/<media:content[^>]+url="([^"]+)"/i) || it.match(/<media:thumbnail[^>]+url="([^"]+)"/i) || [])[1] || '';
+    const link = unx(tag(it, 'link')) || unx(tag(it, 'guid'));
+    return { title: unx(tag(it, 'title')).slice(0, 200), url: link, t: parseDate(tag(it, 'pubDate')), desc: f.noDesc ? '' : unx(tag(it, 'description')).slice(0, 220), img: /^https:\/\//.test(img) ? img.replace(/&amp;/g, '&') : '', src: f.src, lang };
+  }).filter(n => n.title && /^https:\/\//.test(n.url) && (f.all || KW_ES.test(n.title)));
+}
+async function news(req, env, lang) {
+  const langs = lang === 'all' ? ['es', 'en'] : (lang === 'en' ? ['en'] : ['es']), key = 'news:' + langs.join(''), now = Date.now();
+  const cached = await env.PF.get(key, 'json');
+  if (cached && now - cached.t < 20 * 6e4) return json(req, { ok: true, t: cached.t, items: cached.items });
+  let items = [], okAny = false;
+  for (const l of langs) for (const f of FEEDS[l]) {
+    try { const r = await fetch(f.url, { headers: { 'User-Agent': 'PagosFijos/1.0 (+https://anclaapp.github.io/pagos-fijos/)', Accept: 'application/rss+xml, application/xml' }, cf: { cacheTtl: 600 } }); if (!r.ok) continue; items = items.concat(parseFeed(await r.text(), f, l)); okAny = true; } catch (e) {}
+  }
+  if (!okAny) return cached ? json(req, { ok: true, t: cached.t, items: cached.items, stale: true }) : fail(req, 'sin noticias', 502);
+  const seen = new Set();
+  items = items.filter(n => n.t && now - n.t < 10 * 864e5 && n.t < now + 36e5 && !seen.has(n.url) && seen.add(n.url)).sort((a, b) => b.t - a.t).slice(0, 30);
+  await env.PF.put(key, JSON.stringify({ t: now, items }));
+  return json(req, { ok: true, t: now, items });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -197,6 +229,7 @@ export default {
       if (p[1] === 'push' && p[2] === 'test' && req.method === 'POST') return pushTest(req, env);
       if (p[1] === 'vault') return vault(req, env, p.slice(2));
       if (p[1] === 'ping') return json(req, { ok: true, v: 1 });
+      if (p[1] === 'news' && req.method === 'GET') return news(req, env, url.searchParams.get('lang') || 'all');
       return fail(req, 'ruta', 404);
     } catch (e) {
       return fail(req, 'error', 500);

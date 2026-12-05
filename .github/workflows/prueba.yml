@@ -1,0 +1,29 @@
+name: Publicar versión de prueba
+
+on:
+  push:
+    branches: [prueba]
+  workflow_dispatch:
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar archivos de la app
+        run: |
+          mkdir -p _site
+          cp index.html sw.js manifest.json logo.webp apple-touch-icon.png icon-192.png icon-512.png _site/
+          cp -r fonts lib _site/
+      - name: Publicar en Cloudflare (dirección de prueba)
+        working-directory: server
+        run: npx --yes wrangler@4 deploy -c prueba.toml 2>&1 | tee prueba.log
+      - name: Dirección de la versión de prueba
+        working-directory: server
+        run: grep -oE 'https://[a-z0-9.-]+\.workers\.dev' prueba.log | head -1

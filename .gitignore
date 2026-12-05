@@ -1,2 +1,4 @@
 server/deploy.log
 node_modules/
+_site/
+server/prueba.log
