@@ -80,6 +80,10 @@ globalThis.fetch = async u => { const s = String(u); if (s.includes('UCRwA1NUcUn
 j = await (await call('GET', '/api/live')).json();
 ok('Dice qué canal transmite y su video', j.ok && j.ch.UCRwA1NUcUnwsly35ikGhp0A.live && j.ch.UCRwA1NUcUnwsly35ikGhp0A.v === 'abcDEF12345');
 ok('Marca si no se puede ver dentro de la app', j.ch.UC1FbPiXx59_ltnFVx7IxWow.live && j.ch.UC1FbPiXx59_ltnFVx7IxWow.embed === false);
+globalThis.fetch = async u => new Response('<link rel="canonical" href="https://www.youtube.com/watch?v=blockBLOCK1">"isLiveNow":true "playabilityStatus":{"status":"UNPLAYABLE","reason":"not available in your country"}', { status: 200 });
+await env.PF.delete('live');
+const jb = await (await call('GET', '/api/live')).json();
+ok('Si el video está bloqueado, lo marca apagado', jb.ch.UCRwA1NUcUnwsly35ikGhp0A.live === false && !jb.ch.UCRwA1NUcUnwsly35ikGhp0A.v);
 ok('Los que no transmiten quedan apagados', j.ch.UCBi2mrWuNuyYy4gbM6fU18Q.live === false && !j.ch.UCBi2mrWuNuyYy4gbM6fU18Q.v);
 console.log(`\n${pass} de ${pass + fail} pruebas del servidor pasaron.`);
 process.exit(fail ? 1 : 0);

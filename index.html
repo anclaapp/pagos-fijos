@@ -114,10 +114,25 @@ body{transition:background-color .3s}
 :root.dyn body{background:#0B1416}
 /* Cada sección con su color: verde azulado para Negocio, azul suave para Personal; se cruzan al deslizar */
 :root.dyn body::before,:root.dyn body::after{content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;transition:opacity .45s ease}
-:root.dyn body::before{background:radial-gradient(120% 70% at 50% 0%,#1E6B5C 0%,#123F38 38%,#0B1A1C 75%)}
-:root.dyn body::after{background:radial-gradient(120% 70% at 50% 0%,#3A6BB0 0%,#21406E 38%,#0E1A2E 75%);opacity:0}
+:root.dyn body::before{background:linear-gradient(170deg,#0E2A27 0%,#0A1A1B 55%,#070F11 100%)}
+:root.dyn body::after{background:linear-gradient(170deg,#121F3E 0%,#0C1426 55%,#070B16 100%);opacity:0}
 :root.dyn.personal body::before{opacity:0}:root.dyn.personal body::after{opacity:1}
 :root.rm.dyn body::before,:root.rm.dyn body::after{transition:none}
+/* Fondo vivo tipo aurora: manchas de luz que se mueven muy despacio (solo transformaciones, ligero para la batería) */
+#aurora{display:none}
+:root.dyn #aurora{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--a1:#1FC9A0;--a2:#0B7F6A;--a3:#2BA9D1;--a4:#D9B45A;transition:opacity .6s}
+:root.dyn.personal #aurora{--a1:#3D7BFF;--a2:#6A4FD1;--a3:#4FC3FF;--a4:#E07AB6}
+:root.dyn[data-view=wx] #aurora{opacity:0}
+#aurora i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:.55;will-change:transform;transition:background .8s}
+#aurora i:nth-child(1){left:-30vmax;top:-40vmax;background:radial-gradient(closest-side,var(--a1),transparent 70%);animation:au1 26s ease-in-out infinite alternate}
+#aurora i:nth-child(2){right:-35vmax;top:-10vmax;background:radial-gradient(closest-side,var(--a3),transparent 70%);animation:au2 32s ease-in-out infinite alternate;opacity:.32}
+#aurora i:nth-child(3){left:-20vmax;bottom:-45vmax;background:radial-gradient(closest-side,var(--a2),transparent 70%);animation:au3 38s ease-in-out infinite alternate;opacity:.5}
+#aurora i:nth-child(4){right:-25vmax;bottom:-35vmax;width:60vmax;height:60vmax;background:radial-gradient(closest-side,var(--a4),transparent 70%);animation:au4 30s ease-in-out infinite alternate;opacity:.16}
+#aurora b{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes au1{to{transform:translate(22vmax,18vmax) scale(1.15)}}@keyframes au2{to{transform:translate(-26vmax,24vmax) scale(.9)}}
+@keyframes au3{to{transform:translate(30vmax,-20vmax) scale(1.2)}}@keyframes au4{to{transform:translate(-18vmax,-26vmax) scale(1.3)}}
+:root.rm #aurora i{animation:none}
+@media (prefers-reduced-motion:reduce){#aurora i{animation:none}}
 :root.dyn{--acc-ink:#8BE8CB}:root.dyn.personal{--acc-ink:#A9CBFF}
 :root.dyn:not(.personal) .item,:root.dyn:not(.personal) .dayc,:root.dyn:not(.personal) .card,:root.dyn:not(.personal) .hero{background:rgba(8,38,34,.5)}
 :root.dyn.personal .item,:root.dyn.personal .dayc,:root.dyn.personal .card,:root.dyn.personal .hero{background:rgba(14,30,62,.5)}
@@ -202,6 +217,7 @@ body{zoom:var(--z,1)}
 <script src="lib/golden.js?v=1" defer></script>
 </head>
 <body>
+<div id="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
 <style>
 .app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:96px}
 .brand{display:flex;justify-content:center;padding:14px 20px 0}.brand[hidden]{display:none}
@@ -1674,7 +1690,7 @@ const CHANNELS=[
 const liveList=()=>{const l=S.lang||'es';if(l==='all')return l==='en'?[...CHANNELS.filter(c=>c.lang==='English'),...CHANNELS.filter(c=>c.lang!=='English')]:[...CHANNELS.filter(c=>c.lang==='Español'),...CHANNELS.filter(c=>c.lang!=='Español')];return CHANNELS.filter(c=>c.lang===(l==='en'?'English':'Español')).sort((a,b)=>(b.wx||0)-(a.wx||0))};
 function liveHTML(){liveLoad();const fw=TV.findIndex(c=>c.wx),es=(S.lang||'es')==='es';
   return `<div class="tvplayer" id="wxTv"><button class="tvph" data-act="tvPlay" data-i="${fw}" style="border:0;font:inherit;cursor:pointer;width:100%"><b>▶ FOX Weather en vivo</b><span>Solo clima, 24 horas, gratis${es?' · en inglés':''}</span></button></div>
-  <div class="tvgrid">${tvCard(TV[fw],fw)}</div>
+  <div class="tvgrid">${tvCard(TV[fw],fw)}<a class="tvc" style="--g:linear-gradient(140deg,#0A1E4F,#3B2A6B);text-decoration:none" href="https://pluto.tv/us/live-tv/fox-weather" target="_blank" rel="noopener"><span class="lg">Pluto</span><span><b>FOX Weather en Pluto TV</b><br><small>Siempre en vivo, gratis ↗</small></span></a></div>
   <p class="note" style="margin:0">${es?'En español no hay un canal gratis que sea solo de clima. Los noticieros en español, que traen el pronóstico, están en la pestaña TV de abajo.':'Los noticieros y otros canales están en la pestaña TV de abajo.'}</p>`}
 // Carrusel: pasa solo de un canal a otro; se detiene mientras lo tocas y no se mueve con "Reducir movimiento"
 let chTimer=null,chHold=0;
@@ -1930,9 +1946,10 @@ const liveOf=id=>LIVE&&LIVE.ch&&LIVE.ch[id]||null;
 const tvLang=c=>{const l=S.lang||'es';return l==='all'||c.lang===l};
 const tvCard=(c,i)=>{const L=liveOf(c.id),off=L&&!L.live;return `<button class="tvc${S.tvOn===c.id?' on':''}${off?' off':''}" style="--g:${c.g}" data-act="tvPlay" data-i="${i}" aria-label="${off?esc(c.name)+': ahora no está transmitiendo':'Ver '+esc(c.name)+' en vivo'}">${off?'<span class="live idle">AHORA NO</span>':L?'<span class="live"><i></i>EN VIVO</span>':''}<span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)}</small></span></button>`};
 function renderTv(){liveLoad();const L=TV.map((c,i)=>[c,i]).filter(([c])=>tvLang(c)),W=TVWEB.filter(tvLang);
-  $('#tvList').innerHTML=`<div class="tvsec">Ver aquí</div><div class="tvgrid">${L.map(([c,i])=>tvCard(c,i)).join('')}</div>`+`<div class="tvsec">Más canales gratis</div><div class="tvgrid"><a class="tvc" style="--g:linear-gradient(140deg,#1B1B1F,#3B2A6B);text-decoration:none" href="https://pluto.tv/live-tv" target="_blank" rel="noopener"><span class="lg">Pluto</span><span><b>Pluto TV</b><br><small>Cientos de canales ↗</small></span></a><a class="tvc" style="--g:linear-gradient(140deg,#1A0F2E,#6E2BD9);text-decoration:none" href="https://tubitv.com/live" target="_blank" rel="noopener"><span class="lg">tubi</span><span><b>Tubi</b><br><small>TV en vivo gratis ↗</small></span></a></div><p class="note" style="margin:0">Se abren en su app si la tienes, o en el navegador. Son de otras empresas y traen sus propios anuncios.</p>`+(W.length?`<div class="tvsec">Canales locales</div><div class="tvgrid">${W.map(c=>`<a class="tvc" style="--g:${c.g};text-decoration:none" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)} ↗</small></span></a>`).join('')}</div>`:'')}
+  $('#tvList').innerHTML=`<div class="tvsec">Ver aquí</div><div class="tvgrid">${L.map(([c,i])=>tvCard(c,i)).join('')}</div>`+`<div class="tvsec">Más canales gratis</div><div class="tvgrid"><a class="tvc" style="--g:linear-gradient(140deg,#0A1E4F,#3B2A6B);text-decoration:none" href="https://pluto.tv/us/live-tv/fox-weather" target="_blank" rel="noopener"><span class="lg">Pluto</span><span><b>Clima en Pluto TV</b><br><small>FOX Weather 24/7 ↗</small></span></a><a class="tvc" style="--g:linear-gradient(140deg,#1B1B1F,#3B2A6B);text-decoration:none" href="https://pluto.tv/us/live-tv/cbs-news" target="_blank" rel="noopener"><span class="lg">Pluto</span><span><b>Noticias en Pluto TV</b><br><small>CBS News 24/7 ↗</small></span></a><a class="tvc" style="--g:linear-gradient(140deg,#1A0F2E,#6E2BD9);text-decoration:none" href="https://tubitv.com/live" target="_blank" rel="noopener"><span class="lg">tubi</span><span><b>Tubi</b><br><small>TV en vivo gratis ↗</small></span></a></div><p class="note" style="margin:0">Se abren en su app si la tienes, o en el navegador. Son de otras empresas y traen sus propios anuncios.</p>`+(W.length?`<div class="tvsec">Canales locales</div><div class="tvgrid">${W.map(c=>`<a class="tvc" style="--g:${c.g};text-decoration:none" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)} ↗</small></span></a>`).join('')}</div>`:'')}
 function tvEmbed(id){const L=liveOf(id);return `<iframe src="https://www.youtube.com/embed/${L&&L.v?encodeURIComponent(L.v)+'?':'live_stream?channel='+encodeURIComponent(id)+'&'}autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Transmisión en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
-function tvPlay(i,box,now){const c=TV[i];if(!c)return;const L=liveOf(c.id);
+async function tvPlay(i,box,now){const c=TV[i];if(!c)return;let L=liveOf(c.id);
+  if(!L){$(box).innerHTML='<div class="tvph"><b>Buscando la señal…</b><span>'+esc(c.name)+'</span></div>';await liveLoad(true);L=liveOf(c.id);if(!L){$(box).innerHTML='<div class="tvph"><b>Sin conexión</b><span>No pude revisar si '+esc(c.name)+' está en vivo. Inténtalo de nuevo.</span></div>';return}}
   if(L&&!L.live){toast(c.name+' no está transmitiendo ahora. Prueba con otro canal.');return}
   if(L&&L.live&&!L.embed){window.open('https://www.youtube.com/watch?v='+L.v,'_blank','noopener');toast(c.name+' solo se puede ver en YouTube; lo abrí allí.');return}S.tvOn=c.id;$(box).innerHTML=tvEmbed(c.id);
   if(now)$(now).innerHTML=`<b>${esc(c.name)}</b><a href="https://www.youtube.com/channel/${esc(c.id)}/live" target="_blank" rel="noopener">Abrir en YouTube ↗</a>`;

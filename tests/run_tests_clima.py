@@ -94,7 +94,7 @@ async def main():
         check('Ícono del clima en la barra', await pg.locator('#wxTabIcon svg').count() == 1)
         if SHOTS: await pg.screenshot(path=f'{SHOTS}/c3_resumen.png', full_page=True)
         await pg.click('[data-wt=live]'); await pg.wait_for_timeout(300)
-        check('En vivo del Clima: solo clima (FOX Weather)', await pg.locator('#wxPane .tvc').count() == 1 and 'FOX Weather' in await pg.inner_text('#wxPane'))
+        check('En vivo del Clima: solo clima (FOX Weather)', await pg.locator('#wxPane .tvc').count() == 2 and 'FOX Weather' in await pg.inner_text('#wxPane'))
         check('Nada se reproduce solo', await pg.locator('#wxPane iframe').count() == 0)
         await pg.click('#wxTv .tvph'); await pg.wait_for_timeout(300)
         src = await pg.get_attribute('#wxTv iframe', 'src') or ''

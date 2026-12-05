@@ -225,7 +225,9 @@ function parseLive(html) {
   const v = (String(html).match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1] || '';
   const live = !!v && /"isLiveNow":true|"isLive":true/.test(html);
   const embed = !/"playableInEmbed":false/.test(html);
-  return { v: live ? v : '', live, embed };
+  // si YouTube dice que no se puede ver (bloqueado por país, requiere cuenta, etc.), se trata como apagado
+  const blocked = /"playabilityStatus":\{"status":"(UNPLAYABLE|LOGIN_REQUIRED|ERROR|CONTENT_CHECK_REQUIRED)"/.test(html);
+  return { v: live && !blocked ? v : '', live: live && !blocked, embed };
 }
 async function liveNow(req, env) {
   const now = Date.now(), cached = await env.PF.get('live', 'json');
