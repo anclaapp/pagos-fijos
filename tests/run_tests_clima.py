@@ -15,7 +15,7 @@ STATE = json.load(open(os.path.join(FIX, 'estado.json'), encoding='utf-8'))
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
 results = []
 now = int(time.time())
-METEO = {'current': {'temperature_2m': 55, 'weather_code': 3, 'rain': 0.02, 'showers': 0, 'snowfall': 0, 'precipitation': 0.02, 'is_day': 0, 'apparent_temperature': 51, 'relative_humidity_2m': 93, 'wind_speed_10m': 12, 'wind_direction_10m': 60, 'wind_gusts_10m': 20, 'dew_point_2m': 52, 'uv_index': 0, 'surface_pressure': 1006, 'visibility': 8000},
+METEO = {'current': {'temperature_2m': 55, 'weather_code': 3, 'rain': 0, 'showers': 0, 'snowfall': 0, 'precipitation': 0, 'is_day': 0, 'apparent_temperature': 51, 'relative_humidity_2m': 93, 'wind_speed_10m': 12, 'wind_direction_10m': 60, 'wind_gusts_10m': 20, 'dew_point_2m': 52, 'uv_index': 0, 'surface_pressure': 1006, 'visibility': 8000},
          'hourly': {'time': [now + i * 3600 for i in range(48)], 'temperature_2m': [55 - i * .2 for i in range(48)], 'weather_code': [63] * 12 + [3] * 36, 'precipitation_probability': [90] * 12 + [10] * 36, 'is_day': [0] * 48},
          'daily': {'time': [now + i * 86400 for i in range(7)], 'temperature_2m_max': [59, 66, 53, 64, 50, 48, 55], 'temperature_2m_min': [45, 47, 39, 40, 36, 33, 41], 'precipitation_probability_max': [100, 95, 75, 95, 10, 0, 30], 'weather_code': [63, 61, 61, 63, 3, 0, 2], 'sunrise': [now - 9 * 3600] * 7, 'sunset': [now - 3600] * 7, 'uv_index_max': [1] * 7, 'precipitation_sum': [.42] * 7}}
 ALERTS = {'features': [{'properties': {'id': 'urn:1', 'event': 'Flood Watch', 'headline': 'Flood Watch issued for Queens', 'severity': 'Moderate', 'ends': '2026-12-06T18:00:00-05:00'}}]}
@@ -43,6 +43,9 @@ async def router(route):
     if 'open-meteo.com/v1/forecast' in u: return await route.fulfill(json=METEO, headers={'Access-Control-Allow-Origin': '*'})
     if 'geocoding-api.open-meteo.com' in u: return await route.fulfill(json={'results': [{'name': 'Flushing', 'admin1': 'New York', 'country_code': 'US', 'latitude': 40.7675, 'longitude': -73.8331}]}, headers={'Access-Control-Allow-Origin': '*'})
     if 'bigdatacloud' in u: return await route.fulfill(json={'locality': 'Flushing', 'principalSubdivisionCode': 'US-NY'}, headers={'Access-Control-Allow-Origin': '*'})
+    if 'api.weather.gov/points' in u: return await route.fulfill(json={'properties': {'observationStations': 'https://api.weather.gov/gridpoints/OKX/37,38/stations'}}, headers={'Access-Control-Allow-Origin': '*'})
+    if 'api.weather.gov/gridpoints' in u: return await route.fulfill(json={'features': [{'properties': {'stationIdentifier': 'KLGA', 'name': 'New York, La Guardia Airport'}}]}, headers={'Access-Control-Allow-Origin': '*'})
+    if 'observations/latest' in u: return await route.fulfill(json={'properties': {'timestamp': time.strftime('%Y-%m-%dT%H:%M:%S+00:00', time.gmtime()), 'textDescription': 'Light Rain', 'presentWeather': [{'weather': 'rain', 'intensity': 'light'}]}}, headers={'Access-Control-Allow-Origin': '*'})
     if 'api.weather.gov' in u: return await route.fulfill(json=ALERTS, headers={'Access-Control-Allow-Origin': '*'})
     if '/api/news' in u: return await route.fulfill(json=NEWS, headers={'Access-Control-Allow-Origin': '*'})
     if u.endswith('.png') or u.endswith('.jpg'): return await route.fulfill(body=PNG, content_type='image/png')
@@ -80,9 +83,10 @@ async def main():
         check('Abre Clima y pide elegir ubicación (sin pedir permiso solo)', await pg.is_visible('#v-wx') and 'Elige dónde' in await pg.inner_text('#wxPane'))
         await pg.click('#wxPane [data-act=wxHere]'); await pg.wait_for_timeout(1500)
         check('Con ubicación: temperatura grande y sensación', '55°' in await pg.inner_text('#wxPane .dial') and 'Sensación 51°' in await pg.inner_text('#wxPane .dial'))
+        check('Dice qué reporta la estación', 'La Guardia' in await pg.inner_text('#wxPane') and 'Light Rain' in await pg.inner_text('#wxPane'))
         check('Nombre de la zona', 'Flushing' in await pg.inner_text('#wxPlace'))
         check('Cielo animado solo aquí', await pg.is_visible('#sky'))
-        check('Si está lloviendo aunque el código diga nublado, muestra lluvia', 'Lluvia' in await pg.inner_text('#wxPane .dial'))
+        check('Si la estación reporta lluvia aunque el pronóstico diga nublado, muestra lluvia', 'Lluvia' in await pg.inner_text('#wxPane .dial'))
         check('Alerta oficial del NWS', 'Flood Watch' in await pg.inner_text('#wxAlerts'))
         check('Pronóstico por horas y 7 días', await pg.locator('#wxPane .hours > div').count() > 5 and await pg.locator('#wxPane .dtabs button').count() == 7)
         check('Ícono del clima en la barra', await pg.locator('#wxTabIcon svg').count() == 1)

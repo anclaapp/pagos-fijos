@@ -618,7 +618,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.05 · prueba clima 3';
+const APP_VERSION='2026.12.05 · clima';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return 'https://pagos-fijos.scorpionblue780.workers.dev'})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -1431,9 +1431,19 @@ let wxBusy=false;
 async function fetchWeather(lat,lon,o={}){wxBusy=true;const prev=wxData();try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,is_day,precipitation,rain,showers,snowfall,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m,uv_index,surface_pressure,visibility&wind_speed_unit=mph&precipitation_unit=inch&hourly=temperature_2m,weather_code,precipitation_probability,is_day&forecast_hours=168&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset,uv_index_max,precipitation_sum&forecast_days=7&timezone=auto&timeformat=unixtime&temperature_unit=fahrenheit`);const j=await r.json();const dd=j&&j.daily||{};
   if(j&&j.current){const place=o.place||(prev&&!o.fresh&&Math.abs(prev.lat-lat)<.05&&Math.abs(prev.lon-lon)<.05?prev.place:''),manual=o.manual!=null?!!o.manual:!!(prev&&prev.manual);localStorage.setItem(WXK,JSON.stringify({lat,lon,place,manual,t:Date.now(),data:{temp:j.current.temperature_2m,code:(()=>{const c=j.current,wet=(c.rain||0)+(c.showers||0),sn=c.snowfall||0;if(c.weather_code>=51)return c.weather_code;if(sn>0)return sn>.1?73:71;if(wet>0)return wet>.1?63:61;return c.weather_code})(),pnow:j.current.precipitation||0,day:!!j.current.is_day,hi:(dd.temperature_2m_max||[])[0],lo:(dd.temperature_2m_min||[])[0],pp:(dd.precipitation_probability_max||[])[0],feel:j.current.apparent_temperature,gust:j.current.wind_gusts_10m,dew:j.current.dew_point_2m,psum:(dd.precipitation_sum||[])[0],hum:j.current.relative_humidity_2m,wind:j.current.wind_speed_10m,wdir:j.current.wind_direction_10m,uv:j.current.uv_index,pres:j.current.surface_pressure,vis:j.current.visibility,rise:((dd.sunrise||[])[0]||0)*1000,set:((dd.sunset||[])[0]||0)*1000,uvmax:(dd.uv_index_max||[])[0],
     hours:((j.hourly||{}).time||[]).map((t,i)=>({t:t*1000,tp:j.hourly.temperature_2m[i],c:j.hourly.weather_code[i],p:j.hourly.precipitation_probability[i]||0,d:!!j.hourly.is_day[i]})),
-    days:(dd.time||[]).map((t,i)=>{const x=new Date(t*1000);return{dt:ymd(new Date(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate())),hi:dd.temperature_2m_max[i],lo:dd.temperature_2m_min[i],p:dd.precipitation_probability_max[i]||0,c:dd.weather_code[i]}})}}));if(!place)wxPlaceFetch(lat,lon);renderDyn();renderSky();if(S.view==='wx')renderWx()}}catch(e){}finally{wxBusy=false}}
+    days:(dd.time||[]).map((t,i)=>{const x=new Date(t*1000);return{dt:ymd(new Date(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate())),hi:dd.temperature_2m_max[i],lo:dd.temperature_2m_min[i],p:dd.precipitation_probability_max[i]||0,c:dd.weather_code[i]}})}}));if(!place)wxPlaceFetch(lat,lon);await nwsObs(lat,lon);renderDyn();renderSky();if(S.view==='wx')renderWx()}}catch(e){}finally{wxBusy=false}}
 function askWeather(){if(!navigator.geolocation){toast('Este teléfono no da la ubicación','due');return}
   navigator.geolocation.getCurrentPosition(p=>fetchWeather(p.coords.latitude,p.coords.longitude,{manual:false,fresh:true}),()=>toast('Sin permiso de ubicación no se puede mostrar el clima','due'),{maximumAge:36e5,timeout:15000})}
+// Lo que observa ahora la estación meteorológica más cercana (NWS). Corrige el pronóstico cuando ya está lloviendo.
+async function nwsObs(lat,lon){try{const w=wxData();if(!w||!w.data)return;let st=w.station;
+    if(!st||Math.abs((w.stLat||0)-lat)>.05||Math.abs((w.stLon||0)-lon)>.05){const pr=await (await fetch(`https://api.weather.gov/points/${lat.toFixed(4)},${lon.toFixed(4)}`)).json();
+      const ls=await (await fetch(pr.properties.observationStations)).json();st=ls.features[0].properties.stationIdentifier;w.station=st;w.stName=ls.features[0].properties.name;w.stLat=lat;w.stLon=lon}
+    const ob=(await (await fetch(`https://api.weather.gov/stations/${st}/observations/latest`)).json()).properties,age=Date.now()-Date.parse(ob.timestamp),tx=String(ob.textDescription||'');
+    w.obs={t:Date.parse(ob.timestamp),txt:tx};
+    if(age<90*6e4){const pw=(ob.presentWeather||[]).map(x=>x.weather||'').join(' ')+' '+tx;let c=null;
+      if(/thunder/i.test(pw))c=95;else if(/snow|sleet|ice pellets/i.test(pw))c=/heavy/i.test(pw)?75:71;else if(/rain|drizzle|showers/i.test(pw))c=/heavy/i.test(pw)?65:/light|drizzle/i.test(pw)?61:63;
+      if(c&&wxKind(w.data.code,w.data.day)!==wxKind(c,w.data.day))w.data.code=c}
+    const cur=wxData()||w;cur.station=w.station;cur.stName=w.stName;cur.stLat=w.stLat;cur.stLon=w.stLon;cur.obs=w.obs;if(cur.data)cur.data.code=w.data.code;localStorage.setItem(WXK,JSON.stringify(cur))}catch(e){}}
 // ---------- Clima: sección propia con Resumen, En vivo, Noticias y Radar ----------
 const IS_TEST=/prueba/.test(location.hostname);
 function setKind(k){if(k===S.kind)return;const dir=k==='personal'?'sw-l':'sw-r';S.kind=k;persist();render();const h=$('#v-home');h.classList.remove('sw-l','sw-r');void h.offsetWidth;h.classList.add(dir)}
@@ -1468,7 +1478,7 @@ function wxSumHTML(){const w=wxData();
   return `<div class="dial"><div class="t">${Math.round(d.temp)}°</div><div class="f">${d.feel!=null?'Sensación '+Math.round(d.feel)+'°':esc(WXNAME[k])}</div>
       <div class="mid"><div><span>Máx<b>${Math.round(d.hi)}°</b></span><span>Lluvia<b>${d.pp!=null?Math.round(d.pp)+' %':'—'}</b></span></div><div>${wico3(k,72)}</div><div><span>Mín<b>${Math.round(d.lo)}°</b></span><span>Viento<b>${d.wind!=null?Math.round(d.wind)+' mph':'—'}</b></span></div></div>
       <div class="say">${esc(WXNAME[k])} · ${esc(wxSay(H,k))}</div><div class="tm">${esc(DIA[tnow.getDay()].slice(0,3).toUpperCase())} · ${esc(tnow.toLocaleTimeString('es-US',{hour:'numeric',minute:'2-digit'}))}</div></div>
-    <p class="note" style="text-align:center;margin:0;color:rgba(255,255,255,.8)">${old?'Sin conexión: datos de las ':'Actualizado: '}${new Date(w.t).toLocaleString('es-US',{weekday:old?'short':undefined,hour:'numeric',minute:'2-digit'})} · Open-Meteo</p>
+    <p class="note" style="text-align:center;margin:0;color:rgba(255,255,255,.8)">${old?'Sin conexión: datos de las ':'Actualizado: '}${new Date(w.t).toLocaleString('es-US',{weekday:old?'short':undefined,hour:'numeric',minute:'2-digit'})} · Open-Meteo${w.obs&&w.obs.txt?' · Estación '+esc(w.stName||w.station||'')+': '+esc(w.obs.txt):''}</p>
     <div id="wxAlerts" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="card" style="gap:6px;padding-top:6px"><div class="dtabs" role="group" aria-label="Día">${tabs}</div><div class="hours">${hrs||'<span class="note">Sin datos por hora para este día.</span>'}</div></div>
     <div class="card wcard"><span class="hd">PRECIPITACIÓN</span><div class="main"><span class="ic">${wi('drop',30)}</span><span><b>${d.pp!=null?Math.round(d.pp):'—'}<small>%</small></b><span>probabilidad de lluvia hoy</span></span></div>
