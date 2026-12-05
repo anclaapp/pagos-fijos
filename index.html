@@ -547,7 +547,7 @@ canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-ev
 <div class="card">
 <h3 style="margin:0">Privacidad</h3>
 <p class="note">Esta app no guarda contraseñas ni se conecta a tu banco. Para pagar, abre el sitio del servicio y tus claves las pone el llavero de Apple. Las letras y los lectores de comprobantes vienen dentro de la app.</p>
-<p class="note">Servicios externos que usa la app, solo para lo que se indica y nunca con tus pagos ni comprobantes: el servidor de Pagos Fijos (avisos y respaldo cifrado, y para traer noticias del clima de PIX11 y Telemundo 47); Open-Meteo (pronóstico y búsqueda de ciudades, con la ubicación aproximada); BigDataCloud (nombre de tu zona a partir de la ubicación); National Weather Service de EE. UU. (alertas oficiales); Iowa Environmental Mesonet (imágenes del radar NOAA) y CARTO con OpenStreetMap (mapa del radar). Las transmisiones en vivo se abren en el sitio oficial de cada canal.</p>
+<p class="note">Servicios externos que usa la app, solo para lo que se indica y nunca con tus pagos ni comprobantes: el servidor de Pagos Fijos (avisos y respaldo cifrado, y para traer noticias del clima de PIX11 y Telemundo 47); Open-Meteo (pronóstico y búsqueda de ciudades, con la ubicación aproximada); BigDataCloud (nombre de tu zona a partir de la ubicación); National Weather Service de EE. UU. (alertas oficiales); Iowa Environmental Mesonet (imágenes del radar NOAA) y Esri con OpenStreetMap (mapa del radar). Las transmisiones en vivo se abren en el sitio oficial de cada canal.</p>
 </div>
 <div class="card" id="archCard" hidden>
 <h3 style="margin:0">Pagos archivados</h3>
@@ -1605,20 +1605,21 @@ async function loadAlerts(){const box=$('#wxAlerts'),w=wxData();if(!box||!w)retu
   catch(e){if(c&&c.k===lat+','+lon)show(c,true);else box.innerHTML='<p class="note" style="text-align:center;margin:0;color:rgba(255,255,255,.8)">No se pudieron revisar las alertas oficiales ahora (fuera de EE. UU. o sin conexión).</p>'}}
 // Transmisiones: solo sitios oficiales. Ninguno permite insertar su señal en otra app, así que se abren en el navegador
 const CHANNELS=[
-  {lg:'CBS',name:'CBS News New York',note:'En vivo 24/7, gratis, sin cuenta',url:'https://www.cbsnews.com/newyork/live/',lang:'English',g:'linear-gradient(140deg,#0B2A5B,#1F5FBF)'},
-  {lg:'7',name:'ABC7 New York',note:'Eyewitness News en su sitio oficial',url:'https://abc7ny.com/watch/live/',lang:'English',g:'linear-gradient(140deg,#071E4A,#2A63D4)'},
-  {lg:'PIX11',name:'PIX11',note:'Noticieros en vivo según su horario',url:'https://pix11.com/live/',lang:'English',g:'linear-gradient(140deg,#3A0A10,#D3203A)',src:'PIX11'},
-  {lg:'T47',name:'Telemundo 47',note:'Noticias y el tiempo de Nueva York',url:'https://www.telemundo47.com/en-vivo/',lang:'Español',g:'linear-gradient(140deg,#3B1460,#D6246E)',src:'Telemundo 47'},
-  {lg:'41',name:'Univision 41 Nueva York',note:'Noticias locales y el tiempo en su sitio oficial',url:'https://www.univision.com/local/nueva-york-wxtv',lang:'Español',g:'linear-gradient(140deg,#2A0F4F,#7B2FF7)'},
-  {lg:'AHORA',name:'Noticias Telemundo AHORA',note:'Canal de noticias 24/7, gratis',url:'https://www.telemundo.com/noticias',lang:'Español',g:'linear-gradient(140deg,#4A0D2E,#F0466B)'},
-  {lg:'TWC',name:'The Weather Channel',note:'En vivo con suscripción · su sitio y videos son gratis',url:'https://weather.com/',lang:'English',g:'linear-gradient(140deg,#062A63,#2E86DE)',sub:1}];
-const liveList=()=>{const l=S.lang||'es';if(l==='all'||S.liveAll)return l==='en'?[...CHANNELS.filter(c=>c.lang==='English'),...CHANNELS.filter(c=>c.lang!=='English')]:[...CHANNELS.filter(c=>c.lang==='Español'),...CHANNELS.filter(c=>c.lang!=='Español')];return CHANNELS.filter(c=>c.lang===(l==='en'?'English':'Español'))};
+  {lg:'FOX',name:'FOX Weather',note:'Solo clima, 24/7, gratis',url:'https://www.foxweather.com/live',lang:'English',g:'linear-gradient(140deg,#0A1E4F,#1B6FE0)',wx:1},
+  {lg:'CBS',name:'CBS News New York',note:'Noticiero 24/7 con el tiempo, gratis',url:'https://www.cbsnews.com/newyork/live/',lang:'English',g:'linear-gradient(140deg,#0B2A5B,#1F5FBF)'},
+  {lg:'7',name:'ABC7 New York',note:'Noticiero con el tiempo, en su sitio oficial',url:'https://abc7ny.com/watch/live/',lang:'English',g:'linear-gradient(140deg,#071E4A,#2A63D4)'},
+  {lg:'PIX11',name:'PIX11',note:'Noticieros con el tiempo, según su horario',url:'https://pix11.com/live/',lang:'English',g:'linear-gradient(140deg,#3A0A10,#D3203A)',src:'PIX11'},
+  {lg:'T47',name:'Telemundo 47',note:'Noticiero con el tiempo de Nueva York',url:'https://www.telemundo47.com/en-vivo/',lang:'Español',g:'linear-gradient(140deg,#3B1460,#D6246E)',src:'Telemundo 47'},
+  {lg:'41',name:'Univision 41 Nueva York',note:'Noticiero local con el tiempo, en su sitio oficial',url:'https://www.univision.com/local/nueva-york-wxtv',lang:'Español',g:'linear-gradient(140deg,#2A0F4F,#7B2FF7)'},
+  {lg:'AHORA',name:'Noticias Telemundo AHORA',note:'Noticias 24/7 con el tiempo, gratis',url:'https://www.telemundo.com/noticias',lang:'Español',g:'linear-gradient(140deg,#4A0D2E,#F0466B)'},
+  {wx:1,lg:'TWC',name:'The Weather Channel',note:'Solo clima · en vivo con suscripción',url:'https://weather.com/',lang:'English',g:'linear-gradient(140deg,#062A63,#2E86DE)',sub:1}];
+const liveList=()=>{const l=S.lang||'es';if(l==='all')return l==='en'?[...CHANNELS.filter(c=>c.lang==='English'),...CHANNELS.filter(c=>c.lang!=='English')]:[...CHANNELS.filter(c=>c.lang==='Español'),...CHANNELS.filter(c=>c.lang!=='Español')];return CHANNELS.filter(c=>c.lang===(l==='en'?'English':'Español')).sort((a,b)=>(b.wx||0)-(a.wx||0))};
 function liveHTML(){const L=liveList(),l=S.lang||'es';return `<div class="chc" id="chc">`+L.map((c,i)=>`<div class="chan" style="--g:${c.g}" data-ci="${i}">${c.src?`<img class="bgimg" data-pimg="${esc(c.src)}" alt="" hidden referrerpolicy="no-referrer">`:''}
   <div class="top"><span class="lg">${esc(c.lg)}</span><span class="live${c.sub?' sub':''}"><i></i>${c.sub?'SUSCRIPCIÓN':'EN VIVO'}</span></div>
   <div><b>${esc(c.name)}</b><small>${esc(c.lang)} · ${esc(c.note)}</small>${c.src?`<div class="prev" data-prev="${esc(c.src)}"></div>`:''}
   <div class="acts"><a href="${esc(c.url)}" target="_blank" rel="noopener">▶ Ver en vivo</a></div></div></div>`).join('')+`</div>
   <div class="chdots" id="chdots">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
-  <p class="note" style="margin:0;color:rgba(255,255,255,.8)">Los canales no permiten ver su señal dentro de otras apps, así que se abren en su página oficial. Nada se reproduce solo.</p>${l!=='all'&&!S.liveAll?`<button class="btn" data-act="liveAll">${l==='en'?'Ver también canales en español':'Ver también canales en inglés'}</button>`:''}`}
+  <p class="note" style="margin:0;color:rgba(255,255,255,.8)">Los canales no permiten ver su señal dentro de otras apps, así que se abren en su página oficial. Nada se reproduce solo.</p>${(S.lang||'es')==='es'?'<p class="note" style="margin:0">En español no hay un canal gratis que sea solo de clima; estos noticieros traen el pronóstico. Los canales solo de clima están en inglés (Ajustes › Idioma).</p>':''}`}
 // Carrusel: pasa solo de un canal a otro; se detiene mientras lo tocas y no se mueve con "Reducir movimiento"
 let chTimer=null,chHold=0;
 function liveStart(){clearInterval(chTimer);const el=$('#chc');if(!el)return;
@@ -1638,8 +1639,8 @@ async function livePrev(){let c=null;try{c=JSON.parse(localStorage.getItem('pf-n
   if(c)fill(c);if((c&&Date.now()-c.t<9e5)||!API_BASE)return;
   try{const r=await api('GET','/api/news?lang=all',null,{},20000),j=await r.json();if(!j.ok)return;c={t:Date.now(),items:j.items||[]};localStorage.setItem('pf-news-all',JSON.stringify(c));fill(c)}catch(e){}}
 // Noticias del clima (PIX11 en inglés, Telemundo 47 en español), a través del servidor de la app
-function newsShell(){const l=S.wxNews||S.lang||'es';return `<div class="pills" style="padding:0" role="group" aria-label="Idioma"><button data-nlang="es" aria-pressed="${l==='es'}">Español</button><button data-nlang="en" aria-pressed="${l==='en'}">English</button><button data-nlang="all" aria-pressed="${l==='all'}">Ambos</button></div><div id="newsList" style="display:flex;flex-direction:column;gap:10px"><p class="note">Cargando noticias…</p></div>`}
-async function loadNews(){const l=S.wxNews||S.lang||'es',key='pf-news-'+l,box=()=>$('#newsList');let c=null;try{c=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+function newsShell(){const l=S.lang||'es';return `<p class="note" style="margin:0">Noticias del clima en ${l==='en'?'inglés':l==='all'?'español e inglés':'español'} · se cambia en Ajustes › Idioma.</p><div id="newsList" style="display:flex;flex-direction:column;gap:10px"><p class="note">Cargando noticias…</p></div>`}
+async function loadNews(){const l=S.lang||'es',key='pf-news-'+l,box=()=>$('#newsList');let c=null;try{c=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
   const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':new Date(t).toLocaleDateString('es-US',{day:'numeric',month:'short'})};
   const show=(c,stale)=>{const b=box();if(!b)return;const it=c.items||[];
     b.innerHTML=(stale?`<p class="note">Sin conexión: noticias guardadas de ${ago(c.t)}.</p>`:'')+(it.length?it.map(n=>`<div class="card" style="gap:8px"><a class="newsi" href="${esc(n.url)}" target="_blank" rel="noopener"><span><b>${esc(n.title)}</b><small>${esc(n.src)} · ${n.t?ago(n.t):'fecha no disponible'} · ${n.lang==='en'?'English':'Español'}</small>${n.desc?`<p>${esc(n.desc)}</p>`:''}</span>${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span></span>'}</a>
@@ -1647,7 +1648,7 @@ async function loadNews(){const l=S.wxNews||S.lang||'es',key='pf-news-'+l,box=()
       +'<p class="note">Titulares y enlaces de los canales oficiales de noticias de cada medio. Se muestran solo los de los últimos días.</p>'};
   if(c&&Date.now()-c.t<9e5){show(c);return}
   if(!API_BASE){if(c)show(c,true);else box().innerHTML='<div class="empty">Las noticias necesitan el servidor de la app.</div>';return}
-  try{const r=await api('GET','/api/news?lang='+l,null,{},20000),j=await r.json();if(!j.ok)throw 0;c={t:Date.now(),items:j.items||[]};localStorage.setItem(key,JSON.stringify(c));if((S.wxNews||S.lang||'es')===l)show(c)}
+  try{const r=await api('GET','/api/news?lang='+l,null,{},20000),j=await r.json();if(!j.ok)throw 0;c={t:Date.now(),items:j.items||[]};localStorage.setItem(key,JSON.stringify(c));if((S.lang||'es')===l)show(c)}
   catch(e){if(c)show(c,true);else{const b=box();if(b)b.innerHTML='<div class="empty">No se pudieron cargar las noticias. Revisa la conexión e inténtalo otra vez.</div>'}}}
 // Radar real de NOAA (NEXRAD) sobre un mapa; la animación muestra los últimos 50 minutos
 const RFRAMES=['m50m','m45m','m40m','m35m','m30m','m25m','m20m','m15m','m10m','m05m',''];
@@ -1655,24 +1656,24 @@ let rTimer=null,rIdx=RFRAMES.length-1;
 function radarHTML(){return `<div class="rmap" id="rmap" aria-label="Mapa del radar"><div class="bl"></div>${RFRAMES.map((f,i)=>`<div class="rl" data-f="${i}" ${i===RFRAMES.length-1?'':'hidden'}></div>`).join('')}<span class="me" aria-hidden="true"></span></div>
   <div class="rbar"><button data-act="rPlay" id="rPlayBtn">▶ Animar</button><span id="rTime" style="font-weight:700">Ahora</span><span style="display:flex;gap:6px"><button data-act="rCenter" aria-label="Centrar">◎</button><button data-act="rZoom" data-z="-1" aria-label="Alejar">−</button><button data-act="rZoom" data-z="1" aria-label="Acercar">+</button></span></div>
   <div class="rleg" aria-hidden="true"></div><div class="rlegl"><span>Lluvia ligera</span><span>Fuerte</span><span>Tormenta / granizo</span></div>
-  <p class="note" id="rNote">Radar: NOAA NEXRAD, vía Iowa Environmental Mesonet (solo EE. UU.). Mapa © OpenStreetMap, © CARTO. Arrastra para mover el mapa.</p>
+  <p class="note" id="rNote">Radar: NOAA NEXRAD, vía Iowa Environmental Mesonet (solo EE. UU.). Mapa © Esri, HERE, Garmin, © OpenStreetMap. Arrastra para mover el mapa.</p>
   <a class="btn" href="https://radar.weather.gov/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">Abrir el radar oficial del NWS ›</a>`}
 function drawRadar(){const m=$('#rmap'),w=wxData();if(!m)return;if(!w){m.innerHTML='<p class="note" style="padding:20px">Elige una ubicación para ver el radar.</p>';return}
   if(!navigator.onLine){$('#rNote').textContent='Sin conexión: el radar necesita internet.'}
   const z=S.rz||7,W=m.clientWidth,H=m.clientHeight,n=256*2**z,lat=w.lat*Math.PI/180;
   let cx=(w.lon+180)/360*n,cy=(1-Math.log(Math.tan(lat)+1/Math.cos(lat))/Math.PI)/2*n;const meX=cx,meY=cy;if(S.rpan){cx-=S.rpan.x;cy-=S.rpan.y}
   const x0=cx-W/2,y0=cy-H/2,tx0=Math.floor(x0/256),ty0=Math.floor(y0/256),tx1=Math.floor((x0+W)/256),ty1=Math.floor((y0+H)/256),sub='abcd';
-  let base='',lays=RFRAMES.map(()=>'');
+  let base='',labs='',lays=RFRAMES.map(()=>'');
   for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++){if(ty<0||ty>=2**z)continue;const xx=((tx%2**z)+2**z)%2**z,l=Math.round(tx*256-x0),t=Math.round(ty*256-y0);
-    base+=`<img src="https://${sub[(xx+ty)%4]}.basemaps.cartocdn.com/dark_all/${z}/${xx}/${ty}@2x.png" style="left:${l}px;top:${t}px" alt="">`;
+    base+=`<img src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${ty}/${xx}" style="left:${l}px;top:${t}px" alt="">`;labs+=`<img src="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${ty}/${xx}" style="left:${l}px;top:${t}px" alt="">`;
     RFRAMES.forEach((f,i)=>{if(i===RFRAMES.length-1||rTimer)lays[i]+=`<img src="https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913${f?'-'+f:''}/${z}/${xx}/${ty}.png" style="left:${l}px;top:${t}px" alt="">`})}
-  m.querySelector('.bl').innerHTML=base;m.querySelectorAll('.rl').forEach((el,i)=>{el.innerHTML=lays[i]});
+  m.querySelector('.bl').innerHTML=base;{let lb=m.querySelector('.lbl');if(!lb){lb=document.createElement('div');lb.className='rl lbl';m.querySelector('.me').before(lb)}lb.innerHTML=labs}m.querySelectorAll('.rl:not(.lbl)').forEach((el,i)=>{el.innerHTML=lays[i]});
   const me=m.querySelector('.me');me.style.left=(meX-x0)+'px';me.style.top=(meY-y0)+'px';
   if(!m.dataset.drag){m.dataset.drag='1';let d=null;m.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,p:S.rpan||{x:0,y:0}};m.setPointerCapture(e.pointerId)});
     m.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;m.querySelectorAll('.bl,.rl,.me').forEach(el=>el.style.transform=`translate(${dx}px,${dy}px)`)});
     m.addEventListener('pointerup',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;S.rpan={x:d.p.x+dx,y:d.p.y+dy};d=null;m.querySelectorAll('.bl,.rl,.me').forEach(el=>el.style.transform='');drawRadar()})}
   showFrame(rTimer?rIdx:RFRAMES.length-1)}
-function showFrame(i){rIdx=i;document.querySelectorAll('#rmap .rl').forEach(el=>el.hidden=+el.dataset.f!==i);const f=RFRAMES[i];const t=$('#rTime');if(t)t.textContent=f?'Hace '+parseInt(f.slice(1))+' min (aprox.)':'Ahora (aprox.)'}
+function showFrame(i){rIdx=i;document.querySelectorAll('#rmap .rl:not(.lbl)').forEach(el=>el.hidden=+el.dataset.f!==i);const f=RFRAMES[i];const t=$('#rTime');if(t)t.textContent=f?'Hace '+parseInt(f.slice(1))+' min (aprox.)':'Ahora (aprox.)'}
 function radarPlay(){const b=$('#rPlayBtn');if(rTimer){radarStop();return}rTimer=1;drawRadar();b.textContent='❚❚ Pausa';let i=0;rTimer=setInterval(()=>{showFrame(i);i=(i+1)%RFRAMES.length},reduced()?1400:700)}
 function radarStop(){if(rTimer&&rTimer!==1)clearInterval(rTimer);rTimer=null;const b=$('#rPlayBtn');if(b)b.textContent='▶ Animar';if($('#rmap'))showFrame(RFRAMES.length-1)}
 // ---------- cielo del modo Dinámico ----------
