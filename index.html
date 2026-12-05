@@ -375,6 +375,15 @@ body{zoom:var(--z,1)}
 .owe-t{text-align:center;display:flex;flex-direction:column;gap:2px}.owe-t b{font:600 30px/1.1 'Space Grotesk',sans-serif}.owe-t span{color:var(--mute);font-weight:600;font-size:14px}
 .stg>*{animation:stgin .45s cubic-bezier(.2,.8,.2,1) both}
 @keyframes stgin{from{opacity:0;transform:translateY(14px)}}
+/* Buscar fecha en el calendario */
+.caltt{background:rgba(255,255,255,.1)!important;width:auto!important;height:40px!important;border-radius:20px!important;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font:inherit;color:var(--ink);cursor:pointer}
+.caltt b{font-size:18px}.caltt span{font-size:14px;opacity:.85}
+.calhoy{align-self:center;margin:-4px auto 8px;display:block;background:var(--ink);color:var(--bg);border:0;border-radius:16px;font:inherit;font-weight:700;font-size:13px;padding:6px 14px;cursor:pointer}
+.ypick{display:flex;justify-content:space-between;align-items:center}.ypick b{font:600 30px 'Space Grotesk',sans-serif}
+.ypick button{width:48px;height:48px;border-radius:24px;border:0;background:var(--seg);color:var(--ink);font-size:22px;cursor:pointer}
+.mpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mpick button{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;text-transform:capitalize;cursor:pointer}
+.mpick button.on{background:var(--acc);color:#fff;border-color:transparent}.mpick button.now{box-shadow:inset 0 0 0 2px var(--acc-ink)}
 /* Fondo del calendario según el mes y sus días festivos */
 canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
 .caltile.fx,.cal.fx{background:var(--sbg)!important;border-color:rgba(255,255,255,.16)!important}
@@ -413,7 +422,8 @@ canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-ev
 <div class="pills" id="calViews" style="padding:0;align-self:flex-start" role="group" aria-label="Vista del calendario"><button data-calv="month">Mes</button><button data-calv="days">Días</button></div>
 <div id="calDays" hidden style="display:flex;flex-direction:column;gap:12px"><div class="dtrack" id="calTrack" role="group" aria-label="Días. Desliza a los lados para cambiar de día."></div><div class="dpanel" id="calPanel"></div></div>
 <div class="cal" id="calMonthBox">
-<div class="head"><button id="calPrev" aria-label="Mes anterior">‹</button><b id="calTitle" class="num"></b><button id="calNext" aria-label="Mes siguiente">›</button></div>
+<div class="head"><button id="calPrev" aria-label="Mes anterior">‹</button><button id="calTitleBtn" class="caltt" data-act="calPick" aria-label="Buscar otra fecha"><b id="calTitle" class="num"></b> <span aria-hidden="true">🔍</span></button><button id="calNext" aria-label="Mes siguiente">›</button></div>
+<button class="calhoy" id="calHoy" data-act="calHoy" hidden>Volver a hoy</button>
 <div class="grid" id="calGrid"></div>
 <div class="holl" id="calHol"></div>
 </div>
@@ -910,7 +920,7 @@ function renderHome(){
 }
 function renderCal(){
   const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
-  $('#calTitle').textContent=MES[mo][0].toUpperCase()+MES[mo].slice(1)+' '+y;
+  $('#calTitle').textContent=MES[mo][0].toUpperCase()+MES[mo].slice(1)+' '+y;{const t=today();$('#calHoy').hidden=t.getFullYear()===y&&t.getMonth()===mo}
   {const H=holidays(y,mo),z=SEASON[mo];{const bx=$('#calMonthBox'),old=bx.querySelector('canvas.sfx');if(!old||old.dataset.m!=String(mo)){old&&old.remove();bx.insertAdjacentHTML('afterbegin',seasonSVG(mo))}}$('#calMonthBox').style.setProperty('--hc',z?z.c:'#E8B04A');
    $('#calHol').innerHTML=H.length?H.map(h=>`<span class="hol">${h.e} ${h.d} de ${MES[mo]} · ${esc(h.n)}</span>`).join(''):''}
   const HSET=new Set(holidays(y,mo).map(h=>h.d));
@@ -1776,9 +1786,9 @@ function bell(a,t,f,v){const o=a.createOscillator(),o2=a.createOscillator(),gn=a
 function boom(a,t,v){const len=a.sampleRate*1.1,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)*(Math.random()<.02?3:1);
   const src=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=900+Math.random()*600;gn.gain.value=v;src.connect(f);f.connect(gn);gn.connect(a.destination);src.start(t)}
 function seasonSound(m){if(S.sfx===false||S.rm)return;const a=aud();if(!a)return;const t=a.currentTime+.05,k=FX[m]&&FX[m].k;
-  if(m===11){[0,.12,.24,.5,.62,.74,1.0,1.12,1.24,1.5].forEach((d,i)=>{bell(a,t+d,2093+(i%3)*262,.05);bell(a,t+d+.03,3136,.025)})}
-  else if(k==='fw'){fwBudget=3;fwSound=()=>{if(fwBudget-->0){const b=aud();b&&boom(b,b.currentTime,.25)}else fwSound=null};boom(a,t+.15,.25);boom(a,t+.9,.18)}
-  else{[0,.18,.36,.6].forEach((d,i)=>bell(a,t+d,[1047,1319,1568,2093][i],.035))}}
+  if(m===11){[0,.12,.24,.5,.62,.74,1.0,1.12,1.24,1.5].forEach((d,i)=>{bell(a,t+d,2093+(i%3)*262,.2);bell(a,t+d+.03,3136,.1)})}
+  else if(k==='fw'){fwBudget=3;fwSound=()=>{if(fwBudget-->0){const b=aud();b&&boom(b,b.currentTime,.7)}else fwSound=null};boom(a,t+.15,.7);boom(a,t+.9,.55)}
+  else{[0,.18,.36,.6].forEach((d,i)=>bell(a,t+d,[1047,1319,1568,2093][i],.16))}}
 
 function holNext(y,m,day){const H=holidays(y,m);if(!H.length)return null;return H.find(h=>h.d>=day)||H[H.length-1]}
 // Cumpleaños y recordatorios que se repiten cada año
@@ -1817,6 +1827,12 @@ function bdaySheet(e,dt){const yr=dt.getFullYear(),isToday=evOn(e.kind,today()).
    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-act="bdOther" data-id="${esc(e.id)}">↻ Otro mensaje</button><button class="btn acc" style="flex:1" data-act="bdSend">Enviar ›</button></div>
    <p class="note">Puedes cambiar el mensaje antes de enviarlo. Se abre WhatsApp, Mensajes o la app que elijas.</p>
    <button class="btn" data-act="evEdit2" data-id="${esc(e.id)}">Editar o borrar</button>`)}
+function calPickSheet(y){S.pickY=y;const cm=S.calMonth,t=today();
+  openSheet(head('Buscar fecha')+`<div class="ypick"><button data-act="pickY" data-d="-1" aria-label="Año anterior">‹</button><b class="num">${y}</b><button data-act="pickY" data-d="1" aria-label="Año siguiente">›</button></div>
+   <div class="mpick">${MES.map((m,i)=>`<button data-act="pickM" data-m="${i}" class="${cm.getFullYear()===y&&cm.getMonth()===i?'on':''}${t.getFullYear()===y&&t.getMonth()===i?' now':''}">${m.slice(0,3)}</button>`).join('')}</div>
+   <label class="field">O ve directo a un día<input id="pickD" type="date" value="${ymd(S.calSel||t)}"></label><button class="btn acc" data-act="pickGo">Ir a ese día</button>
+   <button class="btn" data-act="calHoy">Volver a hoy</button>`)}
+function calGo(d){S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;dismissSheet();setTimeout(()=>{if($('#calGrid'))renderCal()},350)}
 function calTileHTML(){const t=today(),m=curMonth(),first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),list=kindBills();
   const dots={};list.forEach(b=>{if(!dueIn(b,m))return;const d=dueDate(b,m).getDate(),k=status(b,m).k;(dots[d]=dots[d]||[]).push(k)});
   const col=ks=>ks.includes('late')?'var(--late)':ks.every(k=>k==='ok'||k==='skip')?'var(--paid)':ks.includes('due')||ks.includes('confirm')?'var(--due)':'var(--ring)';
@@ -2041,6 +2057,11 @@ document.addEventListener('click',e=>{
     bdSend:()=>{const t=$('#bdTxt').value.trim();if(!t)return;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('Mensaje copiado')}catch(e){}location.href='sms:&body='+encodeURIComponent(t)}},
     evSave:(b=a)=>evSave(b.dataset.id),
     evDel:(b=a)=>{S.events=(S.events||[]).filter(x=>x.id!==b.dataset.id);persist();dismissSheet();toast('Borrado');render()},liveAll:()=>{S.liveAll=true;renderWx()},wxHere:()=>{dismissSheet();askWeather()},
+    calPick:()=>calPickSheet(S.calMonth.getFullYear()),
+    pickY:()=>calPickSheet(S.pickY+Number(a.dataset.d)),
+    pickM:()=>{const d=new Date(S.pickY,Number(a.dataset.m),1),t=today();calGo(t.getFullYear()===d.getFullYear()&&t.getMonth()===d.getMonth()?t:d)},
+    pickGo:()=>{const v=$('#pickD').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v))calGo(parseYmd(v))},
+    calHoy:()=>{const t=today();if($('#sheetTitle')&&$('#sheetTitle').textContent==='Buscar fecha')calGo(t);else{S.calMonth=curMonth();S.calSel=t;renderCal()}},
     rPlay:()=>radarPlay(),rZoom:()=>{S.rz=Math.max(5,Math.min(10,(S.rz||7)+(+a.dataset.z)));S.rpan=null;drawRadar()},rCenter:()=>{S.rpan=null;drawRadar()},
     winOwe:()=>openWin(winOwe),winPaid:()=>openWin(winPaid),winLate:()=>openWin(winLate),winWx:()=>{wxDaySel=0;openWin(winWx)},
     goMonth:()=>{const cd=a.closest('[data-dt]');if(dyn()){const d=parseYmd(cd?cd.dataset.dt:ymd(today()));S.calKind=S.kind;S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;openWin(()=>winView('cal'));return}S.view='cal';S.calView='month';const d=parseYmd(cd?cd.dataset.dt:(S.daySel||ymd(today())));S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;render();window.scrollTo(0,0)},
@@ -2071,6 +2092,7 @@ $('#addBtn').onclick=()=>openBillForm();
 $('#micBtn').onclick=openVoice;
 $('#calPrev').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()-1,1);S.calSel=S.calMonth;renderCal()};
 $('#calNext').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+1,1);S.calSel=S.calMonth;renderCal()};
+{let x0=0,y0=0;const g=$('#calGrid');g.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});g.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))$(dx<0?'#calNext':'#calPrev').click()},{passive:true})}
 // Logo: abre la imagen y quita los bordes de un solo color (no reconoce logos dentro de fotos con otras cosas)
 function trimImage(file){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{
   const k=Math.min(1,800/Math.max(im.width,im.height)),W=Math.max(1,Math.round(im.width*k)),H=Math.max(1,Math.round(im.height*k));
