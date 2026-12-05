@@ -145,10 +145,25 @@ body{transition:background-color .3s}
 #v-wx .card{background:rgba(14,24,38,.45);border:1px solid rgba(255,255,255,.14)}
 .alert-w{border-left:4px solid var(--due)}.alert-w.sev{border-left-color:var(--late)}
 .alert-w b{font-size:16px}.alert-w .note{margin:0}
-.card.chan{display:grid;text-align:left;grid-template-columns:48px 1fr;gap:12px;align-items:center}
-.chan .lg{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font:800 13px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
-.chan b{display:block;font-size:16px}.chan small{color:var(--mute);font-size:13px;font-weight:600}
-.chan .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.chan .acts a{flex:1;text-align:center;text-decoration:none}
+/* En vivo: carrusel de tarjetas grandes */
+.chc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chc::-webkit-scrollbar{display:none}
+.chan{flex:0 0 86%;scroll-snap-align:center;position:relative;min-height:250px;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:18px;color:#fff;background:var(--g);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .35s ease}
+.chan .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;pointer-events:none}
+.chan::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55));pointer-events:none}
+.chan>*{position:relative;z-index:1}
+.chan .top{display:flex;justify-content:space-between;align-items:flex-start}
+.chan .lg{font:800 44px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.chan .live{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12px;font-weight:800;letter-spacing:.06em}
+.chan .live i{width:8px;height:8px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:lvp 1.6s infinite}
+.chan .live.sub i{background:#FFCC00;animation:none}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(255,59,48,.7)}70%{box-shadow:0 0 0 9px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+:root.rm .chan .live i{animation:none}
+.chan b{display:block;font-size:19px;letter-spacing:-.01em}.chan small{display:block;color:rgba(255,255,255,.82);font-size:13px;font-weight:600;margin-top:2px}
+.chan .prev{font-size:13px;line-height:1.35;color:#fff;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 10px;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.chan .prev:empty{display:none}
+.chan .acts{display:flex;margin-top:12px}.chan .acts a{flex:1;text-align:center;text-decoration:none;background:rgba(255,255,255,.95);color:#111;border-radius:14px;padding:12px;font-weight:800;font-size:15px}
+.chdots{display:flex;justify-content:center;gap:6px;margin-top:4px}.chdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .3s}.chdots i.on{width:20px;border-radius:4px;background:#fff}
 .newsi{display:grid;grid-template-columns:1fr 84px;gap:12px;text-decoration:none;color:var(--ink)}
 .newsi img{width:84px;height:84px;object-fit:cover;border-radius:12px;background:rgba(255,255,255,.1)}
 .newsi b{font-size:16px;line-height:1.3;display:block}.newsi small{display:block;color:var(--mute);font-size:12px;font-weight:700;margin-top:4px}
@@ -340,6 +355,32 @@ body{zoom:var(--z,1)}
 
 <style>
 .cal{background:var(--card);border-radius:22px;padding:14px 6px;margin:0 -8px}
+.d-ev{background:#FF7AB6!important}
+.mgrid span.ev::after{content:'';position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:3px;border-radius:3px;background:#FF7AB6}
+.evi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.evi .e{font-size:26px;flex:none}.evi b{display:block;font-size:16px}.evi small{display:block;color:var(--mute);font-size:13px;font-weight:600}
+:root.dyn .evi{background:rgba(80,20,50,.38);border-color:rgba(255,122,182,.35)}
+:root.dyn #v-cal .winonly{display:none!important}
+/* Fondo del calendario según el mes y sus días festivos */
+.sart{animation:sfloat 7s ease-in-out infinite}
+.sart circle{animation:stw 2.4s ease-in-out infinite alternate}.sart circle:nth-child(2n){animation-delay:1.2s}
+@keyframes sfloat{50%{transform:translateY(5px) rotate(-2deg)}}@keyframes stw{to{opacity:.45}}
+.bday{position:relative;height:150px;margin:-4px -4px 4px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#5B2A86,#E5487F 60%,#F7A44A);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center}
+.bday b{position:relative;z-index:2;font:700 24px/1.15 'Space Grotesk',sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.25)}.bday small{position:relative;z-index:2;font-weight:700;opacity:.9}
+.bday .bl{position:absolute;bottom:-60px;width:34px;height:42px;border-radius:50% 50% 48% 48%;animation:brise 6s ease-in infinite;opacity:.9}
+.bday .bl::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:30px;background:rgba(255,255,255,.6)}
+.bday .cf{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;animation:cfall 3.2s linear infinite}
+@keyframes brise{to{transform:translateY(-260px) translateX(12px)}}
+@keyframes cfall{to{transform:translateY(180px) rotate(540deg)}}
+:root.rm .bday .bl,:root.rm .bday .cf{display:none}
+.caltile,.cal{position:relative;overflow:hidden}
+.sart{position:absolute;right:-14px;top:-10px;width:150px;height:150px;opacity:.5;pointer-events:none;z-index:0}
+.caltile>*:not(.sart),.cal>*:not(.sart){position:relative;z-index:1}
+.cal .sart{width:190px;height:190px;right:-20px;top:-26px;opacity:.38}
+.hol{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 11px;border-radius:99px;background:var(--seg);font-size:13px;font-weight:700;color:var(--ink)}
+.holl{display:flex;flex-direction:column;gap:6px;padding:0 8px 10px}
+.mgrid .hd,.cal .grid .hd{box-shadow:inset 0 -2px 0 var(--hc,#E8B04A)}
+
 .cal .head{display:flex;justify-content:space-between;align-items:center;padding:0 6px 10px}
 .cal .head button{width:44px;height:44px;border-radius:22px;border:0;background:var(--seg)}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;row-gap:4px}
@@ -356,12 +397,15 @@ body{zoom:var(--z,1)}
 <div class="pills" id="calViews" style="padding:0;align-self:flex-start" role="group" aria-label="Vista del calendario"><button data-calv="month">Mes</button><button data-calv="days">Días</button></div>
 <div id="calDays" hidden style="display:flex;flex-direction:column;gap:12px"><div class="dtrack" id="calTrack" role="group" aria-label="Días. Desliza a los lados para cambiar de día."></div><div class="dpanel" id="calPanel"></div></div>
 <div class="cal" id="calMonthBox">
+<span id="calArt"></span>
 <div class="head"><button id="calPrev" aria-label="Mes anterior">‹</button><b id="calTitle" class="num"></b><button id="calNext" aria-label="Mes siguiente">›</button></div>
 <div class="grid" id="calGrid"></div>
+<div class="holl" id="calHol"></div>
 </div>
 <p class="lbl" id="calDayLbl" style="font-size:16px;color:var(--ink)"></p>
 <div class="list" id="calList"></div>
 <button class="btn acc" id="calAdd" data-act="addDay">+ Agregar pago para este día</button>
+<button class="btn" data-act="evNew">🎂 Agregar cumpleaños o recordatorio</button>
 </section>
 
 <style>
@@ -443,6 +487,11 @@ body{zoom:var(--z,1)}
 <div class="pills" style="padding:0" role="group" aria-label="Tamaño de letra"><button data-tz="1">Normal</button><button data-tz="1.12">Grande</button><button data-tz="1.25">Muy grande</button></div>
 <label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Reducir movimiento<input type="checkbox" id="rmToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
 <p class="note">Quita las animaciones y el confeti. También se activa solo si lo tienes activado en el iPhone.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">Idioma de noticias y TV</h3>
+<div class="pills" style="padding:0" role="group" aria-label="Idioma de noticias y TV"><button data-lang="es">Español</button><button data-lang="en">English</button><button data-lang="all">Ambos</button></div>
+<p class="note">En Clima, "En vivo" y "Noticias" muestran solo los canales en este idioma.</p>
 </div>
 <div class="card">
 <h3 style="margin:0">Voz</h3>
@@ -627,7 +676,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.05 · clima';
+const APP_VERSION='2026.12.05 · en vivo';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return 'https://pagos-fijos.scorpionblue780.workers.dev'})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -639,14 +688,14 @@ const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{cons
   return{get:k=>tx('kv','readonly',s=>s.get(k)),set:(k,v)=>tx('kv','readwrite',s=>s.put(v,k)),del:k=>tx('kv','readwrite',s=>s.delete(k)),
     fget:id=>tx('files','readonly',s=>s.get(id)),fput:r=>tx('files','readwrite',s=>s.put(r)),fdel:id=>tx('files','readwrite',s=>s.delete(id)),
     fall:()=>tx('files','readonly',s=>s.getAll()),fclear:()=>tx('files','readwrite',s=>s.clear())}})();
-const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',push:S.push||null,bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null});
+const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',push:S.push||null,bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null,lang:S.lang||'es',events:S.events||[]});
 let persistWarned=false,dataVer=0;
 function persist(){dataVer++;
   idb.set('state',snapshot()).then(()=>{persistWarned=false;if(typeof schedulePushSync==='function')schedulePushSync()}).catch(()=>{if(!persistWarned){persistWarned=true;toast('No se pudo guardar en este teléfono. Haz una copia completa en Ajustes.','late')}});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
   try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bizLogo:S.bizLogo&&S.bizLogo!=='none'?'':S.bizLogo,bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
 }
-function applyState(l){S.dv=l.dv||0;S.bizName=l.bizName||'';S.push=l.push||null;S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null}
+function applyState(l){S.dv=l.dv||0;S.bizName=l.bizName||'';S.push=l.push||null;S.bills=l.bills||[];S.pays=l.pays||[];S.kind=l.kind||'negocio';S.speak=!!l.speak;S.lastBackup=l.lastBackup||S.lastBackup||'';S.since=l.since||S.since||'';S.photo=l.photo||'';S.bizLogo=l.bizLogo||'';S.tz=l.tz||1;S.rm=!!l.rm;S.mode=l.mode||'';S.avatar=l.avatar||'bubble';S.avSize=l.avSize||'m';S.avPos=l.avPos||null;S.lang=l.lang||'es';S.events=Array.isArray(l.events)?l.events:[]}
 // Versión 2 de los datos: cada mes guarda lo que se debía (due), lo pagado (amount) y los abonos (parts).
 // Los cobros que el automático marcó solo, sin confirmar, se quitan: ahora hay que confirmarlos.
 function migrate(){
@@ -844,21 +893,25 @@ function renderHome(){
 function renderCal(){
   const m=S.calMonth,y=m.getFullYear(),mo=m.getMonth();
   $('#calTitle').textContent=MES[mo][0].toUpperCase()+MES[mo].slice(1)+' '+y;
+  {const H=holidays(y,mo),z=SEASON[mo];$('#calArt').innerHTML=seasonSVG(mo);$('#calMonthBox').style.setProperty('--hc',z?z.c:'#E8B04A');
+   $('#calHol').innerHTML=H.length?H.map(h=>`<span class="hol">${h.e} ${h.d} de ${MES[mo]} · ${esc(h.n)}</span>`).join(''):''}
+  const HSET=new Set(holidays(y,mo).map(h=>h.d));
   const first=(new Date(y,mo,1).getDay()+6)%7,n=daysIn(y,mo),bills=billsOf(S.calKind);
   let h=['L','M','M','J','V','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div></div>';
   if(!S.calSel||S.calSel.getMonth()!==mo||S.calSel.getFullYear()!==y)S.calSel=(today().getMonth()===mo&&today().getFullYear()===y)?today():new Date(y,mo,1);
   for(let d=1;d<=n;d++){
     const date=new Date(y,mo,d);
-    const dots=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===d).map(b=>{const k=status(b,m).k;return `<i class="d-${k}"></i>`}).slice(0,4).join('');
-    const cls=(+date===+today()?' today':'')+(+date===+S.calSel?' sel':'');
+    const dots=(evOn(S.calKind,date).length?'<i class="d-ev"></i>':'')+bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===d).map(b=>{const k=status(b,m).k;return `<i class="d-${k}"></i>`}).slice(0,4).join('');
+    const cls=(+date===+today()?' today':'')+(+date===+S.calSel?' sel':'')+(HSET.has(d)?' hd':'');
     h+=`<button class="day${cls}" data-day="${d}" aria-label="${d} de ${MES[mo]}"><span>${d}</span><div class="dots">${dots}</div></button>`;
   }
   $('#calGrid').innerHTML=h;
   const sel=S.calSel;
   $('#calDayLbl').textContent=DIA[sel.getDay()][0].toUpperCase()+DIA[sel.getDay()].slice(1)+' '+sel.getDate()+' de '+MES[mo];
   const list=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===sel.getDate());
-  $('#calList').innerHTML=list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):'<div class="empty">Nada vence este día.</div>';
+  {const ev=evHTML(S.calKind,sel),hd=holidays(y,mo).filter(h=>h.d===sel.getDate()).map(h=>`<span class="hol">${h.e} ${esc(h.n)}</span>`).join('');
+  $('#calList').innerHTML=hd+ev+(list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):ev?'':'<div class="empty">Nada vence este día.</div>')}
   $('#calAdd').textContent=list.length?'+ Agregar otro pago este día':'+ Agregar pago para este día';
   document.querySelectorAll('[data-calkind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.calkind===S.calKind));
   renderCalDays();
@@ -925,6 +978,7 @@ function renderSet(){$('#speakToggle').checked=S.speak;
   document.querySelectorAll('[data-avs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avs===(S.avSize||'m'))));
   $('#dynOpts').hidden=S.mode!=='dynamic';$('#rmToggle').checked=!!S.rm;
   document.querySelectorAll('[data-tz]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tz===+(S.tz||1))));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===(S.lang||'es'))));
   {$('#bizName').value!==(S.bizName||'')&&document.activeElement!==$('#bizName')&&($('#bizName').value=S.bizName||'');const biz=bizLogoSrc();$('#bizPrev').innerHTML=biz?`<img src="${esc(biz)}" alt="Logo del negocio" style="max-width:100%;max-height:100%">`:'<span class="note">En blanco</span>';$('#bizDel').hidden=!biz}$('#ver').textContent='Versión '+APP_VERSION;
   {const c=lockCfg();$('#pinState').textContent=c?'Activado: la app pide tu código.':'Desactivado.';$('#pinSet').textContent=c?'Cambiar el código':'Poner un código';$('#pinOff').hidden=!c}
   $('#undoRestore').hidden=!S.hasUndo;
@@ -1377,8 +1431,8 @@ function trackHTML(list,sel){const t=today();let h='';
     ${isT&&!dyn()?`<div class="wx" id="wx">${wxHTML()}</div>`:`<div class="dc-cnt" aria-hidden="true">${bs.length?`<b>${bs.length}</b><span>${bs.length===1?'pago':'pagos'}</span><span class="dots">${dots}</span>`:'<span>Sin pagos</span>'}</div>`}
     <div class="dc-b"><span>${esc(sum)}</span>${late?`<span class="tag t-late" role="button" tabindex="0" data-act="winLate" style="cursor:pointer">${late} con atraso ›</span>`:''}</div>${isT&&!dyn()&&wxData()?'<span class="src">Open-Meteo</span>':''}</div>`}
   return h}
-function panelHTML(list,sel,addAct){const bs=dayBills(sel,list);
-  return bs.map(x=>itemHTML(x.b,x.st,x.m)).join('')+`<button class="addlink" data-act="${addAct}">+ Agregar un pago este día</button>`}
+function panelHTML(list,sel,addAct){const bs=dayBills(sel,list),k=addAct==='addDayCal'?S.calKind:S.kind;
+  return evHTML(k,sel)+bs.map(x=>itemHTML(x.b,x.st,x.m)).join('')+`<button class="addlink" data-act="${addAct}">+ Agregar un pago este día</button><button class="addlink" data-act="evNew" data-from="${addAct}">🎂 Agregar cumpleaños o recordatorio</button>`}
 // Botones debajo de la tarjeta: pago anterior, Hoy (solo si te alejaste) y próximo pago
 function navHTML(id){return `<div class="dnav" data-for="${id}"><button data-jump="-1" aria-label="Ir al pago anterior">‹ Anterior</button><button data-jump="0" class="today">Hoy</button><button data-jump="1" aria-label="Ir al próximo pago">Próximo ›</button></div>`}
 function navSync(el){const nav=document.querySelector(`.dnav[data-for="${el.id}"]`);if(!nav)return;const cards=[...el.querySelectorAll('.dayc')],i=cards.findIndex(c=>c.classList.contains('on'));
@@ -1445,26 +1499,29 @@ function askWeather(){if(!navigator.geolocation){toast('Este teléfono no da la 
   navigator.geolocation.getCurrentPosition(p=>fetchWeather(p.coords.latitude,p.coords.longitude,{manual:false,fresh:true}),()=>toast('Sin permiso de ubicación no se puede mostrar el clima','due'),{maximumAge:36e5,timeout:15000})}
 // Lo que observa ahora la estación meteorológica más cercana (NWS). Corrige el pronóstico cuando ya está lloviendo.
 async function nwsObs(lat,lon){try{const w=wxData();if(!w||!w.data)return;let st=w.station;
-    if(!st||Math.abs((w.stLat||0)-lat)>.05||Math.abs((w.stLon||0)-lon)>.05){const pr=await (await fetch(`https://api.weather.gov/points/${lat.toFixed(4)},${lon.toFixed(4)}`)).json();
-      const ls=await (await fetch(pr.properties.observationStations)).json();st=ls.features[0].properties.stationIdentifier;w.station=st;w.stName=ls.features[0].properties.name;w.stLat=lat;w.stLon=lon}
+    if(!st||!w.nwsPlace||Math.abs((w.stLat||0)-lat)>.05||Math.abs((w.stLon||0)-lon)>.05){const pr=await (await fetch(`https://api.weather.gov/points/${lat.toFixed(4)},${lon.toFixed(4)}`)).json();
+      const ls=await (await fetch(pr.properties.observationStations)).json();st=ls.features[0].properties.stationIdentifier;w.station=st;w.stName=ls.features[0].properties.name;w.stLat=lat;w.stLon=lon;
+      try{const rl=pr.properties.relativeLocation.properties;if(rl&&rl.city)w.nwsPlace=rl.city+(rl.state?', '+rl.state:'')}catch(e){}}
     const ob=(await (await fetch(`https://api.weather.gov/stations/${st}/observations/latest`)).json()).properties,age=Date.now()-Date.parse(ob.timestamp),tx=String(ob.textDescription||'');
     w.obs={t:Date.parse(ob.timestamp),txt:tx};
     if(age<90*6e4){const pw=(ob.presentWeather||[]).map(x=>x.weather||'').join(' ')+' '+tx;let c=null;
       if(/thunder/i.test(pw))c=95;else if(/snow|sleet|ice pellets/i.test(pw))c=/heavy/i.test(pw)?75:71;else if(/rain|drizzle|showers/i.test(pw))c=/heavy/i.test(pw)?65:/light|drizzle/i.test(pw)?61:63;
       if(c&&wxKind(w.data.code,w.data.day)!==wxKind(c,w.data.day))w.data.code=c}
-    const cur=wxData()||w;cur.station=w.station;cur.stName=w.stName;cur.stLat=w.stLat;cur.stLon=w.stLon;cur.obs=w.obs;if(cur.data)cur.data.code=w.data.code;localStorage.setItem(WXK,JSON.stringify(cur))}catch(e){}}
+    const cur=wxData()||w;if(w.nwsPlace){cur.nwsPlace=w.nwsPlace;if(!cur.place&&!cur.manual){cur.place=w.nwsPlace;if(S.view==='wx'&&$('#wxPlace'))$('#wxPlace').textContent=cur.place}}cur.station=w.station;cur.stName=w.stName;cur.stLat=w.stLat;cur.stLon=w.stLon;cur.obs=w.obs;if(cur.data)cur.data.code=w.data.code;localStorage.setItem(WXK,JSON.stringify(cur))}catch(e){}}
 // ---------- Clima: sección propia con Resumen, En vivo, Noticias y Radar ----------
 const IS_TEST=/prueba/.test(location.hostname);
+if(location.hostname==='localhost')setTimeout(()=>{window.__S=()=>S},0);
 function setKind(k){if(k===S.kind)return;const dir=k==='personal'?'sw-l':'sw-r';S.kind=k;persist();render();const h=$('#v-home');h.classList.remove('sw-l','sw-r');void h.offsetWidth;h.classList.add(dir)}
 // Deslizar a los lados en Pagos cambia entre Negocio y Personal
 (()=>{let x0=0,y0=0,ok=false;const el=document.getElementById('v-home');
   el.addEventListener('touchstart',e=>{if(e.touches.length!==1||S.view!=='home'){ok=false;return}const t=e.target;ok=!t.closest('.dtrack,.hours,input,textarea,select,.dnav');x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   el.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))setKind(dx<0?'personal':'negocio')},{passive:true})})();
-function wxPlaceTxt(){const w=wxData();return w&&w.place?w.place:(w&&w.data?'Tu ubicación':'Elegir ubicación')}
+function wxPlaceTxt(){const w=wxData();if(w&&w.place)return w.place;if(w&&w.nwsPlace)return w.nwsPlace;if(w&&w.data){if(!wxPlaceTry&&w.lat!=null){wxPlaceTry=1;wxPlaceFetch(w.lat,w.lon)}return 'Buscando tu zona…'}return 'Elegir ubicación'}
+let wxPlaceTry=0;
 async function wxPlaceFetch(lat,lon){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&localityLanguage=es`),j=await r.json();
   const name=[j.locality||j.city,j.principalSubdivisionCode?String(j.principalSubdivisionCode).split('-').pop():j.principalSubdivision].filter(Boolean).join(', ');
   if(name){const w=wxData();if(w&&!w.manual){w.place=name;localStorage.setItem(WXK,JSON.stringify(w));if(S.view==='wx')$('#wxPlace').textContent=name}}}catch(e){}}
-function wxLocSheet(){openSheet(head('Ubicación del clima')+`<button class="btn acc" data-act="wxHere">Usar mi ubicación actual</button>
+function wxLocSheet(){const w=wxData(),now=w&&w.data?wxPlaceTxt():'';openSheet(head('Ubicación del clima')+(now?`<div class="card" style="gap:2px"><span class="note" style="margin:0">${w.manual?'Viendo el clima de':'Ahora estás en'}</span><b style="font-size:20px">📍 ${esc(now)}</b>${w.stName?`<small class="note" style="margin:0">Estación cercana: ${esc(w.stName)}</small>`:''}</div>`:'')+`<button class="btn acc" data-act="wxHere">${w&&w.data&&!w.manual?'Actualizar mi ubicación':'Usar mi ubicación actual'}</button>
   <label class="field">O busca una ciudad<input id="wxQ" placeholder="Ej. Flushing, Queens" autocomplete="off"></label><div id="wxRes" style="display:flex;flex-direction:column;gap:8px"></div>
   <p class="note">La ubicación solo se usa para el clima y se queda en este teléfono. A los servicios del clima se manda solo la ubicación aproximada.</p>`);
   let tm=null;$('#wxQ').oninput=e=>{clearTimeout(tm);const q=e.target.value.trim();if(q.length<2){$('#wxRes').innerHTML='';return}tm=setTimeout(async()=>{
@@ -1473,8 +1530,8 @@ function wxLocSheet(){openSheet(head('Ubicación del clima')+`<button class="btn
       $('#wxRes').querySelectorAll('[data-geo]').forEach(b=>b.onclick=async()=>{const x=res[+b.dataset.geo];dismissSheet();await fetchWeather(x.latitude,x.longitude,{place:[x.name,x.admin1].filter(Boolean).join(', '),manual:true});render()})}
     catch(err){$('#wxRes').innerHTML='<p class="note">Sin conexión para buscar ciudades.</p>'}},350)}}
 function renderWx(){$('#wxPlace').textContent=wxPlaceTxt();const tab=S.wxTab||'sum';document.querySelectorAll('[data-wt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.wt===tab));
-  const pane=$('#wxPane');if(tab!=='radar')radarStop();
-  if(tab==='sum')pane.innerHTML=wxSumHTML();else if(tab==='live')pane.innerHTML=liveHTML();else if(tab==='news'){pane.innerHTML=newsShell();loadNews()}else{if(!pane.querySelector('#rmap')){pane.innerHTML=radarHTML()}drawRadar()}
+  const pane=$('#wxPane');if(tab!=='radar')radarStop();if(tab!=='live')liveStop();
+  if(tab==='sum')pane.innerHTML=wxSumHTML();else if(tab==='live'){pane.innerHTML=liveHTML();liveStart()}else if(tab==='news'){pane.innerHTML=newsShell();loadNews()}else{if(!pane.querySelector('#rmap')){pane.innerHTML=radarHTML()}drawRadar()}
   if(tab==='sum')loadAlerts()}
 function wxSumHTML(){const w=wxData();
   if(!w||!w.data)return `<div class="card" style="text-align:center;gap:10px"><b style="font-size:18px">Elige dónde quieres ver el clima</b><p class="note">Con tu ubicación (se pide permiso una sola vez) o buscando una ciudad.</p><button class="btn acc" data-act="wxHere">Usar mi ubicación</button><button class="btn" data-act="wxLoc">Buscar una ciudad</button></div>`;
@@ -1505,15 +1562,41 @@ async function loadAlerts(){const box=$('#wxAlerts'),w=wxData();if(!box||!w)retu
   catch(e){if(c&&c.k===lat+','+lon)show(c,true);else box.innerHTML='<p class="note" style="text-align:center;margin:0;color:rgba(255,255,255,.8)">No se pudieron revisar las alertas oficiales ahora (fuera de EE. UU. o sin conexión).</p>'}}
 // Transmisiones: solo sitios oficiales. Ninguno permite insertar su señal en otra app, así que se abren en el navegador
 const CHANNELS=[
-  {lg:'CBS',name:'CBS News New York',note:'En vivo 24/7, gratis, sin cuenta',url:'https://www.cbsnews.com/newyork/live/',lang:'English'},
-  {lg:'7',name:'ABC7 New York (Eyewitness News)',note:'Transmisión en vivo en su sitio oficial',url:'https://abc7ny.com/watch/live/',lang:'English'},
-  {lg:'PIX',name:'PIX11',note:'Horario de noticieros en vivo',url:'https://pix11.com/live/',lang:'English'},
-  {lg:'T47',name:'Telemundo 47 Nueva York',note:'Noticias y reportes del tiempo',url:'https://www.telemundo47.com/en-vivo/',lang:'Español'},
-  {lg:'TWC',name:'The Weather Channel',note:'El canal en vivo necesita suscripción (TV por cable o streaming). Su sitio y videos son gratis.',url:'https://weather.com/',lang:'English'}];
-function liveHTML(){return `<p class="note" style="margin:0;color:rgba(255,255,255,.85)">Estos canales no permiten ver su señal dentro de otras apps, así que se abren en su página oficial. Nada se reproduce solo: tú decides cuándo empezar.</p>`+CHANNELS.map(c=>`<div class="card chan"><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><small>${esc(c.lang)} · ${esc(c.note)}</small></span><div class="acts"><a class="btn acc" href="${esc(c.url)}" target="_blank" rel="noopener">Abrir en el navegador ›</a></div></div>`).join('')}
+  {lg:'CBS',name:'CBS News New York',note:'En vivo 24/7, gratis, sin cuenta',url:'https://www.cbsnews.com/newyork/live/',lang:'English',g:'linear-gradient(140deg,#0B2A5B,#1F5FBF)'},
+  {lg:'7',name:'ABC7 New York',note:'Eyewitness News en su sitio oficial',url:'https://abc7ny.com/watch/live/',lang:'English',g:'linear-gradient(140deg,#071E4A,#2A63D4)'},
+  {lg:'PIX11',name:'PIX11',note:'Noticieros en vivo según su horario',url:'https://pix11.com/live/',lang:'English',g:'linear-gradient(140deg,#3A0A10,#D3203A)',src:'PIX11'},
+  {lg:'T47',name:'Telemundo 47',note:'Noticias y el tiempo de Nueva York',url:'https://www.telemundo47.com/en-vivo/',lang:'Español',g:'linear-gradient(140deg,#3B1460,#D6246E)',src:'Telemundo 47'},
+  {lg:'41',name:'Univision 41 Nueva York',note:'Noticias locales y el tiempo en su sitio oficial',url:'https://www.univision.com/local/nueva-york-wxtv',lang:'Español',g:'linear-gradient(140deg,#2A0F4F,#7B2FF7)'},
+  {lg:'AHORA',name:'Noticias Telemundo AHORA',note:'Canal de noticias 24/7, gratis',url:'https://www.telemundo.com/noticias',lang:'Español',g:'linear-gradient(140deg,#4A0D2E,#F0466B)'},
+  {lg:'TWC',name:'The Weather Channel',note:'En vivo con suscripción · su sitio y videos son gratis',url:'https://weather.com/',lang:'English',g:'linear-gradient(140deg,#062A63,#2E86DE)',sub:1}];
+const liveList=()=>{const l=S.lang||'es';if(l==='all'||S.liveAll)return l==='en'?[...CHANNELS.filter(c=>c.lang==='English'),...CHANNELS.filter(c=>c.lang!=='English')]:[...CHANNELS.filter(c=>c.lang==='Español'),...CHANNELS.filter(c=>c.lang!=='Español')];return CHANNELS.filter(c=>c.lang===(l==='en'?'English':'Español'))};
+function liveHTML(){const L=liveList(),l=S.lang||'es';return `<div class="chc" id="chc">`+L.map((c,i)=>`<div class="chan" style="--g:${c.g}" data-ci="${i}">${c.src?`<img class="bgimg" data-pimg="${esc(c.src)}" alt="" hidden referrerpolicy="no-referrer">`:''}
+  <div class="top"><span class="lg">${esc(c.lg)}</span><span class="live${c.sub?' sub':''}"><i></i>${c.sub?'SUSCRIPCIÓN':'EN VIVO'}</span></div>
+  <div><b>${esc(c.name)}</b><small>${esc(c.lang)} · ${esc(c.note)}</small>${c.src?`<div class="prev" data-prev="${esc(c.src)}"></div>`:''}
+  <div class="acts"><a href="${esc(c.url)}" target="_blank" rel="noopener">▶ Ver en vivo</a></div></div></div>`).join('')+`</div>
+  <div class="chdots" id="chdots">${L.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+  <p class="note" style="margin:0;color:rgba(255,255,255,.8)">Los canales no permiten ver su señal dentro de otras apps, así que se abren en su página oficial. Nada se reproduce solo.</p>${l!=='all'&&!S.liveAll?`<button class="btn" data-act="liveAll">${l==='en'?'Ver también canales en español':'Ver también canales en inglés'}</button>`:''}`}
+// Carrusel: pasa solo de un canal a otro; se detiene mientras lo tocas y no se mueve con "Reducir movimiento"
+let chTimer=null,chHold=0;
+function liveStart(){clearInterval(chTimer);const el=$('#chc');if(!el)return;
+  const cur=()=>Math.round(el.scrollLeft/((el.firstElementChild?.offsetWidth||1)+12));
+  const dots=()=>{const n=cur();document.querySelectorAll('#chdots i').forEach((d,i)=>d.classList.toggle('on',i===n))};
+  el.addEventListener('scroll',dots,{passive:true});
+  ['touchstart','pointerdown'].forEach(e=>el.addEventListener(e,()=>{chHold=Date.now()+8000},{passive:true}));
+  if(!reduced())chTimer=setInterval(()=>{const c=$('#chc');if(!c||S.view!=='wx'||S.wxTab!=='live'||document.hidden){if(!c){clearInterval(chTimer);chTimer=null}return}
+    if(Date.now()<chHold||document.querySelector('.sheet.open'))return;
+    const n=(cur()+1)%c.children.length,card=c.children[n];c.scrollTo({left:card.offsetLeft-16,behavior:'smooth'})},4500);
+  livePrev()}
+function liveStop(){clearInterval(chTimer);chTimer=null}
+// Vista previa: el titular más reciente del clima de cada canal que tiene noticias (PIX11 y Telemundo 47)
+async function livePrev(){let c=null;try{c=JSON.parse(localStorage.getItem('pf-news-all')||'null')}catch(e){}
+  const fill=c=>{const it=(c&&c.items)||[];document.querySelectorAll('[data-prev]').forEach(el=>{const n=it.find(x=>x.src===el.dataset.prev);el.textContent=n?'Ahora: '+n.title:''});
+    document.querySelectorAll('[data-pimg]').forEach(im=>{const n=it.find(x=>x.src===im.dataset.pimg&&x.img);if(n){im.src=n.img;im.hidden=false}})};
+  if(c)fill(c);if((c&&Date.now()-c.t<9e5)||!API_BASE)return;
+  try{const r=await api('GET','/api/news?lang=all',null,{},20000),j=await r.json();if(!j.ok)return;c={t:Date.now(),items:j.items||[]};localStorage.setItem('pf-news-all',JSON.stringify(c));fill(c)}catch(e){}}
 // Noticias del clima (PIX11 en inglés, Telemundo 47 en español), a través del servidor de la app
-function newsShell(){const l=S.wxNews||'all';return `<div class="pills" style="padding:0" role="group" aria-label="Idioma"><button data-nlang="es" aria-pressed="${l==='es'}">Español</button><button data-nlang="en" aria-pressed="${l==='en'}">English</button><button data-nlang="all" aria-pressed="${l==='all'}">Ambos</button></div><div id="newsList" style="display:flex;flex-direction:column;gap:10px"><p class="note">Cargando noticias…</p></div>`}
-async function loadNews(){const l=S.wxNews||'all',key='pf-news-'+l,box=()=>$('#newsList');let c=null;try{c=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+function newsShell(){const l=S.wxNews||S.lang||'es';return `<div class="pills" style="padding:0" role="group" aria-label="Idioma"><button data-nlang="es" aria-pressed="${l==='es'}">Español</button><button data-nlang="en" aria-pressed="${l==='en'}">English</button><button data-nlang="all" aria-pressed="${l==='all'}">Ambos</button></div><div id="newsList" style="display:flex;flex-direction:column;gap:10px"><p class="note">Cargando noticias…</p></div>`}
+async function loadNews(){const l=S.wxNews||S.lang||'es',key='pf-news-'+l,box=()=>$('#newsList');let c=null;try{c=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
   const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':new Date(t).toLocaleDateString('es-US',{day:'numeric',month:'short'})};
   const show=(c,stale)=>{const b=box();if(!b)return;const it=c.items||[];
     b.innerHTML=(stale?`<p class="note">Sin conexión: noticias guardadas de ${ago(c.t)}.</p>`:'')+(it.length?it.map(n=>`<div class="card" style="gap:8px"><a class="newsi" href="${esc(n.url)}" target="_blank" rel="noopener"><span><b>${esc(n.title)}</b><small>${esc(n.src)} · ${n.t?ago(n.t):'fecha no disponible'} · ${n.lang==='en'?'English':'Español'}</small>${n.desc?`<p>${esc(n.desc)}</p>`:''}</span>${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span></span>'}</a>
@@ -1521,7 +1604,7 @@ async function loadNews(){const l=S.wxNews||'all',key='pf-news-'+l,box=()=>$('#n
       +'<p class="note">Titulares y enlaces de los canales oficiales de noticias de cada medio. Se muestran solo los de los últimos días.</p>'};
   if(c&&Date.now()-c.t<9e5){show(c);return}
   if(!API_BASE){if(c)show(c,true);else box().innerHTML='<div class="empty">Las noticias necesitan el servidor de la app.</div>';return}
-  try{const r=await api('GET','/api/news?lang='+l,null,{},20000),j=await r.json();if(!j.ok)throw 0;c={t:Date.now(),items:j.items||[]};localStorage.setItem(key,JSON.stringify(c));if((S.wxNews||'all')===l)show(c)}
+  try{const r=await api('GET','/api/news?lang='+l,null,{},20000),j=await r.json();if(!j.ok)throw 0;c={t:Date.now(),items:j.items||[]};localStorage.setItem(key,JSON.stringify(c));if((S.wxNews||S.lang||'es')===l)show(c)}
   catch(e){if(c)show(c,true);else{const b=box();if(b)b.innerHTML='<div class="empty">No se pudieron cargar las noticias. Revisa la conexión e inténtalo otra vez.</div>'}}}
 // Radar real de NOAA (NEXRAD) sobre un mapa; la animación muestra los últimos 50 minutos
 const RFRAMES=['m50m','m45m','m40m','m35m','m30m','m25m','m20m','m15m','m10m','m05m',''];
@@ -1586,19 +1669,86 @@ function skyFx(kind){const cv=$('#skyFx'),x=cv.getContext('2d');cancelAnimationF
     skyRaf=requestAnimationFrame(loop)})(last)}
 addEventListener('resize',()=>{if(dyn()){skyNow='';renderSky()}});
 // Ventana con el mes en miniatura; al tocarla se abre el calendario completo
+// Días festivos y arte del mes (dibujos propios, sin marcas)
+function nthDow(y,m,dow,n){const d=new Date(y,m,1),off=(dow-d.getDay()+7)%7;return n>0?1+off+(n-1)*7:(()=>{const L=new Date(y,m+1,0),o=(L.getDay()-dow+7)%7;return L.getDate()-o})()}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return[mo-1,da]}
+function holidays(y,m){const H={0:[[1,'Año Nuevo','🎉'],[nthDow(y,0,1,3),'Día de Martin Luther King Jr.','✊'],[6,'Día de Reyes','👑']],
+  1:[[14,'San Valentín','❤️'],[nthDow(y,1,1,3),'Día de los Presidentes','🇺🇸']],
+  2:[[17,'San Patricio','☘️']],3:[],
+  4:[[5,'Cinco de Mayo','🎊'],[nthDow(y,4,0,2),'Día de las Madres (EE. UU.)','💐'],[10,'Día de las Madres (México)','🌷'],[nthDow(y,4,1,-1),'Memorial Day','🇺🇸']],
+  5:[[nthDow(y,5,0,3),'Día del Padre','👔'],[19,'Juneteenth','✊']],
+  6:[[4,'Día de la Independencia (EE. UU.)','🎆']],7:[],
+  8:[[nthDow(y,8,1,1),'Labor Day (Día del Trabajo)','🛠️'],[15,'Independencia de Centroamérica · inicia el Mes de la Herencia Hispana','🎉'],[16,'Independencia de México','🇲🇽']],
+  9:[[nthDow(y,9,1,2),'Día de la Raza / Columbus Day','⛵'],[31,'Halloween','🎃']],
+  10:[[1,'Día de Todos los Santos','🕯️'],[2,'Día de Muertos','🌼'],[11,'Día de los Veteranos','🇺🇸'],[nthDow(y,10,4,4),'Día de Acción de Gracias','🦃']],
+  11:[[12,'Día de la Virgen de Guadalupe','🌹'],[24,'Nochebuena','⭐'],[25,'Navidad','🎄'],[31,'Fin de Año','🥂']]}[m]||[];
+  const [em,ed]=easter(y);if(em===m)H.push([ed,'Pascua','🐣']);return H.sort((a,b)=>a[0]-b[0]).map(([d,n,e])=>({d,n,e}))}
+const SEASON={
+ 11:{t:'Navidad',c:'#E8B04A',svg:'<path d="M75 18l26 40H87l20 30H92l20 28H38l20-28H43l20-30H49z" fill="#2E8B57"/><rect x="69" y="116" width="12" height="14" fill="#7A4A2A"/><path d="M75 6l3.5 7 7.7 1.1-5.6 5.4 1.3 7.7L75 23.6l-6.9 3.6 1.3-7.7-5.6-5.4 7.7-1.1z" fill="#FFD54A"/><circle cx="66" cy="52" r="4" fill="#E53935"/><circle cx="86" cy="74" r="4" fill="#FFD54A"/><circle cx="62" cy="92" r="4" fill="#42A5F5"/><circle cx="92" cy="104" r="4" fill="#E53935"/><g fill="#fff"><circle cx="20" cy="30" r="2.5"/><circle cx="34" cy="62" r="2"/><circle cx="128" cy="40" r="2.5"/><circle cx="18" cy="96" r="2"/><circle cx="136" cy="84" r="2"/></g>'},
+ 10:{t:'Acción de Gracias',c:'#E07B39',svg:'<g fill="#E07B39"><path d="M70 30c12 4 20 16 16 30-14-2-22-14-16-30z"/><path d="M110 60c4 14-4 26-18 28 0-14 8-24 18-28z" fill="#C0392B"/><path d="M40 70c14-2 24 8 24 22-14 2-24-8-24-22z" fill="#F2A541"/></g><circle cx="80" cy="104" r="22" fill="#8D5524"/><circle cx="80" cy="96" r="10" fill="#A9713B"/>'},
+ 9:{t:'Halloween',c:'#F28C28',svg:'<ellipse cx="80" cy="90" rx="44" ry="36" fill="#F28C28"/><path d="M80 54c0-10 6-16 12-18" stroke="#3B7A2A" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M60 80l10 10H54zM100 80l6 10H90z" fill="#2B1608"/><path d="M58 104q22 14 44 0l-6 8-8-5-8 6-8-6-8 5z" fill="#2B1608"/>'},
+ 8:{t:'Herencia Hispana',c:'#E5484D',svg:'<g stroke-width="5" fill="none" stroke-linecap="round"><path d="M20 30q30 14 60 0t60 0" stroke="#E5484D"/><path d="M20 30q30 14 60 0t60 0" stroke="#FFD54A" transform="translate(0 6)" stroke-width="2"/></g><g><path d="M30 38l10 22 10-22z" fill="#2E86DE"/><path d="M62 42l10 22 10-22z" fill="#E5484D"/><path d="M94 42l10 22 10-22z" fill="#FFD54A"/><path d="M126 38l10 22 10-22z" fill="#2E8B57"/></g><g fill="#F2A541"><path d="M60 110c10-10 22-10 30 0-8 10-20 10-30 0z"/></g>'},
+ 7:{t:'Verano',c:'#F2C14E',svg:'<circle cx="96" cy="50" r="24" fill="#FFC93C"/><g stroke="#FFC93C" stroke-width="5" stroke-linecap="round"><path d="M96 14v8M96 78v8M60 50h8M124 50h8M71 25l6 6M115 69l6 6M121 25l-6 6M77 69l-6 6"/></g><path d="M10 112q20-10 40 0t40 0 40 0 40 0V150H10z" fill="#3BA3D8"/>'},
+ 6:{t:'Independencia',c:'#E5484D',svg:'<g stroke-linecap="round" stroke-width="4"><g stroke="#E5484D"><path d="M90 50v-26M90 50l18-18M90 50h26M90 50l18 18M90 50v26M90 50l-18 18M90 50h-26M90 50l-18-18"/></g><g stroke="#4A90E2" transform="translate(-42 46) scale(.7)"><path d="M90 50v-26M90 50l18-18M90 50h26M90 50l18 18M90 50v26M90 50l-18 18M90 50h-26M90 50l-18-18"/></g><g stroke="#fff" transform="translate(46 60) scale(.5)"><path d="M90 50v-26M90 50l18-18M90 50h26M90 50l18 18M90 50v26M90 50l-18 18M90 50h-26M90 50l-18-18"/></g></g>'},
+ 5:{t:'Día del Padre',c:'#4A90E2',svg:'<path d="M60 40h40l-6 14H66z" fill="#2C3E66"/><path d="M80 54l-10 10 10 50 10-50z" fill="#4A90E2"/><circle cx="118" cy="30" r="14" fill="#FFC93C"/>'},
+ 4:{t:'Día de las Madres',c:'#E86A92',svg:'<g><circle cx="80" cy="56" r="10" fill="#FFD54A"/><g fill="#E86A92"><circle cx="80" cy="38" r="12"/><circle cx="97" cy="50" r="12"/><circle cx="91" cy="72" r="12"/><circle cx="69" cy="72" r="12"/><circle cx="63" cy="50" r="12"/></g><circle cx="80" cy="56" r="9" fill="#FFD54A"/><path d="M80 80v44" stroke="#3B7A2A" stroke-width="5"/><path d="M80 104q14-14 26-6-12 12-26 6z" fill="#3B7A2A"/></g>'},
+ 3:{t:'Primavera',c:'#7BC67B',svg:'<g><ellipse cx="62" cy="96" rx="16" ry="21" fill="#F7B2C4"/><ellipse cx="98" cy="100" rx="15" ry="19" fill="#A7D8F0"/><path d="M48 92q14 8 28 0M84 96q14 8 28 0" stroke="#fff" stroke-width="3" fill="none"/></g><g fill="#7BC67B"><circle cx="110" cy="40" r="8"/><circle cx="122" cy="48" r="8"/><circle cx="110" cy="56" r="8"/><circle cx="98" cy="48" r="8"/></g><circle cx="110" cy="48" r="5" fill="#FFD54A"/>'},
+ 2:{t:'San Patricio',c:'#3BAA5C',svg:'<g fill="#3BAA5C"><circle cx="70" cy="56" r="20"/><circle cx="104" cy="56" r="20"/><circle cx="87" cy="84" r="20"/></g><path d="M87 72q6 30-8 54" stroke="#2E7D4A" stroke-width="6" fill="none" stroke-linecap="round"/>'},
+ 1:{t:'San Valentín',c:'#E5484D',svg:'<path d="M84 120S40 92 40 62a20 20 0 0144-8 20 20 0 0144 8c0 30-44 58-44 58z" fill="#E5484D"/><path d="M128 50s-14-9-14-18a6.5 6.5 0 0114-3 6.5 6.5 0 0114 3c0 9-14 18-14 18z" fill="#F7B2C4"/>'},
+ 0:{t:'Año Nuevo',c:'#E8B04A',svg:'<g fill="#E8B04A"><path d="M60 30l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M110 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g><g><rect x="30" y="80" width="6" height="12" fill="#4A90E2" transform="rotate(20 33 86)"/><rect x="120" y="96" width="6" height="12" fill="#E5484D" transform="rotate(-30 123 102)"/><rect x="80" y="108" width="6" height="12" fill="#7BC67B" transform="rotate(45 83 114)"/><rect x="96" y="30" width="6" height="12" fill="#E86A92" transform="rotate(-15 99 36)"/></g><path d="M66 70l8 46h12l8-46z" fill="#F5E6B3" opacity=".9"/>'}};
+const seasonSVG=m=>{const z=SEASON[m];return z?`<svg class="sart" viewBox="0 0 150 150" aria-hidden="true">${z.svg}</svg>`:''};
+function holNext(y,m,day){const H=holidays(y,m);if(!H.length)return null;return H.find(h=>h.d>=day)||H[H.length-1]}
+// Cumpleaños y recordatorios que se repiten cada año
+const evKind=k=>(S.events||[]).filter(e=>k==='all'||e.kind===k);
+function evOn(k,dt){const m=dt.getMonth(),d=dt.getDate(),leap=new Date(dt.getFullYear(),1,29).getMonth()===1;
+  return evKind(k).filter(e=>e.m===m&&(e.d===d||(!leap&&e.m===1&&e.d===29&&d===28)))}
+function evTxt(e,yr){return e.type==='bday'?{i:'🎂',t:'Cumpleaños de '+e.name,s:e.y&&yr>e.y?'Cumple '+(yr-e.y)+' años':'Cada año'}:{i:'🔔',t:e.name,s:'Recordatorio cada año'}}
+const evHTML=(k,dt)=>evOn(k,dt).map(e=>{const x=evTxt(e,dt.getFullYear());return `<button class="evi" data-act="evEdit" data-id="${esc(e.id)}"><span class="e">${x.i}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`}).join('');
+function evForm(e,dt){const isNew=!e;e=e||{type:'bday',name:'',m:dt.getMonth(),d:dt.getDate(),y:null,kind:S.calKind&&S.calKind!=='all'&&S.view!=='home'?S.calKind:S.kind};S.evDraft={...e};
+  const yy=today().getFullYear(),dv=`${yy}-${String(e.m+1).padStart(2,'0')}-${String(e.d).padStart(2,'0')}`;
+  openSheet(head(isNew?'Nuevo cumpleaños o recordatorio':'Editar')+`<div class="seg" style="margin:0" role="group" aria-label="Tipo"><button data-evt="bday" aria-pressed="${e.type==='bday'}">🎂 Cumpleaños</button><button data-evt="yr" aria-pressed="${e.type==='yr'}">🔔 Recordatorio</button></div>
+   <label class="field"><span id="evNameL">${e.type==='bday'?'¿De quién es?':'¿Qué hay que recordar?'}</span><input id="evName" value="${esc(e.name)}" placeholder="${e.type==='bday'?'Ej. Mamá':'Ej. Aniversario del diner'}" autocomplete="off"></label>
+   <label class="field">Fecha<input id="evDate" type="date" value="${dv}"></label>
+   <label class="field" id="evYearL" ${e.type==='bday'?'':'hidden'}>Año en que nació (opcional, para saber cuántos cumple)<input id="evYear" type="number" inputmode="numeric" min="1900" max="${yy}" value="${e.y||''}" placeholder="Ej. 1985"></label>
+   <p class="note">Se repite todos los años y aparece en el calendario de ${e.kind==='negocio'?'Negocio':'Personal'}.</p>
+   <button class="btn acc" data-act="evSave" data-id="${isNew?'':esc(e.id)}">Guardar</button>${isNew?'':`<button class="btn" data-act="evDel" data-id="${esc(e.id)}" style="color:var(--late)">Borrar</button>`}`)}
+function evSave(id){const n=($('#evName').value||'').trim();if(!n){toast('Escribe un nombre.','late');$('#evName').focus();return}
+  const dv=$('#evDate').value;if(!/^\d{4}-\d{2}-\d{2}$/.test(dv)){toast('Elige una fecha.','late');return}
+  const [,mm,dd]=dv.split('-').map(Number),t=S.evDraft.type,yv=+($('#evYear')&&$('#evYear').value)||null;
+  const e={id:id||uid(),kind:S.evDraft.kind,type:t,name:n,m:mm-1,d:dd,y:t==='bday'&&yv>1900&&yv<=today().getFullYear()?yv:null};
+  S.events=(S.events||[]).filter(x=>x.id!==e.id).concat(e);persist();dismissSheet();toast(t==='bday'?'Cumpleaños guardado 🎂':'Recordatorio guardado 🔔');render()}
+// Mensaje de cumpleaños listo para mandar (plantillas; con la IA de la etapa 3 se podrá redactar a la medida)
+const BDMSG={es:[n=>`¡Feliz cumpleaños, ${n}! 🎉 Que este nuevo año te traiga salud, alegría y muchas bendiciones. Un abrazo grande.`,
+  (n,a)=>`¡Felicidades, ${n}! 🎂 ${a?a+' años y cada día mejor. ':''}Que la pases increíble hoy rodeado de la gente que te quiere.`,
+  n=>`${n}, hoy es tu día 🥳 Gracias por ser como eres. ¡Que se cumplan todos tus deseos!`,
+  n=>`¡Muchas felicidades en tu cumpleaños, ${n}! 🎈 Te deseo un año lleno de éxitos, paz y buenos momentos.`,
+  (n,a)=>`¡Feliz cumple, ${n}! 🎁 ${a?'Que estos '+a+' te traigan':'Que este año te traiga'} mucha felicidad. ¡A celebrar!`,
+  n=>`Querido/a ${n}, en tu cumpleaños te mando un fuerte abrazo y mis mejores deseos. ¡Disfruta tu día! 🎂❤️`],
+ en:[n=>`Happy birthday, ${n}! 🎉 Wishing you health, joy and a wonderful year ahead.`,(n,a)=>`Happy ${a?a+'th ':''}birthday, ${n}! 🎂 Hope today is as great as you are.`,n=>`${n}, it's your day! 🥳 Have an amazing birthday and a fantastic year.`]};
+function bdMsg(e,yr,i){const L=BDMSG[S.lang==='en'?'en':'es'],a=e.y&&yr>e.y?yr-e.y:0,f=L[((i%L.length)+L.length)%L.length];return f(e.name,a)}
+function bdaySheet(e,dt){const yr=dt.getFullYear(),isToday=evOn(e.kind,today()).some(x=>x.id===e.id),a=e.y&&yr>e.y?yr-e.y:0;S.bdI=Math.floor(Math.random()*6);
+  const cols=['#FFD54A','#7FD1E8','#FF7AB6','#8BE8CB','#fff','#B39DFF'];
+  const bl=[...Array(7)].map((_,i)=>`<i class="bl" style="left:${8+i*13}%;background:${cols[i%6]};animation-delay:${(i*.8)%5}s;animation-duration:${5+i%3}s"></i>`).join('')+[...Array(14)].map((_,i)=>`<i class="cf" style="left:${i*7+2}%;background:${cols[(i+2)%6]};animation-delay:${(i*.37)%3}s"></i>`).join('');
+  openSheet(head('Cumpleaños')+`<div class="bday">${bl}<b>${isToday?'¡Hoy cumple '+esc(e.name)+'!':'Cumpleaños de '+esc(e.name)}</b><small>${e.d} de ${MES[e.m]}${a?' · cumple '+a+' años':''}</small></div>
+   <label class="field">Mensaje para mandar<textarea id="bdTxt" rows="4">${esc(bdMsg(e,yr,S.bdI))}</textarea></label>
+   <div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-act="bdOther" data-id="${esc(e.id)}">↻ Otro mensaje</button><button class="btn acc" style="flex:1" data-act="bdSend">Enviar ›</button></div>
+   <p class="note">Puedes cambiar el mensaje antes de enviarlo. Se abre WhatsApp, Mensajes o la app que elijas.</p>
+   <button class="btn" data-act="evEdit2" data-id="${esc(e.id)}">Editar o borrar</button>`)}
 function calTileHTML(){const t=today(),m=curMonth(),first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),list=kindBills();
   const dots={};list.forEach(b=>{if(!dueIn(b,m))return;const d=dueDate(b,m).getDate(),k=status(b,m).k;(dots[d]=dots[d]||[]).push(k)});
   const col=ks=>ks.includes('late')?'var(--late)':ks.every(k=>k==='ok'||k==='skip')?'var(--paid)':ks.includes('due')||ks.includes('confirm')?'var(--due)':'var(--ring)';
   let g='LMMJVSD'.split('').map(d=>`<span class="wd">${d}</span>`).join('')+'<span></span>'.repeat(first);
-  for(let d=1;d<=n;d++)g+=`<span class="${d===t.getDate()?'t':''}">${d}${dots[d]?`<i style="background:${col(dots[d])}"></i>`:''}</span>`;
-  return `<div class="th"><span>Calendario de ${MES[m.getMonth()]}</span><b>Abrir ›</b></div><div class="mgrid" aria-hidden="true">${g}</div>`}
+  const HS=new Set(holidays(m.getFullYear(),m.getMonth()).map(h=>h.d)),ES=new Set();for(let d=1;d<=n;d++)if(evOn(S.kind,new Date(m.getFullYear(),m.getMonth(),d)).length)ES.add(d);
+  for(let d=1;d<=n;d++)g+=`<span class="${d===t.getDate()?'t':''}${HS.has(d)?' hd':''}${ES.has(d)?' ev':''}">${d}${dots[d]?`<i style="background:${col(dots[d])}"></i>`:''}</span>`;
+  const hn=holNext(m.getFullYear(),m.getMonth(),t.getMonth()===m.getMonth()?t.getDate():1),z=SEASON[m.getMonth()];
+  return seasonSVG(m.getMonth())+`<div class="th"><span>Calendario de ${MES[m.getMonth()]}</span><b>Abrir ›</b></div>${hn?`<span class="hol" style="--hc:${z.c}">${hn.e} ${esc(hn.n)} · ${hn.d} de ${MES[m.getMonth()]}${hn.d===t.getDate()&&t.getMonth()===m.getMonth()?' · ¡hoy!':''}</span>`:''}<div class="mgrid" aria-hidden="true" style="--hc:${z?z.c:'#E8B04A'}">${g}</div>`}
 // Ventana del resumen: total del mes (Negocio + Personal) y los últimos 6 meses en barras
 function sumTileHTML(){const m=curMonth(),ids=new Set(billsOf('all').map(b=>b.id)),tot=mo=>partsIn(ids,d=>d.startsWith(ym(mo))).reduce((a,x)=>a+x.amount,0); // igual que en Resumen: por fecha real de pago
   const months=Array.from({length:6},(_,i)=>addMonth(m,i-5)),vals=months.map(tot),max=Math.max(1,...vals);
   return `<div class="th"><span>Resumen</span><b>Abrir ›</b></div><div style="display:flex;flex-direction:column;gap:2px"><b class="num" style="font:600 28px/1.1 'Space Grotesk',sans-serif">${esc(money(r2(vals[5])))}</b><span class="note" style="font-weight:600">pagado en ${MES[m.getMonth()]} · Negocio y Personal</span></div>
   <div class="minibars" aria-hidden="true">${vals.map((v,i)=>`<i class="${i===5?'cur':''}" style="height:${Math.max(6,Math.round(v/max*100))}%"></i>`).join('')}</div>`}
 // ---------- ventanas del modo Dinámico ----------
-function winView(v){openSheet(head(v==='cal'?'Calendario':'Resumen')+'<div id="winHost"></div>',true);
+function winView(v){openSheet(head(v==='cal'?'Calendario · '+(S.calKind==='negocio'?'Negocio':S.calKind==='personal'?'Personal':'Todo'):'Resumen')+'<div id="winHost"></div>',true);
   const sec=$('#v-'+v);$('#winHost').appendChild(sec);sec.classList.add('inwin');sec.hidden=false;S.win=v;v==='cal'?renderCal():renderSum()}
 const monthRows=()=>{const m=curMonth();return kindBills().filter(b=>dueIn(b,m)||debtOf(b,m).owe>0).map(b=>({b,st:status(b,m),m}))};
 function winOwe(){const rows=monthRows().filter(r=>!['ok','skip','off'].includes(r.st.k)).sort((a,b)=>dueDate(a.b,a.m)-dueDate(b.b,b.m)),left=kindBills().reduce((a,b)=>a+leftOf(b),0);
@@ -1767,6 +1917,8 @@ document.addEventListener('click',e=>{
   const jb=e.target.closest('[data-jump]');if(jb){const tr=document.getElementById(jb.closest('.dnav').dataset.for);if(tr)jump(tr,+jb.dataset.jump);return}
   const cv=e.target.closest('[data-calv]');if(cv){S.calView=cv.dataset.calv;const tr=$('#calTrack');if(tr)tr.dataset.want='1';render();return}
   const tz=e.target.closest('[data-tz]');if(tz){S.tz=+tz.dataset.tz;persist();render();return}
+  const et=e.target.closest('[data-evt]');if(et){S.evDraft.type=et.dataset.evt;document.querySelectorAll('[data-evt]').forEach(x=>x.setAttribute('aria-pressed',x===et));const b=et.dataset.evt==='bday';$('#evYearL').hidden=!b;$('#evNameL').textContent=b?'¿De quién es?':'¿Qué hay que recordar?';$('#evName').placeholder=b?'Ej. Mamá':'Ej. Aniversario del diner';return}
+  const lg=e.target.closest('[data-lang]');if(lg){S.lang=lg.dataset.lang;S.wxNews=null;S.liveAll=false;persist();render();return}
   const per=e.target.closest('[data-per]');if(per){S.per=per.dataset.per;render();return}
   const tab=e.target.closest('.tab');if(tab){if(tab.dataset.view==='wx'&&S.view!=='wx')S.wxBack=S.view;S.view=tab.dataset.view;render();window.scrollTo(0,0);return}
   const day=e.target.closest('.day');if(day){S.calSel=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth(),+day.dataset.day);renderCal();return}
@@ -1784,7 +1936,14 @@ document.addEventListener('click',e=>{
     openSum:()=>openWin(()=>winView('sum')),
     closeCal:()=>{S.view='home';render();window.scrollTo(0,0)},
     wxRefresh:()=>{dismissSheet();askWeather()},
-    wxClose:()=>{S.view=S.wxBack||'home';render();scrollTo(0,0)},wxLoc:()=>wxLocSheet(),wxHere:()=>{dismissSheet();askWeather()},
+    wxClose:()=>{S.view=S.wxBack||'home';render();scrollTo(0,0)},wxLoc:()=>wxLocSheet(),
+    evNew:(b=a)=>{const f=b&&b.dataset&&b.dataset.from,d=f==='addDay2'?parseYmd(S.daySel||ymd(today())):f==='addDayCal'?parseYmd(S.calDaySel||ymd(today())):(S.calSel||today());evForm(null,d)},
+    evEdit:(b=a)=>{const e=(S.events||[]).find(x=>x.id===b.dataset.id);if(!e)return;if(e.type==='bday'){const t=today();bdaySheet(e,new Date(t.getFullYear()+(e.m<t.getMonth()||(e.m===t.getMonth()&&e.d<t.getDate())?1:0),e.m,e.d))}else evForm(e,today())},
+    evEdit2:(b=a)=>{const e=(S.events||[]).find(x=>x.id===b.dataset.id);if(e)evForm(e,today())},
+    bdOther:(b=a)=>{const e=(S.events||[]).find(x=>x.id===b.dataset.id);if(!e)return;S.bdI=(S.bdI||0)+1;$('#bdTxt').value=bdMsg(e,today().getFullYear()+(e.m<today().getMonth()?1:0),S.bdI)},
+    bdSend:()=>{const t=$('#bdTxt').value.trim();if(!t)return;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('Mensaje copiado')}catch(e){}location.href='sms:&body='+encodeURIComponent(t)}},
+    evSave:(b=a)=>evSave(b.dataset.id),
+    evDel:(b=a)=>{S.events=(S.events||[]).filter(x=>x.id!==b.dataset.id);persist();dismissSheet();toast('Borrado');render()},liveAll:()=>{S.liveAll=true;renderWx()},wxHere:()=>{dismissSheet();askWeather()},
     rPlay:()=>radarPlay(),rZoom:()=>{S.rz=Math.max(5,Math.min(10,(S.rz||7)+(+a.dataset.z)));S.rpan=null;drawRadar()},rCenter:()=>{S.rpan=null;drawRadar()},
     winOwe:()=>openWin(winOwe),winPaid:()=>openWin(winPaid),winLate:()=>openWin(winLate),winWx:()=>{wxDaySel=0;openWin(winWx)},
     goMonth:()=>{const cd=a.closest('[data-dt]');if(dyn()){const d=parseYmd(cd?cd.dataset.dt:ymd(today()));S.calKind=S.kind;S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;openWin(()=>winView('cal'));return}S.view='cal';S.calView='month';const d=parseYmd(cd?cd.dataset.dt:(S.daySel||ymd(today())));S.calMonth=new Date(d.getFullYear(),d.getMonth(),1);S.calSel=d;render();window.scrollTo(0,0)},
