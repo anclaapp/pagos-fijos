@@ -1917,7 +1917,7 @@ const TVWEB=[
 const tvLang=c=>{const l=S.lang||'es';return l==='all'||c.lang===l};
 const tvCard=(c,i)=>`<button class="tvc${S.tvOn===c.id?' on':''}" style="--g:${c.g}" data-act="tvPlay" data-i="${i}" aria-label="Ver ${esc(c.name)} en vivo"><span class="live"><i></i>EN VIVO</span><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)}</small></span></button>`;
 function renderTv(){const L=TV.map((c,i)=>[c,i]).filter(([c])=>tvLang(c)),W=TVWEB.filter(tvLang);
-  $('#tvList').innerHTML=`<div class="tvsec">Ver aquí</div><div class="tvgrid">${L.map(([c,i])=>tvCard(c,i)).join('')}</div>`+(W.length?`<div class="tvsec">Canales locales</div><div class="tvgrid">${W.map(c=>`<a class="tvc" style="--g:${c.g};text-decoration:none" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)} ↗</small></span></a>`).join('')}</div>`:'')}
+  $('#tvList').innerHTML=`<div class="tvsec">Ver aquí</div><div class="tvgrid">${L.map(([c,i])=>tvCard(c,i)).join('')}</div>`+`<div class="tvsec">Más canales gratis</div><div class="tvgrid"><a class="tvc" style="--g:linear-gradient(140deg,#1B1B1F,#3B2A6B);text-decoration:none" href="https://pluto.tv/live-tv" target="_blank" rel="noopener"><span class="lg">Pluto</span><span><b>Pluto TV</b><br><small>Cientos de canales ↗</small></span></a><a class="tvc" style="--g:linear-gradient(140deg,#1A0F2E,#6E2BD9);text-decoration:none" href="https://tubitv.com/live" target="_blank" rel="noopener"><span class="lg">tubi</span><span><b>Tubi</b><br><small>TV en vivo gratis ↗</small></span></a></div><p class="note" style="margin:0">Se abren en su app si la tienes, o en el navegador. Son de otras empresas y traen sus propios anuncios.</p>`+(W.length?`<div class="tvsec">Canales locales</div><div class="tvgrid">${W.map(c=>`<a class="tvc" style="--g:${c.g};text-decoration:none" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="lg">${esc(c.lg)}</span><span><b>${esc(c.name)}</b><br><small>${esc(c.note)} ↗</small></span></a>`).join('')}</div>`:'')}
 function tvEmbed(id){return `<iframe src="https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(id)}&autoplay=1&playsinline=1&rel=0&modestbranding=1" title="Transmisión en vivo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
 function tvPlay(i,box,now){const c=TV[i];if(!c)return;S.tvOn=c.id;$(box).innerHTML=tvEmbed(c.id);
   if(now)$(now).innerHTML=`<b>${esc(c.name)}</b><a href="https://www.youtube.com/channel/${esc(c.id)}/live" target="_blank" rel="noopener">Abrir en YouTube ↗</a>`;
@@ -1946,9 +1946,9 @@ function wheel(el){if(!el||el._wheel)return;el._wheel=1;let q=0;
     const r=el.getBoundingClientRect(),cx=r.left+r.width/2;
     for(const c of el.children){const b=c.getBoundingClientRect();if(b.right<r.left-200||b.left>r.right+200){if(c.style.transform)c.style.transform='';continue}
       const o=Math.max(-2.2,Math.min(2.2,(b.left+b.width/2-cx)/b.width)),a=Math.abs(o);
-      c.style.transformOrigin=o<0?'right center':'left center';
-      c.style.transform=`rotateY(${(-o*32).toFixed(2)}deg) translateZ(${(-a*40).toFixed(1)}px) scale(${(1-Math.min(.16,a*.09)).toFixed(3)})`;
-      c.style.opacity=(1-Math.min(.45,a*.28)).toFixed(3)}};
+      c.style.transformOrigin='center center';
+      c.style.transform=`rotateY(${(o*16).toFixed(2)}deg) scale(${(1-Math.min(.22,a*.15)).toFixed(3)})`;
+      c.style.opacity=(1-Math.min(.5,a*.3)).toFixed(3)}};
   const ask=()=>{if(!q)q=requestAnimationFrame(go)};el.addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);new MutationObserver(ask).observe(el,{childList:true});ask()}
 function calTileHTML(){const t=today(),m=curMonth(),first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),list=kindBills();
   const dots={};list.forEach(b=>{if(!dueIn(b,m))return;const d=dueDate(b,m).getDate(),k=status(b,m).k;(dots[d]=dots[d]||[]).push(k)});
