@@ -513,7 +513,7 @@ canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-ev
 <label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Reducir movimiento<input type="checkbox" id="rmToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
 <p class="note">Quita las animaciones y el confeti. También se activa solo si lo tienes activado en el iPhone.</p>
 <label style="display:flex;justify-content:space-between;align-items:center;gap:12px">Sonido al abrir el calendario<input type="checkbox" id="sfxToggle" style="width:24px;height:24px;accent-color:var(--acc)"></label>
-<p class="note">Un sonido corto del mes: campanitas en diciembre, fuegos artificiales en julio y septiembre.</p>
+<p class="note">Un sonido corto y suave del mes, como una cajita musical.</p>
 </div>
 <div class="card">
 <h3 style="margin:0">Idioma de noticias y TV</h3>
@@ -1784,11 +1784,17 @@ function aud(){try{actx=actx||new (window.AudioContext||window.webkitAudioContex
 function bell(a,t,f,v){const o=a.createOscillator(),o2=a.createOscillator(),gn=a.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.76;
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.005);gn.gain.exponentialRampToValueAtTime(.0008,t+.6);o.connect(gn);o2.connect(gn);gn.connect(a.destination);o.start(t);o2.start(t);o.stop(t+.65);o2.stop(t+.65)}
 function boom(a,t,v){const len=a.sampleRate*1.1,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)*(Math.random()<.02?3:1);
-  const src=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=900+Math.random()*600;gn.gain.value=v;src.connect(f);f.connect(gn);gn.connect(a.destination);src.start(t)}
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();src.buffer=buf;f.type='lowpass';f.frequency.value=380+Math.random()*220;gn.gain.value=v;src.connect(f);f.connect(gn);gn.connect(a.destination);src.start(t)}
+// Cajita musical suave: notas cortas con eco ligero (melodía propia)
+function mbox(a,t,notes,v){const out=a.createGain(),lp=a.createBiquadFilter(),dl=a.createDelay(),fb=a.createGain();out.gain.value=v;lp.type='lowpass';lp.frequency.value=3200;dl.delayTime.value=.23;fb.gain.value=.28;
+  out.connect(lp);lp.connect(a.destination);lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(a.destination);
+  notes.forEach(([d,f])=>{const o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*4;g2.gain.value=.12;
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(1,t+d+.008);g.gain.exponentialRampToValueAtTime(.001,t+d+1.1);o.connect(g);o2.connect(g2);g2.connect(g);g.connect(out);o.start(t+d);o2.start(t+d);o.stop(t+d+1.2);o2.stop(t+d+1.2)})}
 function seasonSound(m){if(S.sfx===false||S.rm)return;const a=aud();if(!a)return;const t=a.currentTime+.05,k=FX[m]&&FX[m].k;
-  if(m===11){[0,.12,.24,.5,.62,.74,1.0,1.12,1.24,1.5].forEach((d,i)=>{bell(a,t+d,2093+(i%3)*262,.2);bell(a,t+d+.03,3136,.1)})}
-  else if(k==='fw'){fwBudget=3;fwSound=()=>{if(fwBudget-->0){const b=aud();b&&boom(b,b.currentTime,.7)}else fwSound=null};boom(a,t+.15,.7);boom(a,t+.9,.55)}
-  else{[0,.18,.36,.6].forEach((d,i)=>bell(a,t+d,[1047,1319,1568,2093][i],.16))}}
+  const N={C:1046.5,D:1174.7,E:1318.5,F:1396.9,G:1568,A:1760,B:1975.5,c:2093,e:2637,g:3136};
+  if(m===11)mbox(a,t,[[0,N.G],[.22,N.E],[.44,N.c],[.66,N.B],[.88,N.G],[1.1,N.A],[1.32,N.E],[1.6,N.G]],.05);
+  else if(k==='fw'){fwBudget=2;fwSound=()=>{if(fwBudget-->0){const b=aud();b&&boom(b,b.currentTime,.12)}else fwSound=null};mbox(a,t,[[0,N.C],[.18,N.E],[.36,N.G],[.6,N.c]],.04)}
+  else mbox(a,t,[[0,N.E],[.2,N.G],[.4,N.c],[.7,N.G]],.04)}
 
 function holNext(y,m,day){const H=holidays(y,m);if(!H.length)return null;return H.find(h=>h.d>=day)||H[H.length-1]}
 // Cumpleaños y recordatorios que se repiten cada año
