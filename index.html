@@ -384,6 +384,9 @@ body{zoom:var(--z,1)}
 .mpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mpick button{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;text-transform:capitalize;cursor:pointer}
 .mpick button.on{background:var(--acc);color:#fff;border-color:transparent}.mpick button.now{box-shadow:inset 0 0 0 2px var(--acc-ink)}
+/* Cambio de opción al deslizar */
+#panel.sw-l>*:not(.ph):not(.grab),#wxPane.sw-l{animation:swl .3s ease}#panel.sw-r>*:not(.ph):not(.grab),#wxPane.sw-r{animation:swr .3s ease}
+.seg button{transition:background .25s,color .25s,box-shadow .25s}
 /* Fondo del calendario según el mes y sus días festivos */
 canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
 .caltile.fx,.cal.fx{background:var(--sbg)!important;border-color:rgba(255,255,255,.16)!important}
@@ -1538,6 +1541,16 @@ async function nwsObs(lat,lon){try{const w=wxData();if(!w||!w.data)return;let st
     const cur=wxData()||w;if(w.nwsPlace){cur.nwsPlace=w.nwsPlace;if(!cur.place&&!cur.manual){cur.place=w.nwsPlace;if(S.view==='wx'&&$('#wxPlace'))$('#wxPlace').textContent=cur.place}}cur.station=w.station;cur.stName=w.stName;cur.stLat=w.stLat;cur.stLon=w.stLon;cur.obs=w.obs;if(cur.data)cur.data.code=w.data.code;localStorage.setItem(WXK,JSON.stringify(cur))}catch(e){}}
 // ---------- Clima: sección propia con Resumen, En vivo, Noticias y Radar ----------
 const IS_TEST=/prueba/.test(location.hostname);
+// Deslizar a los lados para cambiar entre opciones (como en iPhone): en cualquier ventana con botones de 2 o más opciones, y en las pestañas del Clima
+const SWX='input,textarea,select,.dtrack,.chc,.hours,.rmap,.dtabs,.mpick,.mgrid,#calGrid,.newsi';
+function swipeOpts(root,pick){let x0=0,y0=0,ok=false;
+  root.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!e.target.closest(SWX);x0=t.clientX;y0=t.clientY},{passive:true});
+  root.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(dy))return;
+    const bs=pick();if(!bs||bs.length<2)return;const i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-selected')==='true'),n=i+(dx<0?1:-1);
+    if(i<0||n<0||n>=bs.length)return;bs[n].click();const pn=root.querySelector('.panel')||root;pn.classList.remove('sw-l','sw-r');void pn.offsetWidth;pn.classList.add(dx<0?'sw-l':'sw-r');setTimeout(()=>pn.classList.remove('sw-l','sw-r'),320)},{passive:true})}
+document.addEventListener('DOMContentLoaded',()=>{});
+setTimeout(()=>{const pn=document.getElementById('panel');if(pn)swipeOpts(pn,()=>{const g=[...pn.querySelectorAll('.seg[role=group],.pills[role=group],[role=tablist]')].find(x=>x.offsetParent);return g?[...g.querySelectorAll('button')].filter(b=>b.offsetParent):null});
+  const wx=document.getElementById('wxPane');if(wx)swipeOpts(wx,()=>[...document.querySelectorAll('[data-wt]')])},0);
 function openFromNotif(tag){const m=/^ev_(.+)_(\d{4})_[ad]$/.exec(tag||'');if(!m)return;const e=(S.events||[]).find(x=>x.id===m[1]);if(!e)return;const d=new Date(+m[2],e.m,e.d);if(e.type==='bday')bdaySheet(e,d);else evForm(e,d)}
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.n)openFromNotif(ev.data.n)})}catch(e){}
 if(location.hostname==='localhost')setTimeout(()=>{window.__S=()=>S},0);
