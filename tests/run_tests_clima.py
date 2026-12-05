@@ -15,7 +15,7 @@ STATE = json.load(open(os.path.join(FIX, 'estado.json'), encoding='utf-8'))
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
 results = []
 now = int(time.time())
-METEO = {'current': {'temperature_2m': 55, 'weather_code': 63, 'is_day': 0, 'apparent_temperature': 51, 'relative_humidity_2m': 93, 'wind_speed_10m': 12, 'wind_direction_10m': 60, 'wind_gusts_10m': 20, 'dew_point_2m': 52, 'uv_index': 0, 'surface_pressure': 1006, 'visibility': 8000},
+METEO = {'current': {'temperature_2m': 55, 'weather_code': 3, 'rain': 0.02, 'showers': 0, 'snowfall': 0, 'precipitation': 0.02, 'is_day': 0, 'apparent_temperature': 51, 'relative_humidity_2m': 93, 'wind_speed_10m': 12, 'wind_direction_10m': 60, 'wind_gusts_10m': 20, 'dew_point_2m': 52, 'uv_index': 0, 'surface_pressure': 1006, 'visibility': 8000},
          'hourly': {'time': [now + i * 3600 for i in range(48)], 'temperature_2m': [55 - i * .2 for i in range(48)], 'weather_code': [63] * 12 + [3] * 36, 'precipitation_probability': [90] * 12 + [10] * 36, 'is_day': [0] * 48},
          'daily': {'time': [now + i * 86400 for i in range(7)], 'temperature_2m_max': [59, 66, 53, 64, 50, 48, 55], 'temperature_2m_min': [45, 47, 39, 40, 36, 33, 41], 'precipitation_probability_max': [100, 95, 75, 95, 10, 0, 30], 'weather_code': [63, 61, 61, 63, 3, 0, 2], 'sunrise': [now - 9 * 3600] * 7, 'sunset': [now - 3600] * 7, 'uv_index_max': [1] * 7, 'precipitation_sum': [.42] * 7}}
 ALERTS = {'features': [{'properties': {'id': 'urn:1', 'event': 'Flood Watch', 'headline': 'Flood Watch issued for Queens', 'severity': 'Moderate', 'ends': '2026-12-06T18:00:00-05:00'}}]}
@@ -82,6 +82,7 @@ async def main():
         check('Con ubicación: temperatura grande y sensación', '55°' in await pg.inner_text('#wxPane .dial') and 'Sensación 51°' in await pg.inner_text('#wxPane .dial'))
         check('Nombre de la zona', 'Flushing' in await pg.inner_text('#wxPlace'))
         check('Cielo animado solo aquí', await pg.is_visible('#sky'))
+        check('Si está lloviendo aunque el código diga nublado, muestra lluvia', 'Lluvia' in await pg.inner_text('#wxPane .dial'))
         check('Alerta oficial del NWS', 'Flood Watch' in await pg.inner_text('#wxAlerts'))
         check('Pronóstico por horas y 7 días', await pg.locator('#wxPane .hours > div').count() > 5 and await pg.locator('#wxPane .dtabs button').count() == 7)
         check('Ícono del clima en la barra', await pg.locator('#wxTabIcon svg').count() == 1)
