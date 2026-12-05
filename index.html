@@ -34,7 +34,9 @@ body{transition:background-color .3s}
 #sky::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 65%,rgba(0,0,0,.28))}
 #skyFx{position:absolute;inset:0;width:100%;height:100%}
 #sky[hidden]{display:none}
-:root.dyn .card,:root.dyn .item,:root.dyn .dayc,:root.dyn .cal,:root.dyn .hero,:root.dyn .tabs,:root.dyn .addr,:root.dyn .dnav button:not(.today),:root.dyn .alert,:root.dyn .empty{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+:root.dyn .cal,:root.dyn .tabs{-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+:root.dyn .item,:root.dyn .dayc,:root.dyn .card,:root.dyn .hero,:root.dyn .alert,:root.dyn .empty,:root.dyn .addr{background:rgba(18,28,42,.42)}
+:root.dyn .dnav button:not(.today){background:rgba(18,28,42,.35)}
 :root.dyn .item,:root.dyn .dayc,:root.dyn .card,:root.dyn .cal,:root.dyn .hero{border:1px solid rgba(255,255,255,.14)}
 :root.dyn .tabs{background:rgba(12,18,28,.42);border-top-color:rgba(255,255,255,.12)}
 :root.dyn .dtrack .dayc:not(.on){opacity:.7}
@@ -561,7 +563,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const safeUrl=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 
 /* ---------- state & storage (todo en este teléfono) ---------- */
-const APP_VERSION='2026.12.04 · etapa 2.6';
+const APP_VERSION='2026.12.05 · etapa 2.7';
 // Servidor de avisos y respaldo (Cloudflare Worker, carpeta server/). Vacío = todavía no está publicado.
 const API_BASE=(()=>{try{if(location.hostname==='localhost')return localStorage.getItem('pf-api')||''}catch(e){}return ''})(); // en pruebas locales se puede apuntar a un servidor de prueba
 const S={bills:[],pays:[],kind:'negocio',calKind:'all',daySel:null,view:'home',per:'month',calMonth:today(),calSel:today(),speak:false,photo:''};
@@ -574,8 +576,8 @@ const idb=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{try{cons
     fget:id=>tx('files','readonly',s=>s.get(id)),fput:r=>tx('files','readwrite',s=>s.put(r)),fdel:id=>tx('files','readwrite',s=>s.delete(id)),
     fall:()=>tx('files','readonly',s=>s.getAll()),fclear:()=>tx('files','readwrite',s=>s.clear())}})();
 const snapshot=()=>({dv:S.dv||3,bizName:S.bizName||'',push:S.push||null,bills:S.bills,pays:S.pays,kind:S.kind,speak:S.speak,lastBackup:S.lastBackup||'',since:S.since||'',photo:S.photo||'',bizLogo:S.bizLogo||'',tz:S.tz||1,rm:!!S.rm,mode:S.mode||'',avatar:S.avatar||'bubble',avSize:S.avSize||'m',avPos:S.avPos||null});
-let persistWarned=false;
-function persist(){
+let persistWarned=false,dataVer=0;
+function persist(){dataVer++;
   idb.set('state',snapshot()).then(()=>{persistWarned=false;if(typeof schedulePushSync==='function')schedulePushSync()}).catch(()=>{if(!persistWarned){persistWarned=true;toast('No se pudo guardar en este teléfono. Haz una copia completa en Ajustes.','late')}});
   // copia ligera (sin fotos) por si IndexedDB no está disponible
   try{localStorage.setItem(LS,JSON.stringify({...snapshot(),photo:'',bizLogo:S.bizLogo&&S.bizLogo!=='none'?'':S.bizLogo,bills:S.bills.map(b=>({...b,logo:''})),pays:S.pays.map(p=>({...p,photo:''}))}))}catch(e){}
@@ -616,7 +618,7 @@ async function loadState(){
   if(!S.since){S.since=ymd(today());persist()}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
-function saveDoc(col,obj){
+function saveDoc(col,obj){dataVer++;
   if(col==='bills'){const i=S.bills.findIndex(b=>b.id===obj.id);i<0?S.bills.push(obj):S.bills[i]=obj}
   else{const i=S.pays.findIndex(p=>p.id===obj.id);i<0?S.pays.push(obj):S.pays[i]=obj}
   persist();render();
@@ -624,7 +626,7 @@ function saveDoc(col,obj){
 const dropFiles=p=>{(p&&p.files||[]).forEach(f=>idb.fdel(f.id).catch(()=>{}))};
 const hasFiles=p=>!!(p&&p.files&&p.files.length);
 const hasProof=p=>!!(p&&(hasFiles(p)||p.photo||p.ref||p.note));
-function delDoc(col,id){
+function delDoc(col,id){dataVer++;
   if(col==='bills')S.bills=S.bills.filter(b=>b.id!==id);else{dropFiles(S.pays.find(p=>p.id===id));S.pays=S.pays.filter(p=>p.id!==id)}
   persist();render();
 }
@@ -632,7 +634,8 @@ function delDoc(col,id){
 /* ---------- status logic ---------- */
 const daysIn=(y,m)=>new Date(y,m+1,0).getDate();
 const dueDate=(b,month)=>{const y=month.getFullYear(),m=month.getMonth();return new Date(y,m,Math.min(Number(b.day)||1,daysIn(y,m)))};
-const recOf=(b,m)=>S.pays.find(p=>p.billId===b.id&&p.month===m);
+let recIdx={arr:null,len:-1,ver:-1,map:null};
+const recOf=(b,m)=>{if(recIdx.arr!==S.pays||recIdx.len!==S.pays.length||recIdx.ver!==dataVer){const mp=new Map();for(const p of S.pays)mp.set(p.billId+'|'+p.month,p);recIdx={arr:S.pays,len:S.pays.length,ver:dataVer,map:mp}}return recIdx.map.get(b.id+'|'+m)};
 const payOf=(b,month)=>recOf(b,ym(month));
 const findPay=(id,m)=>S.pays.find(x=>x.billId===id&&x.month===m);
 // Frecuencia: m = cada mes, q = cada 3 meses, y = cada año
@@ -1286,10 +1289,15 @@ function owedTxt(items){let t=0,u=0;items.forEach(x=>{if(x.st.k==='ok'||x.st.k==
   if(!t&&!u)return '';const sm=u===1?'1 sin monto':u+' sin monto';return t?money(r2(t))+(u?' + '+sm:''):(u===1&&items.length===1?'monto por definir':sm)}
 const reduced=()=>!!S.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Pagos de un día concreto (de la categoría que estás viendo)
-function dayBills(d,list){const m=new Date(d.getFullYear(),d.getMonth(),1);return (list||kindBills()).filter(b=>dueIn(b,m)&&+dueDate(b,m)===+d).map(b=>({b,st:status(b,m),m}))}
+let dueCache={k:'',map:new Map()};
+function dueMapFor(list,m){const key=dataVer+'|'+list.map(b=>b.id).join(',')+'|'+ymd(today());if(dueCache.k!==key)dueCache={k:key,map:new Map()};
+  const mk=ym(m);let mm=dueCache.map.get(mk);if(mm)return mm;mm=new Map();
+  for(const b of list){if(!dueIn(b,m))continue;const d=+dueDate(b,m);(mm.get(d)||mm.set(d,[]).get(d)).push({b,st:status(b,m),m})}
+  dueCache.map.set(mk,mm);return mm}
+function dayBills(d,list){const m=new Date(d.getFullYear(),d.getMonth(),1);return (dueMapFor(list||kindBills(),m).get(+d)||[]).slice()}
 // Una tarjeta por día, de 30 días atrás a 90 adelante. La que queda en el centro es el día elegido.
 function trackHTML(list,sel){const t=today();let h='';
-  for(let i=-30;i<=90;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),bs=dayBills(d,list),isT=+d===+t,lt=bs.some(x=>x.st.k==='late');
+  for(let i=-14;i<=62;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),bs=dayBills(d,list),isT=+d===+t,lt=bs.some(x=>x.st.k==='late');
     const owe=owedTxt(bs),allOk=bs.length&&bs.every(x=>x.st.k==='ok'||x.st.k==='skip');
     let sum=bs.length?`${bs.length} ${bs.length===1?'pago':'pagos'} · ${allOk?'todo pagado':owe}`:'Nada vence este día';
     if(isT&&!bs.length){const nx=list.map(b=>{for(let k=0;k<2;k++){const mm=addMonth(curMonth(),k);if(!dueIn(b,mm))continue;const dd=dueDate(b,mm),p=recOf(b,ym(mm));if(dd>t&&!isPaid(b,p))return{b,dd}}return null}).filter(Boolean).sort((x,y)=>x.dd-y.dd)[0];if(nx)sum+=` · próximo: ${nx.b.name} el ${nx.dd.getDate()}${nx.dd.getMonth()!==t.getMonth()?' de '+MES[nx.dd.getMonth()]:''}`}
@@ -1316,8 +1324,8 @@ function jump(el,dir){const cards=[...el.querySelectorAll('.dayc')],i=cards.find
 const trackDone={};
 function mountTrack(el,key,sel,onPick){
   el._pick=onPick;
-  const keep=el.scrollLeft,first=!trackDone[el.id];
-  if(!first)el.scrollLeft=keep;
+  const first=!trackDone[el.id];
+  if(!first&&el.dataset.keep!=null&&el.dataset.redrawn){el.scrollLeft=+el.dataset.keep}delete el.dataset.redrawn;
   if(first||el.dataset.want){trackDone[el.id]=true;delete el.dataset.want;requestAnimationFrame(()=>{const c=el.querySelector('.dayc.on');if(c)el.scrollLeft=c.offsetLeft-(el.clientWidth-c.offsetWidth)/2})}
   navSync(el);
   if(el.dataset.bound)return;el.dataset.bound='1';let tm=null;
@@ -1334,7 +1342,7 @@ function renderDyn(){
   if(!on)return;
   $('#wxHero').innerHTML=heroHTML();$('#calTile').innerHTML=calTileHTML();$('#sumTile').innerHTML=sumTileHTML();
   const sel=S.daySel?parseYmd(S.daySel):today(),list=kindBills(),tr=$('#dayTrack');
-  tr.innerHTML=trackHTML(list,sel);if(!$('.dnav[data-for="dayTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('dayTrack'));
+  {const sig=[dataVer,S.kind,ymd(today()),S.mode].join('|');if(tr.dataset.sig!==sig){tr.dataset.keep=tr.scrollLeft;tr.innerHTML=trackHTML(list,sel);tr.dataset.sig=sig;tr.dataset.redrawn='1'}}if(!$('.dnav[data-for="dayTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('dayTrack'));
   mountTrack(tr,'home',sel,dt=>{S.daySel=dt;$('#dayPanel').innerHTML=panelHTML(kindBills(),parseYmd(dt),'addDay2')});
   $('#dayPanel').innerHTML=panelHTML(list,sel,'addDay2');
 }
@@ -1345,7 +1353,7 @@ function renderCalDays(){const v=calView();
   $('#calDays').hidden=v!=='days';['calMonthBox','calDayLbl','calList','calAdd'].forEach(id=>$('#'+id).hidden=v==='days');
   if(v!=='days')return;
   const sel=S.calDaySel?parseYmd(S.calDaySel):today(),list=billsOf(S.calKind),tr=$('#calTrack');
-  tr.innerHTML=trackHTML(list,sel);if(!$('.dnav[data-for="calTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('calTrack'));
+  {const sig=[dataVer,S.calKind,ymd(today()),S.mode].join('|');if(tr.dataset.sig!==sig){tr.dataset.keep=tr.scrollLeft;tr.innerHTML=trackHTML(list,sel);tr.dataset.sig=sig;tr.dataset.redrawn='1'}}if(!$('.dnav[data-for="calTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('calTrack'));
   mountTrack(tr,'cal',sel,dt=>{S.calDaySel=dt;$('#calPanel').innerHTML=panelHTML(billsOf(S.calKind),parseYmd(dt),'addDayCal')});
   $('#calPanel').innerHTML=panelHTML(list,sel,'addDayCal');
 }
@@ -1373,29 +1381,34 @@ const SKIES={sun:['#285C9C','#5F9BD0'],partly:['#3E6E9E','#8CB0CF'],cloud:['#4E5
 function skyKind(){const w=wxData(),h=new Date().getHours();
   if(w&&w.data&&Date.now()-w.t<6*36e5){const k=wxKind(w.data.code,w.data.day);if(!w.data.day&&(k==='rain'||k==='storm'||k==='snow'||k==='cloud'))return k+'-n';return k}
   return h>=7&&h<17?'partly':h>=17&&h<19?'dusk':'moon'}
-let skyNow='',skyRaf=0,skyParts=[];
+let skyNow='',skyRaf=0,skyParts=[],skyLast=0;
+const skyPaused=()=>document.hidden||!$('#sheet').hidden;
+function skyTick(now){if(now-skyLast<32)return false;skyLast=now;return !skyPaused()}
 function renderSky(){const el=$('#sky');if(!el)return;const on=dyn();el.hidden=!on;if(!on){cancelAnimationFrame(skyRaf);skyRaf=0;skyNow='';return}
   const k=skyKind(),base=k.replace('-n',''),c=SKIES[base]||SKIES.partly,night=k.endsWith('-n');
   if(k!==skyNow){skyNow=k;el.style.background=`linear-gradient(180deg,${night?shade(c[0]):c[0]} 0%,${night?shade(c[1]):c[1]} 100%)`;skyFx(base)}}
 const shade=h=>{const n=parseInt(h.slice(1),16),f=.55;return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join('')};
 function skyFx(kind){const cv=$('#skyFx'),x=cv.getContext('2d');cancelAnimationFrame(skyRaf);skyRaf=0;
-  const dpr=Math.min(2,devicePixelRatio||1),W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr;x.clearRect(0,0,W,H);
+  const dpr=1 /* el cielo se dibuja a resolución normal: se ve igual y gasta 4 veces menos */,W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr;x.clearRect(0,0,W,H);
   const clouds=['cloud','partly','rain','storm','snow','cloudnight'].includes(kind),sunny=kind==='sun'||kind==='partly';
-  const puffs=clouds?Array.from({length:kind==='partly'||kind==='cloudnight'?4:7},(_,i)=>({x:Math.random()*W,y:(.04+Math.random()*.42)*H,r:(90+Math.random()*120)*dpr,v:(.08+Math.random()*.12)*dpr,o:kind==='rain'||kind==='storm'?.10:.16})):[];
-  const drawBg=t=>{if(sunny){const g=x.createRadialGradient(W*.78,H*.12,0,W*.78,H*.12,W*.7);g.addColorStop(0,'rgba(255,236,170,.45)');g.addColorStop(.25,'rgba(255,220,140,.12)');g.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
-    for(const p of puffs){for(let j=0;j<3;j++){const cx=p.x+j*p.r*.7,cy=p.y+(j%2)*p.r*.18,g=x.createRadialGradient(cx,cy,0,cx,cy,p.r);g.addColorStop(0,`rgba(255,255,255,${p.o})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,p.r,0,7);x.fill()}}};
-  if(!['rain','snow','storm'].includes(kind)){if(!puffs.length&&!sunny)return;if(reduced()){drawBg(0);return}let l0=performance.now();(function lp(now){const dt=Math.min(3,(now-l0)/16.7);l0=now;if(!document.hidden){x.clearRect(0,0,W,H);for(const p of puffs){p.x+=p.v*dt;if(p.x-p.r>W)p.x=-p.r*2.4}drawBg(now)}skyRaf=requestAnimationFrame(lp)})(l0);return}
+  const puffs=clouds?Array.from({length:kind==='partly'||kind==='cloudnight'?4:6},(_,i)=>{const r=(90+Math.random()*120)*dpr,o=kind==='rain'||kind==='storm'?.10:.16,c=document.createElement('canvas');c.width=Math.ceil(r*3.6);c.height=Math.ceil(r*2.4);const g2=c.getContext('2d');
+    for(let j=0;j<3;j++){const cx=r+j*r*.7,cy=r+(j%2)*r*.18,g=g2.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,`rgba(255,255,255,${o})`);g.addColorStop(1,'rgba(255,255,255,0)');g2.fillStyle=g;g2.beginPath();g2.arc(cx,cy,r,0,7);g2.fill()}
+    return {x:Math.random()*W,y:(.04+Math.random()*.42)*H,r,v:(.16+Math.random()*.24)*dpr,img:c}}):[];
+  let sunImg=null;if(sunny){sunImg=document.createElement('canvas');sunImg.width=W;sunImg.height=H;const g2=sunImg.getContext('2d'),g=g2.createRadialGradient(W*.78,H*.12,0,W*.78,H*.12,W*.7);g.addColorStop(0,'rgba(255,236,170,.45)');g.addColorStop(.25,'rgba(255,220,140,.12)');g.addColorStop(1,'rgba(255,220,140,0)');g2.fillStyle=g;g2.fillRect(0,0,W,H)}
+  const drawBg=t=>{if(sunImg)x.drawImage(sunImg,0,0);for(const p of puffs)x.drawImage(p.img,p.x-p.r,p.y-p.r)};
+  if(!['rain','snow','storm'].includes(kind)){if(!puffs.length&&!sunny)return;if(reduced()){drawBg(0);return}let l0=performance.now();(function lp(now){if(skyTick(now)){const dt=Math.min(4,(now-l0)/16.7);l0=now;x.clearRect(0,0,W,H);for(const p of puffs){p.x+=p.v*dt;if(p.x-p.r>W)p.x=-p.r*2.4}drawBg(now)}else if(skyPaused())l0=now;skyRaf=requestAnimationFrame(lp)})(l0);return}
   const snow=kind==='snow',N=snow?70:(kind==='storm'?150:110);
   skyParts=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,v:snow?(0.6+Math.random()*1.2)*dpr:(9+Math.random()*7)*dpr,l:(10+Math.random()*14)*dpr,r:(1.2+Math.random()*2.2)*dpr,o:snow?.5+Math.random()*.4:.18+Math.random()*.22,s:Math.random()*6}));
   if(reduced()){draw(0);return}
   let flash=0,last=performance.now();
-  function draw(t){x.clearRect(0,0,W,H);for(const p of puffs){p.x+=p.v;if(p.x-p.r>W)p.x=-p.r*2.4}drawBg(t);
+  function draw(t){x.clearRect(0,0,W,H);for(const p of puffs){p.x+=p.v*2;if(p.x-p.r>W)p.x=-p.r*2.4}drawBg(t);
     if(kind==='storm'){if(Math.random()<.004)flash=1;if(flash>0){x.fillStyle=`rgba(220,230,255,${flash*.35})`;x.fillRect(0,0,W,H);flash-=.06}}
     x.lineCap='round';
     for(const p of skyParts){if(snow){x.fillStyle=`rgba(255,255,255,${p.o})`;x.beginPath();x.arc(p.x+Math.sin(t/900+p.s)*8*dpr,p.y,p.r,0,7);x.fill()}
-      else{x.strokeStyle=`rgba(210,225,245,${p.o})`;x.lineWidth=1.1*dpr;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.l*.18,p.y+p.l);x.stroke()}}}
-  (function loop(now){const dt=Math.min(3,(now-last)/16.7);last=now;
-    if(!document.hidden){for(const p of skyParts){p.y+=p.v*dt;if(!snow)p.x-=p.v*.18*dt;if(p.y>H){p.y=-p.l;p.x=Math.random()*W*1.1}if(p.x<-20)p.x=W}draw(now)}
+      }
+    if(!snow){x.strokeStyle='rgba(210,225,245,.3)';x.lineWidth=1.1*dpr;x.beginPath();for(const p of skyParts){x.moveTo(p.x,p.y);x.lineTo(p.x-p.l*.18,p.y+p.l)}x.stroke()}}
+  (function loop(now){if(!skyTick(now)){if(skyPaused())last=now;skyRaf=requestAnimationFrame(loop);return}const dt=Math.min(4,(now-last)/16.7);last=now;
+    {for(const p of skyParts){p.y+=p.v*dt;if(!snow)p.x-=p.v*.18*dt;if(p.y>H){p.y=-p.l;p.x=Math.random()*W*1.1}if(p.x<-20)p.x=W}draw(now)}
     skyRaf=requestAnimationFrame(loop)})(last)}
 addEventListener('resize',()=>{if(dyn()){skyNow='';renderSky()}});
 // Ventana con el mes en miniatura; al tocarla se abre el calendario completo
@@ -1616,6 +1629,8 @@ document.addEventListener('click',e=>{
   })[a.dataset.act]?.();
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')dismissSheet()});
+// Elementos que actúan como botón (tarjetas, etiquetas): también responden a Enter y espacio
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role=button]:not(button)')){e.preventDefault();e.target.click()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 $('#addBtn').onclick=()=>openBillForm();
 $('#micBtn').onclick=openVoice;
