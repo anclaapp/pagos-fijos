@@ -405,6 +405,16 @@ body{zoom:var(--z,1)}
 .tvc .live{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;background:rgba(0,0,0,.35);padding:4px 8px;border-radius:99px}
 .tvc .live i{width:7px;height:7px;border-radius:50%;background:#FF3B30;animation:lvp 1.6s infinite}:root.rm .tvc .live i{animation:none}
 .tvsec{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 2px -4px}
+/* Ajustes como lista (estilo iPhone) */
+#v-set>.card.setc{display:none}
+.setg{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.setr{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.setr+.setr{border-top:1px solid var(--line)}.setr:active{background:rgba(255,255,255,.06)}
+.setr .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;background:var(--ic,#3A4A5C)}
+.setr .tx{flex:1;min-width:0}.setr small{display:block;color:var(--mute);font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setr .chev{color:var(--mute);font-size:20px}
+.setgt{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:6px 4px -6px}
+#setHost>.card{background:transparent;border:0;padding:0;box-shadow:none}#setHost>.card>h3:first-child{display:none}
 /* Fondo del calendario según el mes y sus días festivos */
 canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
 .caltile.fx,.cal.fx{background:var(--sbg)!important;border-color:rgba(255,255,255,.16)!important}
@@ -1028,7 +1038,7 @@ function renderSum(){
   if(dups.length)al=`<div class="warn"><b>Posibles duplicados (${dups.length})</b>${dups.slice(0,5).map(d=>`<span>${esc(payLabel(d.a))} y ${esc(payLabel(d.b))} tienen ${esc(d.t)}.</span>`).join('')}<span>Revísalos; la app no borra nada sola.</span></div>`+al;
   $('#sAlerts').innerHTML=al;
 }
-function renderSet(){$('#speakToggle').checked=S.speak;$('#sfxToggle').checked=S.sfx!==false;
+function renderSet(){setTimeout(setList,0);$('#speakToggle').checked=S.speak;$('#sfxToggle').checked=S.sfx!==false;
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===(S.mode||'classic'))));
   document.querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.av===(S.avatar||'bubble'))));
   document.querySelectorAll('[data-avs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avs===(S.avSize||'m'))));
@@ -1052,9 +1062,9 @@ let winCur=null,winBack=null;
 function openWin(fn){winBack=null;winCur=fn;fn()}
 function parkWin(){if(!S.win)return;const sec=$('#v-'+S.win),home=$('#v-set');home.parentNode.insertBefore(sec,home);sec.classList.remove('inwin');sec.hidden=S.view!==S.win;S.win=null}
 let sheetGen=0;
-function openSheet(html,isWin){sheetGen++;parkWin();if(!isWin&&winCur){winBack=winCur;winCur=null}if(!isWin&&!winBack)winCur=null;
+function openSheet(html,isWin){sheetGen++;if(setParked)S.setRet=setParkedT;setPark();parkWin();if(!isWin&&winCur){winBack=winCur;winCur=null}if(!isWin&&!winBack)winCur=null;
   const pn=$('#panel');pn.style.transform='';$('#sheet').classList.remove('going');if($('#sheet').hidden)lastFocus=document.activeElement;$('#panel').innerHTML=html;$('#sheet').hidden=false;renderAvatar();hydrateFiles();const f=$('#panel').querySelector('input,textarea,button');f&&f.focus()}
-function closeSheet(){parkWin();$('#sheet').hidden=true;$('#sheet').classList.remove('going');$('#panel').style.transform='';$('#panel').innerHTML='';
+function closeSheet(){const sr=setParked?null:S.setRet;S.setRet=null;setPark();if(sr&&S.view==='set')setTimeout(()=>setOpen(sr),30);parkWin();$('#sheet').hidden=true;$('#sheet').classList.remove('going');$('#panel').style.transform='';$('#panel').innerHTML='';
   if(winBack){const f=winBack;winBack=null;winCur=f;f();return}winCur=null;render();renderAvatar();lastFocus&&lastFocus.focus&&lastFocus.focus();lastFocus=null}
 // Cerrar con animación (botón ✕, tocar afuera o deslizar hacia abajo)
 function dismissSheet(){const pn=$('#panel'),sh=$('#sheet');if(sh.hidden)return;if(reduced()){closeSheet();return}
@@ -1911,6 +1921,18 @@ function addMenu(cal){const d=cal?(S.calSel||today()):parseYmd(S.daySel||ymd(tod
   openSheet(head('Agregar')+`<button class="evi" data-act="${cal?'addDay':'addDay2'}"><span class="e">🧾</span><span><b>Un pago</b><small>Para el ${esc(lab)} · se repite cada mes</small></span></button>
    <button class="evi" data-act="evNew" data-from="${cal?'cal':'addDay2'}"><span class="e">🎂</span><span><b>Cumpleaños o recordatorio</b><small>Para el ${esc(lab)} · se repite cada año</small></span></button>
    <button class="evi" data-act="addFree"><span class="e">✏️</span><span><b>Un pago en otra fecha</b><small>Eliges el día en el formulario</small></span></button>`)}
+// Ajustes compactos: una lista; cada opción abre su ventana con lo de siempre (se mueve la misma tarjeta, así todo sigue funcionando)
+const SETG=[['Avisos',[['Avisos en el teléfono','🔔','#E5484D'],['Avisos en el Calendario','📅','#E8833A']]],
+ ['Tú',[['Tu negocio','🏪','#2E9E7A'],['Tu foto para Personal','👤','#3A6BB0']]],
+ ['La app',[['Modo de la app','✨','#6A4FD1'],['Facilidad de uso','🔠','#3A7BD5'],['Idioma de noticias y TV','🌐','#1F8FA6','Idioma'],['Voz','🎙️','#B5468F'],['Código para abrir la app','🔒','#5B6472']]],
+ ['Tus datos',[['Respaldo automático','☁️','#2F80ED'],['Respaldo en un archivo','💾','#4A5BD1'],['Dónde se guarda','📦','#8A6A3A'],['Pagos archivados','🗂️','#6B7280'],['Lector de comprobantes','🧾','#3E8E5E'],['Privacidad','🛡️','#4B5563']]]];
+let setParked=null,setParkedT=null;
+function setCards(){const m={};document.querySelectorAll('#v-set>.card, #setHost>.card').forEach(c=>{const h=c.querySelector('h3');if(h)m[h.textContent.trim()]=c});return m}
+function setList(){const sec=$('#v-set');if(!sec)return;const M=setCards();let box=$('#setList');if(!box){box=document.createElement('div');box.id='setList';box.style.cssText='display:flex;flex-direction:column;gap:14px';sec.prepend(box)}
+  Object.values(M).forEach(c=>{if(c.parentElement===sec)c.classList.add('setc')});
+  box.innerHTML=SETG.map(([g,rows])=>{const r=rows.filter(([t])=>M[t]&&!M[t].hidden);return r.length?`<div class="setgt">${g}</div><div class="setg">${r.map(([t,ic,col,lab])=>`<button class="setr" data-act="setOpen" data-t="${esc(t)}"><span class="ic" style="--ic:${col}">${ic}</span><span class="tx">${esc(lab||t)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`:''}).join('')}
+function setOpen(t){const c=setCards()[t];if(!c)return;const row=SETG.flatMap(g=>g[1]).find(r=>r[0]===t);openSheet(head(row&&row[3]||t)+'<div id="setHost"></div>');$('#setHost').appendChild(c);setParked=c;setParkedT=t}
+function setPark(){if(setParked){const sec=$('#v-set');if(sec)sec.appendChild(setParked);setParked.classList.add('setc');setParked=null}}
 function calTileHTML(){const t=today(),m=curMonth(),first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),list=kindBills();
   const dots={};list.forEach(b=>{if(!dueIn(b,m))return;const d=dueDate(b,m).getDate(),k=status(b,m).k;(dots[d]=dots[d]||[]).push(k)});
   const col=ks=>ks.includes('late')?'var(--late)':ks.every(k=>k==='ok'||k==='skip')?'var(--paid)':ks.includes('due')||ks.includes('confirm')?'var(--due)':'var(--ring)';
@@ -2135,6 +2157,7 @@ document.addEventListener('click',e=>{
     bdSend:()=>{const t=$('#bdTxt').value.trim();if(!t)return;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('Mensaje copiado')}catch(e){}location.href='sms:&body='+encodeURIComponent(t)}},
     evSave:(b=a)=>evSave(b.dataset.id),
     evDel:(b=a)=>{S.events=(S.events||[]).filter(x=>x.id!==b.dataset.id);persist();dismissSheet();toast('Borrado');render()},liveAll:()=>{S.liveAll=true;renderWx()},wxHere:()=>{dismissSheet();askWeather()},
+    setOpen:()=>setOpen(a.dataset.t),
     addFree:()=>openBillForm(),addMenuCal:()=>addMenu(true),
     tvPlay:()=>{const i=+a.dataset.i;if(S.view==='tv')tvPlay(i,'#tvPlayer','#tvNow');else tvPlay(i,'#wxTv',null)},
     calPick:()=>calPickSheet(S.calMonth.getFullYear()),
@@ -2303,7 +2326,7 @@ function askRestore(d,loadFiles){
     catch(err){note.textContent='No se pudieron descargar los comprobantes. Revisa la señal e inténtalo otra vez. No cambié nada.';btn.disabled=false;return}
     note.textContent='Restaurando…';
     try{await idb.fclear();for(const r of recs)await idb.fput(r);
-      const keepPush=S.push;applyState(d);if(keepPush)S.push=keepPush;upgrade();migrate();await migrateFiles();persist();S.hasUndo=true;closeSheet();render();toast('Copia restaurada. Si fue un error, puedes deshacerlo en Ajustes.')}
+      const keepPush=S.push;applyState(d);if(keepPush)S.push=keepPush;upgrade();migrate();await migrateFiles();persist();S.hasUndo=true;closeSheet();render();toast('Copia restaurada. Si fue un error, toca «Deshacer».')}
     catch(err){note.textContent='Algo falló al restaurar. Vuelvo a dejar lo que tenías.';await undoRestore(true)}}};
 async function undoRestore(silent){let u=null;try{u=await idb.get('copia-antes-de-restaurar')}catch(e){}if(!u){toast('No hay nada que deshacer','due');return}
   try{await idb.fclear();for(const r of u.files||[])await idb.fput(r);applyState(u.state);upgrade();persist();await idb.del('copia-antes-de-restaurar');S.hasUndo=false;closeSheet();render();if(!silent)toast('Listo: volviste a lo que tenías antes de restaurar')}

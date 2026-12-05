@@ -148,7 +148,7 @@ async def main():
         await pg.click('#panel [data-act="close"]')
 
         print('6. Copia completa, restaurar con confirmación y deshacer')
-        await pg.click('.tab[data-view="set"]')
+        await pg.click('.tab[data-view="set"]'); await pg.wait_for_timeout(150); await pg.click('.setr[data-t="Respaldo en un archivo"]'); await pg.wait_for_timeout(350)
         async with pg.expect_download() as dl:
             await pg.click('#backupBtn')
         path = await (await dl.value).path()
@@ -183,12 +183,12 @@ async def main():
         await pg.click('#panel [data-act="close"]')
 
         print('8. Nombre del negocio y código para abrir')
-        await pg.click('.tab[data-view="set"]')
+        await pg.click('.tab[data-view="set"]'); await pg.wait_for_timeout(150); await pg.click('.setr[data-t="Tu negocio"]'); await pg.wait_for_timeout(350)
         await pg.click('#bizDel')
         await pg.fill('#bizName', 'Mi Diner'); await pg.press('#bizName', 'Tab')
-        await pg.click('.tab[data-view="home"]')
+        await pg.evaluate('dismissSheet()'); await pg.wait_for_timeout(500); await pg.click('.tab[data-view="home"]')
         check('Sin logo sale el nombre del negocio', (await pg.inner_text('#brandName')) == 'Mi Diner' and await pg.is_visible('#brandName'))
-        await pg.click('.tab[data-view="set"]')
+        await pg.click('.tab[data-view="set"]'); await pg.wait_for_timeout(150); await pg.click('.setr[data-t="Código para abrir la app"]'); await pg.wait_for_timeout(350)
         await pg.click('#pinSet')
         await pg.fill('#pinA', '2580'); await pg.fill('#pinB', '2580'); await pg.click('#pinGo')
         await pg.wait_for_timeout(500)

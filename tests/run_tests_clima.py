@@ -134,8 +134,8 @@ async def main():
         check('Cerrar regresa a Pagos', await pg.is_visible('#v-home') and await pg.is_hidden('#sky'))
 
         print('3. Lo demás sigue igual')
-        await pg.click('.tab[data-view=set]'); await pg.click('[data-mode=classic]'); await pg.wait_for_timeout(300)
-        await pg.click('.tab[data-view=home]'); await pg.wait_for_timeout(300)
+        await pg.click('.tab[data-view=set]'); await pg.wait_for_timeout(150); await pg.click('.setr[data-t="Modo de la app"]'); await pg.wait_for_timeout(350); await pg.click('[data-mode=classic]'); await pg.wait_for_timeout(300)
+        await pg.evaluate('dismissSheet()'); await pg.wait_for_timeout(500); await pg.click('.tab[data-view=home]'); await pg.wait_for_timeout(300)
         check('Clásico: botones Negocio/Personal y sin pestaña Clima', await pg.is_visible('#pills') and await pg.is_hidden('.tab[data-view=wx]') and await pg.is_visible('.tab[data-view=cal]'))
         check('Sin errores', not errs, errs)
         await br.close()
