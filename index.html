@@ -251,7 +251,10 @@ body{zoom:var(--z,1)}
 /* Dinámico más limpio: logo y resumen del mes compactos */
 :root.dyn .brand{padding-top:8px}:root.dyn .brand #brandLogo{width:min(78px,22vw)}:root.dyn .brand .avatar{width:52px;height:52px}
 :root.dyn #homeHero{padding:14px 18px;gap:8px;border-radius:20px}:root.dyn #homeHero .big{font-size:26px}:root.dyn #homeHero .row{font-size:13px}
-.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-4px}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-4px;flex-wrap:wrap}
+.dnav .nextp{flex:1;min-width:0;justify-content:flex-start;border:0!important;background:none!important;padding:0 4px!important;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dnav .nextp b{font-weight:800;margin-left:3px}.dnav .nextp .pd{width:8px;height:8px;border-radius:50%;background:var(--acc-ink);margin-right:8px;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+.dnav .today{flex:none}
 .dnav button{height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;font-size:14px;padding:0 14px;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .dnav button:disabled{opacity:.35;cursor:default}
 .dnav .today{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -446,8 +449,7 @@ canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-ev
 </div>
 <p class="lbl" id="calDayLbl" style="font-size:16px;color:var(--ink)"></p>
 <div class="list" id="calList"></div>
-<button class="btn acc" id="calAdd" data-act="addDay">+ Agregar pago para este día</button>
-<button class="btn" data-act="evNew">🎂 Agregar cumpleaños o recordatorio</button>
+<button class="btn" id="calAdd" data-act="addMenuCal">+ Agregar a este día</button>
 </section>
 
 <style>
@@ -965,7 +967,7 @@ function renderCal(){
   const list=bills.filter(b=>dueIn(b,m)&&dueDate(b,m).getDate()===sel.getDate());
   {const ev=evHTML(S.calKind,sel),hd=holidays(y,mo).filter(h=>h.d===sel.getDate()).map(h=>`<span class="hol">${h.e} ${esc(h.n)}</span>`).join('');
   $('#calList').innerHTML=hd+ev+(list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):ev?'':'<div class="empty">Nada vence este día.</div>')}
-  $('#calAdd').textContent=list.length?'+ Agregar otro pago este día':'+ Agregar pago para este día';
+  $('#calAdd').textContent='+ Agregar a este día';
   document.querySelectorAll('[data-calkind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.calkind===S.calKind));
   renderCalDays();fxMount();
 }
@@ -1479,18 +1481,22 @@ function trackHTML(list,sel){const t=today();let h='';
     const late=isT?list.filter(b=>debtOf(b,curMonth()).owe>0).length:0;
     const dots=bs.slice(0,4).map(x=>`<i class="d-${x.st.k}"></i>`).join('');
     const lab=`${isT?'Hoy, ':''}${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}. ${sum}`;
-    h+=`<div class="dayc${isT?' is-today':''}${lt?' late':''}${+d===+sel?' on':''}" data-dt="${ymd(d)}" data-n="${bs.length}" role="button" tabindex="0" aria-label="${esc(lab)}" aria-current="${+d===+sel?'date':'false'}">
+    h+=`<div class="dayc${isT?' is-today':''}${lt?' late':''}${+d===+sel?' on':''}" data-dt="${ymd(d)}" data-n="${bs.length}" data-nm="${esc(bs[0]?bs[0].b.name:'')}" role="button" tabindex="0" aria-label="${esc(lab)}" aria-current="${+d===+sel?'date':'false'}">
     <div class="dc-l"><span class="dc-wd">${isT?'Hoy · ':''}${DIA[d.getDay()]}</span><span class="dc-n">${d.getDate()}</span><span class="dc-m lnk2" data-act="goMonth" role="link">${MES[d.getMonth()]} ${d.getFullYear()} ›</span></div>
     ${isT&&!dyn()?`<div class="wx" id="wx">${wxHTML()}</div>`:`<div class="dc-cnt" aria-hidden="true">${bs.length?`<b>${bs.length}</b><span>${bs.length===1?'pago':'pagos'}</span><span class="dots">${dots}</span>`:'<span>Sin pagos</span>'}</div>`}
     <div class="dc-b"><span>${esc(sum)}</span>${late?`<span class="tag t-late" role="button" tabindex="0" data-act="winLate" style="cursor:pointer">${late} con atraso ›</span>`:''}</div>${isT&&!dyn()&&wxData()?'<span class="src">Open-Meteo</span>':''}</div>`}
   return h}
 function panelHTML(list,sel,addAct){const bs=dayBills(sel,list),k=addAct==='addDayCal'?S.calKind:S.kind;
-  return evHTML(k,sel)+bs.map(x=>itemHTML(x.b,x.st,x.m)).join('')+`<button class="addlink" data-act="${addAct}">+ Agregar un pago este día</button><button class="addlink" data-act="evNew" data-from="${addAct}">🎂 Agregar cumpleaños o recordatorio</button>`}
+  return evHTML(k,sel)+bs.map(x=>itemHTML(x.b,x.st,x.m)).join('')}
 // Botones debajo de la tarjeta: pago anterior, Hoy (solo si te alejaste) y próximo pago
-function navHTML(id){return `<div class="dnav" data-for="${id}"><button data-jump="-1" aria-label="Ir al pago anterior">‹ Anterior</button><button data-jump="0" class="today">Hoy</button><button data-jump="1" aria-label="Ir al próximo pago">Próximo ›</button></div>`}
+function navHTML(id){return `<div class="dnav" data-for="${id}"><button data-jump="1" class="nextp"></button><button data-jump="0" class="today">Volver a hoy</button></div>`}
 function navSync(el){const nav=document.querySelector(`.dnav[data-for="${el.id}"]`);if(!nav)return;const cards=[...el.querySelectorAll('.dayc')],i=cards.findIndex(c=>c.classList.contains('on'));
-  nav.querySelector('[data-jump="0"]').style.visibility=cards[i]&&cards[i].classList.contains('is-today')?'hidden':'visible';
-  nav.querySelector('[data-jump="-1"]').disabled=!cards.slice(0,i).some(c=>c.dataset.n!=='0');nav.querySelector('[data-jump="1"]').disabled=!cards.slice(i+1).some(c=>c.dataset.n!=='0')}
+  nav.querySelector('[data-jump="0"]').hidden=!!(cards[i]&&cards[i].classList.contains('is-today'));
+  const nx=cards.slice(i+1).find(c=>c.dataset.n!=='0'),b=nav.querySelector('[data-jump="1"]');
+  if(!nx){b.disabled=true;b.innerHTML='<i class="pd"></i>Sin más pagos en las próximas semanas';return}
+  const from=parseYmd(cards[i]?cards[i].dataset.dt:ymd(today())),to=parseYmd(nx.dataset.dt),dd=Math.round((to-from)/864e5),n=+nx.dataset.n;
+  const when=dd===1?'mañana':'en '+dd+' días',what=n>1?n+' pagos':nx.dataset.nm;
+  b.disabled=false;b.innerHTML=`<i class="pd"></i>Siguiente pago ${when} · <b>${esc(what)}</b> ›`;b.setAttribute('aria-label',`Siguiente pago ${when}: ${what}. Toca para ir a ese día.`)}
 function jump(el,dir){const cards=[...el.querySelectorAll('.dayc')],i=cards.findIndex(c=>c.classList.contains('on'));let to=null;
   if(dir===0)to=el.querySelector('.dayc.is-today');else if(dir>0)to=cards.slice(i+1).find(c=>c.dataset.n!=='0');else to=cards.slice(0,i).reverse().find(c=>c.dataset.n!=='0');
   if(!to)return;el.querySelectorAll('.dayc.on').forEach(c=>{c.classList.remove('on');c.setAttribute('aria-current','false')});to.classList.add('on');to.setAttribute('aria-current','date');
@@ -1898,6 +1904,11 @@ function tvPlay(i,box,now){const c=TV[i];if(!c)return;S.tvOn=c.id;$(box).innerHT
   if(now)$(now).innerHTML=`<b>${esc(c.name)}</b><a href="https://www.youtube.com/channel/${esc(c.id)}/live" target="_blank" rel="noopener">Abrir en YouTube ↗</a>`;
   document.querySelectorAll('.tvc[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
 function tvStop(){const p=$('#tvPlayer');if(p&&p.querySelector('iframe')){p.innerHTML='<div class="tvph"><b>📺 TV en vivo</b><span>Elige un canal abajo para verlo aquí mismo</span></div>';$('#tvNow').innerHTML='';S.tvOn=null}}
+// Un solo lugar para agregar: el botón +. Pregunta qué agregar y usa el día que tengas elegido
+function addMenu(cal){const d=cal?(S.calSel||today()):parseYmd(S.daySel||ymd(today())),t=today(),lab=+d===+t?'hoy':DIA[d.getDay()]+' '+d.getDate()+' de '+MES[d.getMonth()];
+  openSheet(head('Agregar')+`<button class="evi" data-act="${cal?'addDay':'addDay2'}"><span class="e">🧾</span><span><b>Un pago</b><small>Para el ${esc(lab)} · se repite cada mes</small></span></button>
+   <button class="evi" data-act="evNew" data-from="${cal?'cal':'addDay2'}"><span class="e">🎂</span><span><b>Cumpleaños o recordatorio</b><small>Para el ${esc(lab)} · se repite cada año</small></span></button>
+   <button class="evi" data-act="addFree"><span class="e">✏️</span><span><b>Un pago en otra fecha</b><small>Eliges el día en el formulario</small></span></button>`)}
 function calTileHTML(){const t=today(),m=curMonth(),first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),list=kindBills();
   const dots={};list.forEach(b=>{if(!dueIn(b,m))return;const d=dueDate(b,m).getDate(),k=status(b,m).k;(dots[d]=dots[d]||[]).push(k)});
   const col=ks=>ks.includes('late')?'var(--late)':ks.every(k=>k==='ok'||k==='skip')?'var(--paid)':ks.includes('due')||ks.includes('confirm')?'var(--due)':'var(--ring)';
@@ -2122,6 +2133,7 @@ document.addEventListener('click',e=>{
     bdSend:()=>{const t=$('#bdTxt').value.trim();if(!t)return;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toast('Mensaje copiado')}catch(e){}location.href='sms:&body='+encodeURIComponent(t)}},
     evSave:(b=a)=>evSave(b.dataset.id),
     evDel:(b=a)=>{S.events=(S.events||[]).filter(x=>x.id!==b.dataset.id);persist();dismissSheet();toast('Borrado');render()},liveAll:()=>{S.liveAll=true;renderWx()},wxHere:()=>{dismissSheet();askWeather()},
+    addFree:()=>openBillForm(),addMenuCal:()=>addMenu(true),
     tvPlay:()=>{const i=+a.dataset.i;if(S.view==='tv')tvPlay(i,'#tvPlayer','#tvNow');else tvPlay(i,'#wxTv',null)},
     calPick:()=>calPickSheet(S.calMonth.getFullYear()),
     pickY:()=>calPickSheet(S.pickY+Number(a.dataset.d)),
@@ -2154,7 +2166,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')dismissSheet()
 // Elementos que actúan como botón (tarjetas, etiquetas): también responden a Enter y espacio
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[role=button]:not(button)')){e.preventDefault();e.target.click()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
-$('#addBtn').onclick=()=>openBillForm();
+$('#addBtn').onclick=()=>addMenu();
 $('#micBtn').onclick=openVoice;
 $('#calPrev').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()-1,1);S.calSel=S.calMonth;renderCal()};
 $('#calNext').onclick=()=>{S.calMonth=new Date(S.calMonth.getFullYear(),S.calMonth.getMonth()+1,1);S.calSel=S.calMonth;renderCal()};
