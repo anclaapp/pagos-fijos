@@ -415,6 +415,11 @@ body{zoom:var(--z,1)}
 .setr .chev{color:var(--mute);font-size:20px}
 .setgt{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:6px 4px -6px}
 #setHost>.card{background:transparent;border:0;padding:0;box-shadow:none}#setHost>.card>h3:first-child{display:none}
+:root.dyn #v-home>.lbl,:root.dyn #homeList:not(:has(.empty)),:root.dyn #sumTile{display:none}
+/* Carrusel de días con giro 3D (como una rueda) */
+:root.dyn #dayTrack{perspective:1100px;padding-top:8px;padding-bottom:12px}
+:root.dyn #dayTrack .dayc{will-change:transform;transform-style:preserve-3d;transition:box-shadow .3s}
+:root.dyn #dayTrack .dayc.on{box-shadow:0 14px 34px rgba(0,0,0,.35)}
 /* Fondo del calendario según el mes y sus días festivos */
 canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:inherit}
 .caltile.fx,.cal.fx{background:var(--sbg)!important;border-color:rgba(255,255,255,.16)!important}
@@ -461,6 +466,7 @@ canvas.sfx{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-ev
 <p class="lbl" id="calDayLbl" style="font-size:16px;color:var(--ink)"></p>
 <div class="list" id="calList"></div>
 <button class="btn" id="calAdd" data-act="addMenuCal">+ Agregar a este día</button>
+<div id="calMonthAll"><p class="lbl" id="calMonthLbl" style="margin:10px 2px 0">Todos los pagos del mes</p><div class="list" id="calMonthList"></div><button class="btn" data-act="openSum" style="margin-top:4px">📊 Ver el resumen ›</button></div>
 </section>
 
 <style>
@@ -980,6 +986,7 @@ function renderCal(){
   $('#calList').innerHTML=hd+ev+(list.length?list.map(b=>itemHTML(b,status(b,m),m)).join(''):ev?'':'<div class="empty">Nada vence este día.</div>')}
   $('#calAdd').textContent='+ Agregar a este día';
   document.querySelectorAll('[data-calkind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.calkind===S.calKind));
+  {const L=billsOf(S.calKind).filter(b=>dueIn(b,m)).sort((a,b)=>dueDate(a,m)-dueDate(b,m));$('#calMonthLbl').textContent='Todos los pagos de '+MES[mo];$('#calMonthList').innerHTML=L.length?L.map(b=>itemHTML(b,status(b,m),m)).join(''):'<div class="empty">Sin pagos este mes.</div>'}
   renderCalDays();fxMount();
 }
 function paysInPeriod(){
@@ -1532,7 +1539,7 @@ function renderDyn(){
   $('#micBtn').classList.toggle('orb',dyn()&&!reduced());
   renderAvatar();
   if(!on)return;
-  $('#wxHero').innerHTML=heroHTML();$('#calTile').innerHTML=calTileHTML();setTimeout(fxMount,0);$('#sumTile').innerHTML=sumTileHTML();
+  $('#wxHero').innerHTML=heroHTML();wheel($('#dayTrack'));$('#calTile').innerHTML=calTileHTML();setTimeout(fxMount,0);$('#sumTile').innerHTML=sumTileHTML();
   const sel=S.daySel?parseYmd(S.daySel):today(),list=kindBills(),tr=$('#dayTrack');
   {const sig=[dataVer,S.kind,ymd(today()),S.mode].join('|');if(tr.dataset.sig!==sig){tr.dataset.keep=tr.scrollLeft;tr.innerHTML=trackHTML(list,sel);tr.dataset.sig=sig;tr.dataset.redrawn='1'}}if(!$('.dnav[data-for="dayTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('dayTrack'));
   mountTrack(tr,'home',sel,dt=>{S.daySel=dt;$('#dayPanel').innerHTML=panelHTML(kindBills(),parseYmd(dt),'addDay2')});
@@ -1542,7 +1549,7 @@ function renderDyn(){
 const calView=()=>dyn()?'month':(S.calView||'month'); // en Dinámico el calendario es una ventana con el mes
 function renderCalDays(){const v=calView();
   document.querySelectorAll('[data-calv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.calv===v));
-  $('#calDays').hidden=v!=='days';['calMonthBox','calDayLbl','calList','calAdd'].forEach(id=>$('#'+id).hidden=v==='days');
+  $('#calDays').hidden=v!=='days';['calMonthBox','calDayLbl','calList','calAdd','calMonthAll'].forEach(id=>$('#'+id).hidden=v==='days');
   if(v!=='days')return;
   const sel=S.calDaySel?parseYmd(S.calDaySel):today(),list=billsOf(S.calKind),tr=$('#calTrack');
   {const sig=[dataVer,S.calKind,ymd(today()),S.mode].join('|');if(tr.dataset.sig!==sig){tr.dataset.keep=tr.scrollLeft;tr.innerHTML=trackHTML(list,sel);tr.dataset.sig=sig;tr.dataset.redrawn='1'}}if(!$('.dnav[data-for="calTrack"]'))tr.insertAdjacentHTML('afterend',navHTML('calTrack'));
@@ -1657,7 +1664,7 @@ const CHANNELS=[
 const liveList=()=>{const l=S.lang||'es';if(l==='all')return l==='en'?[...CHANNELS.filter(c=>c.lang==='English'),...CHANNELS.filter(c=>c.lang!=='English')]:[...CHANNELS.filter(c=>c.lang==='Español'),...CHANNELS.filter(c=>c.lang!=='Español')];return CHANNELS.filter(c=>c.lang===(l==='en'?'English':'Español')).sort((a,b)=>(b.wx||0)-(a.wx||0))};
 function liveHTML(){const fw=TV.findIndex(c=>c.wx),es=(S.lang||'es')==='es';
   return `<div class="tvplayer" id="wxTv"><button class="tvph" data-act="tvPlay" data-i="${fw}" style="border:0;font:inherit;cursor:pointer;width:100%"><b>▶ FOX Weather en vivo</b><span>Solo clima, 24 horas, gratis${es?' · en inglés':''}</span></button></div>
-  <div class="tvgrid">${tvCard(TV[fw],fw)}<a class="tvc" style="--g:linear-gradient(140deg,#062A63,#2E86DE);text-decoration:none" href="https://weather.com/" target="_blank" rel="noopener"><span class="lg">TWC</span><span><b>The Weather Channel</b><br><small>En vivo con suscripción ↗</small></span></a></div>
+  <div class="tvgrid">${tvCard(TV[fw],fw)}</div>
   <p class="note" style="margin:0">${es?'En español no hay un canal gratis que sea solo de clima. Los noticieros en español, que traen el pronóstico, están en la pestaña TV de abajo.':'Los noticieros y otros canales están en la pestaña TV de abajo.'}</p>`}
 // Carrusel: pasa solo de un canal a otro; se detiene mientras lo tocas y no se mueve con "Reducir movimiento"
 let chTimer=null,chHold=0;
@@ -1933,6 +1940,16 @@ function setList(){const sec=$('#v-set');if(!sec)return;const M=setCards();let b
   box.innerHTML=SETG.map(([g,rows])=>{const r=rows.filter(([t])=>M[t]&&!M[t].hidden);return r.length?`<div class="setgt">${g}</div><div class="setg">${r.map(([t,ic,col,lab])=>`<button class="setr" data-act="setOpen" data-t="${esc(t)}"><span class="ic" style="--ic:${col}">${ic}</span><span class="tx">${esc(lab||t)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>`:''}).join('')}
 function setOpen(t){const c=setCards()[t];if(!c)return;const row=SETG.flatMap(g=>g[1]).find(r=>r[0]===t);openSheet(head(row&&row[3]||t)+'<div id="setHost"></div>');$('#setHost').appendChild(c);setParked=c;setParkedT=t}
 function setPark(){if(setParked){const sec=$('#v-set');if(sec)sec.appendChild(setParked);setParked.classList.add('setc');setParked=null}}
+// Giro 3D del carrusel de días: las tarjetas de los lados se inclinan y se hacen un poco más pequeñas, como si dieran vuelta
+function wheel(el){if(!el||el._wheel)return;el._wheel=1;let q=0;
+  const go=()=>{q=0;if(!dyn()||reduced()){el.querySelectorAll('.dayc').forEach(c=>{c.style.transform='';c.style.opacity=''});return}
+    const r=el.getBoundingClientRect(),cx=r.left+r.width/2;
+    for(const c of el.children){const b=c.getBoundingClientRect();if(b.right<r.left-200||b.left>r.right+200){if(c.style.transform)c.style.transform='';continue}
+      const o=Math.max(-2.2,Math.min(2.2,(b.left+b.width/2-cx)/b.width)),a=Math.abs(o);
+      c.style.transformOrigin=o<0?'right center':'left center';
+      c.style.transform=`rotateY(${(-o*32).toFixed(2)}deg) translateZ(${(-a*40).toFixed(1)}px) scale(${(1-Math.min(.16,a*.09)).toFixed(3)})`;
+      c.style.opacity=(1-Math.min(.45,a*.28)).toFixed(3)}};
+  const ask=()=>{if(!q)q=requestAnimationFrame(go)};el.addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);new MutationObserver(ask).observe(el,{childList:true});ask()}
 function calTileHTML(){const t=today(),m=curMonth(),first=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),list=kindBills();
   const dots={};list.forEach(b=>{if(!dueIn(b,m))return;const d=dueDate(b,m).getDate(),k=status(b,m).k;(dots[d]=dots[d]||[]).push(k)});
   const col=ks=>ks.includes('late')?'var(--late)':ks.every(k=>k==='ok'||k==='skip')?'var(--paid)':ks.includes('due')||ks.includes('confirm')?'var(--due)':'var(--ring)';
